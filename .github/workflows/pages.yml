@@ -28,3 +28,26 @@ jobs:
           games = json.loads((root / 'release/games.json').read_text())
           assert len(set(game[0] for game in games)) == len(games) == 55
           PY
+      - name: Verify runtime files and build the site
+        run: python3 release/publish.py
+      - name: Package validated site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: _site
+          retention-days: 7
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

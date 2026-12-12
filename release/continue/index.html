@@ -1,0 +1,37 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="カメレオンJPの旧サイトでゲームの続きを遊ぶ方法と、対応する進み具合や自己ベストを新サイトへ引き継ぐ手順。">
+<link rel="canonical" href="https://chameleonjp.com/continue/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/start.css">
+<title>ゲームの記録を引き継ぐ｜カメレオンJP</title>
+<style>
+main{max-width:690px}article{display:block}h2{font-size:18px;margin:18px 0 5px}p{font-size:15px}.cta{font-size:15px;margin:12px 0}details{padding:13px 0}summary{cursor:pointer;font-weight:800;padding:10px 0}button{font:inherit;cursor:pointer;color:inherit;border-radius:10px;background:#fff;border:2px solid;padding:10px}output{display:block;margin-top:10px}a{overflow-wrap:anywhere}
+</style></head>
+<body><main>
+<nav><a class="brand" href="/"><img alt="" src="/favicon.svg">カメレオンJP</a><a href="/chameleonjp_lab/">ゲーム一覧へ →</a></nav>
+<article><section><h1>ゲームの記録を引き継ぐ</h1>
+<p>前と同じ端末とブラウザで旧サイトを開くと、残っている記録でそのまま遊べます。旧サイトと新サイトの記録は別々です。どちらで遊んでも、もう一方の進み具合は自動では変わりません。</p>
+<a id="go-old" class="cta" rel="noreferrer" href="https://chameleonjp-lab.github.io/chameleonjp_lab/">旧サイトで続ける</a>
+<h2>新サイトに記録を移したいとき</h2>
+<p>38作品の進み具合や自己ベスト、計62項目に対応しています。名前、ログイン情報、対戦中の状態、送信待ちの結果などは移りません。Cookieやキャッシュも別々です。必要な記録が対象外なら、旧サイトをご利用ください。</p>
+<h2>1. 旧サイトで保存</h2>
+<p>プレイを終え、未送信の結果がないか確認します。次の画面で「この端末の記録を確認」を押し、必要な項目を選んでファイルに保存してください。保存したファイルを選び直して、内容を確認できます。</p>
+<a class="cta" href="https://chameleonjp-lab.github.io/chameleonjp_lab/records/?lang=ja" rel="noreferrer">旧サイトで記録を保存する</a>
+<h2>2. 新サイトで復元</h2>
+<p>新サイトでゲームを始める前に、ご自身の保存ファイルを選び、復元したい項目を確認してください。すでに記録がある項目には上書きしません。復元後も元の記録とファイルを残してください。</p>
+<a class="cta" style="background:#c5fa62" href="/chameleonjp_lab/records/?lang=ja">新サイトで記録を復元する</a>
+<details><summary>遊ぶサイトをもう一度選びたい</summary>
+<p>このブラウザで覚えた「新サイトで遊ぶ」の選択だけを取り消します。ゲームの記録は変わりません。</p>
+<button id="reset">次回から選び直す</button><output id="note" role="status"></output></details>
+<small>端末の設定や空き容量によって、保存されたデータがブラウザから削除されることがあります。プライベートブラウズや別のアプリで開くと、いつもの記録が見えない場合があります。</small></section></article>
+<div class="foot"><a href="/chameleonjp_lab/games.html">作品一覧</a><a href="/chameleonjp_lab/terms.html">利用規約</a></div>
+</main><script>
+document.getElementById('reset').addEventListener('click', () => {
+const note=document.getElementById('note');
+try {
+ for (const slug of __SLUGS__) localStorage.removeItem('chameleonjp:launch:v1:'+slug);
+ note.textContent='次回、各作品で遊ぶサイトを選べます。';
+} catch { note.textContent='このブラウザでは選択を変更できませんでした。'; }
+});
+</script></body></html>

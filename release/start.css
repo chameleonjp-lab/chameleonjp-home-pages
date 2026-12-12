@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+html{color:#112619;background:#f8f6e8;font:16px/1.65 system-ui,"Hiragino Kaku Gothic ProN",sans-serif}
+body{margin:0;background:radial-gradient(#d9dfc9 .9px,transparent 1px) 0 0/16px 16px}
+main{width:min(900px,93%);margin:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4vh,44px) 0}
+nav,.foot{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+nav{margin-bottom:15px}
+a{color:inherit;text-underline-offset:.25em;font-weight:750;display:inline-flex;align-items:center;min-height:44px}
+nav a{text-decoration:none;font-size:14px}
+.brand{font-size:clamp(16px,3vw,22px);letter-spacing:-.03em;font-weight:1000;gap:8px}
+.brand img{width:39px;height:39px;border-radius:12px}
+article{display:grid;grid-template-columns:1.05fr 1fr;border:3px solid;background:#fffdf8;border-radius:26px;overflow:hidden;box-shadow:5px 6px #112619}
+.cover{display:flex;align-items:center;background:#12271c;padding:18px}
+.cover img{width:100%;height:auto;display:block;border-radius:12px}
+section{padding:clamp(20px,3.6vw,36px)}
+h1{font-weight:1000;font-size:clamp(24px,3.3vw,34px);line-height:1.32;margin:0 0 12px;letter-spacing:-.04em}
+p{font-size:14px;margin:0 0 16px}
+.choice{border-top:2px dashed #d5d6c9;padding-top:14px}
+.choice strong{display:block;font-size:16px;font-weight:900;margin-bottom:3px}
+.cta{display:flex;width:100%;justify-content:space-between;border:2px solid;border-radius:13px;color:#112619;text-decoration:none;font-size:16px;padding:10px 15px;min-height:49px;box-shadow:2px 3px #112619;font-weight:900}
+.cta:after{content:"↗";font-size:20px;line-height:1}
+.cta:hover{transform:translate(-1px,-2px)}
+.cta:active{transform:translate(1px,2px);box-shadow:none}
+#go-old{background:#c5fa62}
+#go-new{background:#fff;margin:12px 0 6px}
+#go-new:after{content:"▶";font-size:15px}
+.foot{margin-top:15px;justify-content:center;gap:0 22px;font-size:14px}
+small{display:block;color:#4b5a4e;font-size:12px;margin-top:12px}
+:focus-visible{outline:4px solid #0d71de;outline-offset:4px}
+@media(max-width:740px){main{max-width:470px;padding:8px 0 20px;width:91%}nav{margin-bottom:8px}.brand img{width:34px;height:34px}article{display:block;border-radius:20px;box-shadow:4px 4px #112619}.cover{padding:0;justify-content:center;background:#112619}.cover img{max-height:24svh;object-fit:contain;border-radius:0}section{padding:18px}p{margin-bottom:12px;font-size:13px}.choice{padding-top:12px}.foot{margin-top:9px;font-size:13px;gap:0 16px}h1{margin-bottom:7px}.cta{font-size:15px;padding:9px 13px}}
