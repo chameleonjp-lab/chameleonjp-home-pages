@@ -15,11 +15,12 @@ PREVIOUS_GAME = {
  'takkeu/index.html': ('takkeu/play.html', (0,1,2,3,4)),
  'takkeu/assets/index-_2-DcTWr.js': ('takkeu/assets/index-_2-DcTWr.js', (0,3)),
 }
-# Use only the four reviewed result-placement files while the game's
+# Use only the reviewed result and board files while the game's
 # original Pages deployment catches up. The manifest also pins every byte.
-LIQUID_REVISION = '55f9b625ebb350b1db4d130802e1c00936a052ad'
+LIQUID_REVISION = 'cb3a22a9fefa142b99794cf0610cc52229c27965'
 LIQUID_PLACEMENT = {
  'liquid_reversi/index.html', 'liquid_reversi/assets/result-sponsor.html',
+ 'liquid_reversi/src/render/flat-board.js',
  'liquid_reversi/src/ui/result-sponsor.js', 'liquid_reversi/styles/results-layout.css',
 }
 
