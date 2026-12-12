@@ -17,7 +17,7 @@
 
 ## 置き配トラップの公開版
 
-[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/23b96c766e60622443a9f96800012b7a0fcc3c19) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/916ee6997a304d69bca2c74ca913befd225c3b52) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
+[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/23b96c766e60622443a9f96800012b7a0fcc3c19) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/866c1b0f8cd6bbf1fc1124fb96cca9cea7afed3a) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
 
 置き配トラップは https://chameleonjp.com/porch_pirate/ から直接開きます。監視を始めるたびに実験場の共通処理に開始を渡します。ページ表示、朝昼夜の切り替えや一時停止からの復帰は数えません。回数は公開集計の更新時に反映されます。
 

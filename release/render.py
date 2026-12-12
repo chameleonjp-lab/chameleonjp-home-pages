@@ -58,6 +58,27 @@ def lab_text(s,p):
    header+=f'<a href="{target}" rel="noreferrer" style="display:inline-flex;align-items:center;color:#fff9e9;min-height:44px;text-underline-offset:4px">{label}</a>'
   s=s.replace(slot,header+'</nav>'+slot,1)
  return s
+def home_with_ad(home,lab):
+ # Reuse only the standalone loader from the already hash-checked Lab build.
+ # No runtime request for the Lab, and no second copy of the placement IDs.
+ scripts=[s for s in re.findall(r'<script>(.*?)</script>',lab,re.S)
+          if 'const slot = document.getElementById("supporterAd");' in s]
+ if len(scripts)!=1 or scripts[0].count('https://adm.shinobi.jp/s/')!=2:
+  raise ValueError('Review the Lab sponsor loader before publishing')
+ if home.count('</footer>')!=1 or home.count('</head>')!=1 or 'supporterAd' in home:
+  raise ValueError('Expected one home footer without an existing ad')
+ style='''<style>
+#supporterAd:not([hidden]) {
+  display:grid; grid-template: auto var(--ad-height) / minmax(0,1fr);
+  justify-items:center; gap:5px; padding-bottom:24px;
+  background:var(--paper); color:var(--ink); font-size:12px;
+}
+#supporterAd iframe { display:block; border:0 }
+</style>'''
+ slot='''<div id="supporterAd" hidden><span aria-hidden="true">広告</span></div>'''
+ loader='<script>if ("IntersectionObserver" in window) {'+scripts[0]+'}</script>'
+ return home.replace('</head>',style+'</head>').replace('</footer>','</footer>'+slot+loader)
+
 def render(src,out,home,manifest):
  assert not out.exists()
  out.mkdir()
@@ -107,6 +128,7 @@ def render(src,out,home,manifest):
   s=f.read_text()
   for slug in names|support|{LAB}:s=s.replace(OLD+'/'+slug+'/',SITE+'/'+slug+'/')
   assert SITE+'/'+LAB+'/' in s
+  if name=='index.html':s=home_with_ad(s,(out/LAB/'index.html').read_text())
   if name=='llms.txt':s+='\n## 作品と記録\n\n- [ゲームの作品一覧](https://chameleonjp.com/chameleonjp_lab/games.html)\n- [過去の記録を使う方法](https://chameleonjp.com/settings/)\n'
   f.write_text(s)
  links=['','chameleonjp_lab/','chameleonjp_lab/games.html','chameleonjp_lab/terms.html','chameleonjp_lab/inubo-ranking.html','settings/']+[slug+'/' for slug in sorted(names|support)]
@@ -117,7 +139,7 @@ def render(src,out,home,manifest):
  links=re.findall(r'<a itemprop="url" href="([^"]+)"',guide)
  expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/'}
  assert len(links)==len(expected) and set(links)==expected
- assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg"' in guide
+ assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg?v=2"' in guide
  assert 'ranking.html?game=porch_pirate' not in guide
  assert (out/'porch_pirate/src/play-start.mjs').is_file() and (out/LAB/'play-start.js').is_file()
  assert "from './play-start.mjs'" in (out/'porch_pirate/src/app.mjs').read_text()

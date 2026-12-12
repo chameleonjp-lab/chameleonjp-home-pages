@@ -6,7 +6,7 @@ import subprocess, tempfile
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
 PORCH_REVISION = '23b96c766e60622443a9f96800012b7a0fcc3c19'
-LAB_REVISION = '916ee6997a304d69bca2c74ca913befd225c3b52'
+LAB_REVISION = '866c1b0f8cd6bbf1fc1124fb96cca9cea7afed3a'
 
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
