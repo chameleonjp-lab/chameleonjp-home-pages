@@ -17,7 +17,7 @@ PREVIOUS_GAME = {
 }
 # Use only the four reviewed result-placement files while the game's
 # original Pages deployment catches up. The manifest also pins every byte.
-LIQUID_REVISION = 'f3ed9e8aa6932a9a310973adc897da37d61a39e0'
+LIQUID_REVISION = '55f9b625ebb350b1db4d130802e1c00936a052ad'
 LIQUID_PLACEMENT = {
  'liquid_reversi/index.html', 'liquid_reversi/assets/result-sponsor.html',
  'liquid_reversi/src/ui/result-sponsor.js', 'liquid_reversi/styles/results-layout.css',
