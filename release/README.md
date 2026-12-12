@@ -19,6 +19,8 @@ GitHub Pages の独自ドメインをこのプロジェクトだけに設定し�
 
 ホーム更新時に別の版が混ざらないよう、`porch_pirate/` には[照合済みの公開コミット](https://github.com/chameleonjp-lab/porch_pirate/commit/065e5a7d3592d37396a2272106c872beee665a32)を使います。配信元の候補はこのコミットと従来の公開サイトです。どちらも一覧にあるファイルだけを取得し、内容が一覧のSHA-256と一致しなければ公開を止めます。この作品を更新するときは保存データの互換性を確認し、`release/publish.py` の `PORCH_REVISION` と一覧を一緒に更新してください。
 
+この公開版の引き継ぎ処理と実験場の版情報も、[同時点の実験場](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/afa40561f55461e131a0993653930c14ef5dbde2)から取得・再現し、同じ一覧と照合します。ゲーム更新時には `LAB_REVISION` と保存形式をセットで確認してください。旧サイト側の先行更新で引き継ぎファイルが異なる間は、`verify.py` の新旧比較が差分を報告します。互換性の確認が済むまで、先行版の記録には旧サイトを使います。
+
 ## 確認
 
 Python 3 と curl を使います。リポジトリのルートで `python3 release/publish.py` を実行すると、空の出力先に配信候補ができます。`python3 release/verify.py` は公開後に旧URL、新URLとゲーム本体、引き継ぎ用7ファイルを照合します。プレイや得点の送信はしません。
