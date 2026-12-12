@@ -153,5 +153,8 @@ def render(src,out,home,manifest):
   content=(out/path).read_text()
   assert 'href="'+OLD+'/' not in content and 'lab-entry-v1.js' not in content,path
  assert 'href="/settings/"' in guide
- assert 'id="go-old"' not in (out/LAB/'index.html').read_text()
+ directory=(out/LAB/'index.html').read_text()
+ assert 'id="go-old"' not in directory
+ sponsors=directory.split('id="supporterList"',1)[1].split('</section>',1)[0]
+ assert sponsors.count('href="'+SITE+'/"')==1 and 'カメレオンJPのホームへ' in sponsors
  print('Ready:',len(manifest),'approved files, 55 games, independent URLs. No player data or ranking dumps.',flush=True)
