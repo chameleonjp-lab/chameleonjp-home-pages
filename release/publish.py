@@ -6,7 +6,7 @@ import subprocess, tempfile
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
 PORCH_REVISION = '05833a0224dff49b89ab00ecf645df8f982ebf04'
-LAB_REVISION = 'ce22bdb74d393b32ef3d2c6a46df78b9336b2b96'
+LAB_REVISION = 'd8b76446fbc501f38ed32047a1b40474a6a22d43'
 
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
@@ -54,10 +54,10 @@ def fetch(key,root,expected):
  if key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path)
- elif key==LAB+'/index.html':
+ elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js'}:
   # The hourly Lab release may lag behind this version. Use only the
-  # reviewed source commit and verify the resulting public document below.
-  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/index.html')
+  # reviewed source commit and check each file against its own digest.
+  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1])
  elif key==LAB+'/records/records.mjs':
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/scripts/domain-transfer/records.mjs')
  elif key==LAB+'/release.json':
