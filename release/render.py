@@ -114,8 +114,13 @@ def render(src,out,home,manifest):
  assert len(list(out.glob('*/play.html')))==55 and not (out/LAB/'public-stats.json').exists()
  assert not (out/LAB/'boards').exists() and not (out/LAB/'ranking-index.json').exists()
  guide=(out/LAB/'games.html').read_text()
- games_in_guide=re.findall(r'<a itemprop="url" href="/([a-z0-9_-]+)/"',guide)
- assert len(games_in_guide)==len(set(games_in_guide))==54 and set(games_in_guide)==names-{'porch_pirate'}
+ links=re.findall(r'<a itemprop="url" href="([^"]+)"',guide)
+ expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/'}
+ assert len(links)==len(expected) and set(links)==expected
+ assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg"' in guide
+ assert 'ranking.html?game=porch_pirate' not in guide
+ assert (out/'porch_pirate/src/play-start.mjs').is_file() and (out/LAB/'play-start.js').is_file()
+ assert "from './play-start.mjs'" in (out/'porch_pirate/src/app.mjs').read_text()
  for path in ['index.html',LAB+'/index.html',LAB+'/games.html',LAB+'/inubo-ranking.html']:
   content=(out/path).read_text()
   assert 'href="'+OLD+'/' not in content and 'lab-entry-v1.js' not in content,path

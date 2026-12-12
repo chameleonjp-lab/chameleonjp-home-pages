@@ -47,6 +47,12 @@ if __name__=='__main__':
  for path in ('/chameleonjp_lab/','/chameleonjp_lab/games.html'):
   body=get(SITE+path).decode()
   assert 'href="/settings/"' in body and 'href="'+OLD+'/' not in body
+ assert 'href="'+SITE+'/porch_pirate/"' in get(SITE+'/'+LAB+'/games.html').decode()
+ assert b'countDayStart' in get(SITE+'/porch_pirate/src/app.mjs')
+ assert b'/chameleonjp_lab/play-start.js' in get(SITE+'/porch_pirate/src/play-start.mjs')
+ stats=json.loads(get(SITE+'/'+LAB+'/public-stats.json'))
+ assert [g['game_url'] for g in stats['games'] if g['game_slug']=='porch_pirate']==[SITE+'/porch_pirate/']
+ assert stats['stats']['porch_pirate']['total_play_count']>=0
  for slug in support:
   assert '<title>' in get(SITE+'/'+slug+'/').decode()
  print('Home, sitemap, Lab, settings and related pages OK')
