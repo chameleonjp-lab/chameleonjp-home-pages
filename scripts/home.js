@@ -195,12 +195,13 @@
   }
   if (window.AudioContext) {
     sound.hidden = false;
-    let startedFor;
+    let startedFor, enabled = true;
     const displaySound = () => {
-      sound.setAttribute('aria-pressed', String(!!output));
-      sound.querySelector('span').textContent = output ? 'ON' : 'OFF';
+      sound.setAttribute('aria-pressed', String(enabled));
+      sound.querySelector('span').textContent = enabled ? 'ON' : 'OFF';
     };
     const stopSound = () => {
+      enabled = false;
       startedFor = null;
       output?.disconnect();
       output = null;
@@ -228,6 +229,7 @@
     };
     const startSound = feedback => {
       try {
+        enabled = true;
         audio ??= new AudioContext();
         output = audio.createGain();
         output.connect(audio.destination);
@@ -237,11 +239,13 @@
         if (feedback) { tone(523); tone(784, .09); }
       } catch { failed(); }
     };
-    sound.addEventListener('click', () => output ? stopSound() : startSound(true));
+    sound.addEventListener('click', () => enabled ? stopSound() : startSound(true));
     // On iOS, call resume directly inside a user gesture. A tap on mute
     // must never unlock the default soundtrack on its way to turning it off.
     const unlock = event => {
-      if (output && !document.hidden && audio.state !== 'running' && !sound.contains(event.target)) resume(output);
+      if (!enabled || document.hidden || sound.contains(event.target)) return;
+      if (!output) startSound(false);
+      else if (audio.state !== 'running') resume(output);
     };
     for (const type of ['touchend', 'click', 'keydown']) document.addEventListener(type, unlock, true);
     const pause = () => {
@@ -257,7 +261,12 @@
     document.addEventListener('visibilitychange', () => document.hidden ? pause() : restore());
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', restore);
-    startSound(false);
+    // A millisecond of silent PCM checks normal autoplay permission without
+    // opening Web Audio or fetching the song on browsers that require a tap.
+    const probe = new Audio("data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==");
+    probe.play().then(() => {
+      if (enabled && !output) startSound(false);
+    }).catch(() => {});
   }
 
   const stage = one('.stage');
