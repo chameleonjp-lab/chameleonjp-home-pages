@@ -247,7 +247,7 @@
  "porch_pirate/src/audio/story.mjs": "c038a72b7bf4240eb1b6a6eb47f005a85d36a5580c0b0c5eac4e27a666638e8d",
  "porch_pirate/src/audio/taunts.mjs": "456b45efed169ba9f2cecf08b1107f7fb2610f2905cdaf6d9aea2716cd6c58fd",
  "porch_pirate/src/game/cast.mjs": "b9ac88014abe761a7ed6b1de3559437aed818baffcad21d442205df7a1be5dce",
- "porch_pirate/src/game/core.mjs": "f4443ad724cedc02ad4c7091f42e6736352dc2cd63c199307d5a8c0006402309",
+ "porch_pirate/src/game/core.mjs": "d2c9da72cff5685faad2782c6663d1ace36ed71becc502b4e9d55369efadb0b3",
  "porch_pirate/src/game/devil.mjs": "2e5a8e59694a89c98bc643f629c20d3c2ac9c57f621c66d9e334145db28a289a",
  "porch_pirate/src/game/love.mjs": "d62040b6577cd65c77c3337678a6f627108b914a7540540971f3b24c37179daf",
  "porch_pirate/src/game/paint-contact.mjs": "483f904c42d317232b70b16fc4becce3b0aca60e106c4a82381e2b4b72dddcc8",
