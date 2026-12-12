@@ -9,5 +9,8 @@ def include_snapshot(raw, folder):
  assert all(g['is_active'] is True and set(g)=={'description','display_order','game_slug','game_url','is_active','release_date','share_text','title'} for g in v['games'])
  assert all(re.fullmatch(r'[a-z0-9_-]+',key) and set(row)=={'player_count','total_play_count'} and all(type(n)==int for n in row.values()) for key,row in v['stats'].items())
  assert all(set(row)=={'game_slug','play_count'} and re.fullmatch(r'[a-z0-9_-]+',row['game_slug']) and type(row['play_count'])==int for row in v['monthly'])
+ porch=[g for g in v['games'] if g['game_slug']=='porch_pirate']
+ assert len(porch)==1 and porch[0]['game_url']=='https://chameleonjp.com/porch_pirate/'
+ assert v['stats']['porch_pirate']['total_play_count']>=0
  assert set(v['summary'])=={'ranked_players','total_plays','today_plays','last_7_plays','last_30_plays'} and all(type(n)==int for n in v['summary'].values())
  (Path(folder)/'chameleonjp_lab/public-stats.json').write_bytes(raw)
