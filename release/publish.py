@@ -5,7 +5,7 @@ import subprocess, tempfile
 
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
-PORCH_REVISION = '05833a0224dff49b89ab00ecf645df8f982ebf04'
+PORCH_REVISION = '96972b3d6ccbd17139759576970115e7f1422c33'
 LAB_REVISION = 'd8b76446fbc501f38ed32047a1b40474a6a22d43'
 
 # These two generated assets have been replaced upstream. Keep only the
@@ -53,7 +53,10 @@ def fetch(key,root,expected):
  urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
  if key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
-  urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path)
+  # The old Pages entry redirects. Use only the reviewed source or matching
+  # bytes already on the canonical site, never the legacy game URL.
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path,
+        SITE+'/'+key]
  elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js'}:
   # The hourly Lab release may lag behind this version. Use only the
   # reviewed source commit and check each file against its own digest.
