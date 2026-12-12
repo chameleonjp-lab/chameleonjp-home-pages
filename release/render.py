@@ -1,4 +1,5 @@
 """Render a verified copy in isolation. Never redirects the old site or reads game storage."""
+from porch import check_home
 import html, re, json, shutil, hashlib, pathlib
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -117,7 +118,11 @@ def render(src,out,home,manifest):
  links=re.findall(r'<a itemprop="url" href="([^"]+)"',guide)
  expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/'}
  assert len(links)==len(expected) and set(links)==expected
- assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg"' in guide
+ assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg?v=2"' in guide
+ porch=out/'porch_pirate'
+ for entry in ('index.html','play.html'):
+  check_home((porch/entry).read_text(),(porch/'assets/art/wordmark.svg').read_text())
+ assert (porch/'src/ui/result-ad.mjs').is_file()
  assert 'ranking.html?game=porch_pirate' not in guide
  assert (out/'porch_pirate/src/play-start.mjs').is_file() and (out/LAB/'play-start.js').is_file()
  assert "from './play-start.mjs'" in (out/'porch_pirate/src/app.mjs').read_text()
