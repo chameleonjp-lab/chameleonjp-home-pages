@@ -1,0 +1,25 @@
+# カメレオンJP
+
+> カメレオンJPのブラウザゲーム制作サイト。リキッドリバーシ、カメレオる、エレベータージャンプをすぐに遊べます。iPhoneとAIを使ったゲーム制作の流れも紹介します。
+
+## ホーム
+
+- [カメレオンJP](https://chameleonjp.com/)
+- [AIを使ったゲーム制作と指示の例](https://chameleonjp.com/#making)
+- [カメレオンJPの実験場](https://chameleonjp-lab.github.io/chameleonjp_lab/) ブラウザゲームの一覧とランキングを見る。
+- [カメレオン診断](https://chameleonjp-lab.github.io/chameleon-type-pages/) 生年月日とMBTIから自分のタイプを診断する。
+
+## ブラウザゲーム
+
+- [リキッドリバーシ](https://chameleonjp-lab.github.io/liquid_reversi/) 黒と白のインクを置くと、隣の色とじわっと混ざる。盤面に残ったインクの量で勝負！
+- [カメレオる](https://chameleonjp-lab.github.io/chameleol/) 宝石を盗んだカメレオン。壁と同じ色に変身して、追いかけてくる警察の目をかわせ！
+- [エレベータージャンプ](https://chameleonjp-lab.github.io/elevator_jump/) 落下するエレベーターで、跳べるのは一度だけ。階数表示を見て、いつ跳ぶかを決めよう。
+
+## SNS
+
+- [Instagram](https://www.instagram.com/chameleon__jp/)
+- [Threads](https://www.threads.com/@chameleon__jp)
+- [TikTok](https://www.tiktok.com/@chameleonjp5)
+- [YouTube](https://www.youtube.com/@カメレオンJP)
+- [X](https://x.com/chameleonjp26)
+- [note](https://note.com/chameleonjp)
