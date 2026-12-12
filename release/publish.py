@@ -5,8 +5,8 @@ import subprocess, tempfile
 
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
-PORCH_REVISION = '065e5a7d3592d37396a2272106c872beee665a32'
-LAB_REVISION = 'afa40561f55461e131a0993653930c14ef5dbde2'
+PORCH_REVISION = 'fb6187d979023739311c2e2d4bf296868b1d5fea'
+LAB_REVISION = '00a3e90f35d22b6c056de15f25ec7f8860fca625'
 
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
@@ -32,7 +32,7 @@ def readlist():
   manifest.update(batch)
  for key,value in manifest.items():
   assert re.fullmatch('[a-zA-Z0-9._@/-]+',key) and '..' not in key and not key.startswith('/')
-  assert key.split('/')[0] in names|{LAB,'Medjedshin_ha_mamotteru','entry.css','entry.js'}
+  assert key.split('/')[0] in names|support|{LAB,'Medjedshin_ha_mamotteru','entry.css','entry.js'}
   assert re.fullmatch('[0-9a-f]{64}',value)
   if key.startswith(LAB+'/'):
    assert key not in (LAB+'/public-stats.json',LAB+'/ranking-index.json')
@@ -63,8 +63,12 @@ def fetch(key,root,expected):
   if r.returncode or r.stdout!=b'200':continue
   data=out.read_bytes()
   if url==previous:data=before_render(key,data)
+  # A small entry script only runs on the old hostname. Check the original
+  # document digest after removing that single, exact tag from Lab pages.
+  if key.startswith(LAB+'/') and key.count('/')==1 and key.endswith('.html'):
+   data=data.replace(b'<script src="./lab-entry-v1.js"></script>',b'',1)
   if hashlib.sha256(data).hexdigest()!=expected:continue
-  if url==previous:out.write_bytes(data)
+  if data!=out.read_bytes():out.write_bytes(data)
   return True
  print('Unavailable or changed:',key,flush=True)
  return False

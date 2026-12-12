@@ -20,10 +20,12 @@ def verify(game):
    assert head.meta['og:url']==origin+path
    assert head.meta['og:image'].startswith(origin+path)
    assert 'rel="canonical" href="'+origin+path+'"' in page
-   assert 'href="'+OLD+path+'"' in page and 'id="go-new"' in page
-   assert 'id="go-old"' in page and 'href="/continue/"' in page
+   for token in ('id="go-old"', 'id="go-new"', 'src="/start.js"', 'chameleonjp:launch:v1:'):
+    assert token not in page,(slug,token)
+   assert '<script' in page
    live=get(origin+path+'play.html').decode()
    assert 'history.replaceState(history.state,"","'+path+'"' in live
+   assert live.replace('<script>history.replaceState(history.state,"","'+path+'"+location.search+location.hash)</script>','',1)==page,slug
    assert html.unescape(re.search(r'<title[^>]*>(.*?)</title>',live,re.I|re.S)[1].strip())==expected
  return slug
 def transfer(name):
@@ -38,6 +40,13 @@ if __name__=='__main__':
  for origin in (OLD,SITE):
   assert 'カメレオンJPの実験場' in get(origin+'/chameleonjp_lab/').decode()
  assert 'カメレオンJP' in get(SITE+'/').decode()
- assert len(re.findall('<loc>',get(SITE+'/sitemap.xml').decode()))==61
- assert all(x in get(SITE+'/continue/').decode() for x in ['旧サイトで続ける','新サイトで記録を復元する'])
- print('Home, sitemap, Lab and record guide OK')
+ assert len(re.findall('<loc>',get(SITE+'/sitemap.xml').decode()))==63
+ settings=get(SITE+'/settings/').decode()
+ assert OLD+'/'+LAB+'/?legacy=1' in settings and OLD+'/'+LAB+'/records/' in settings
+ assert '次回から選び直す' not in settings
+ for path in ('/chameleonjp_lab/','/chameleonjp_lab/games.html'):
+  body=get(SITE+path).decode()
+  assert 'href="/settings/"' in body and 'href="'+OLD+'/' not in body
+ for slug in support:
+  assert '<title>' in get(SITE+'/'+slug+'/').decode()
+ print('Home, sitemap, Lab, settings and related pages OK')

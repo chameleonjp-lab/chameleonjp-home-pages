@@ -1,29 +1,24 @@
 *{box-sizing:border-box}
-html{color:#112619;background:#f8f6e8;font:16px/1.65 system-ui,"Hiragino Kaku Gothic ProN",sans-serif}
-body{margin:0;background:radial-gradient(#d9dfc9 .9px,transparent 1px) 0 0/16px 16px}
-main{width:min(900px,93%);margin:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4vh,44px) 0}
-nav,.foot{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
-nav{margin-bottom:15px}
-a{color:inherit;text-underline-offset:.25em;font-weight:750;display:inline-flex;align-items:center;min-height:44px}
-nav a{text-decoration:none;font-size:14px}
-.brand{font-size:clamp(16px,3vw,22px);letter-spacing:-.03em;font-weight:1000;gap:8px}
-.brand img{width:39px;height:39px;border-radius:12px}
-article{display:grid;grid-template-columns:1.05fr 1fr;border:3px solid;background:#fffdf8;border-radius:26px;overflow:hidden;box-shadow:5px 6px #112619}
-.cover{display:flex;align-items:center;background:#12271c;padding:18px}
-.cover img{width:100%;height:auto;display:block;border-radius:12px}
-section{padding:clamp(20px,3.6vw,36px)}
-h1{font-weight:1000;font-size:clamp(24px,3.3vw,34px);line-height:1.32;margin:0 0 12px;letter-spacing:-.04em}
-p{font-size:14px;margin:0 0 16px}
-.choice{border-top:2px dashed #d5d6c9;padding-top:14px}
-.choice strong{display:block;font-size:16px;font-weight:900;margin-bottom:3px}
-.cta{display:flex;width:100%;justify-content:space-between;border:2px solid;border-radius:13px;color:#112619;text-decoration:none;font-size:16px;padding:10px 15px;min-height:49px;box-shadow:2px 3px #112619;font-weight:900}
-.cta:after{content:"↗";font-size:20px;line-height:1}
-.cta:hover{transform:translate(-1px,-2px)}
-.cta:active{transform:translate(1px,2px);box-shadow:none}
-#go-old{background:#c5fa62}
-#go-new{background:#fff;margin:12px 0 6px}
-#go-new:after{content:"▶";font-size:15px}
-.foot{margin-top:15px;justify-content:center;gap:0 22px;font-size:14px}
-small{display:block;color:#4b5a4e;font-size:12px;margin-top:12px}
+html{color:#15352e;background:#f7f7eb;font:16px/1.7 system-ui,"Hiragino Kaku Gothic ProN",sans-serif}
+body{margin:0;background:radial-gradient(#dbe3cf .9px,transparent 1px) 0 0/16px 16px}
+main{width:min(650px,91%);margin:auto;padding:16px 0 max(20px,env(safe-area-inset-bottom))}
+nav,footer,.brand,.action{display:flex;align-items:center;gap:8px}
+nav{justify-content:space-between;flex-wrap:wrap;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:.25em;font-weight:750;display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.brand{text-decoration:none;font-size:clamp(16px,4vw,22px);font-weight:950}
+.brand img{border-radius:10px}
+h1{font-size:clamp(27px,6vw,36px);letter-spacing:-.04em;margin:20px 0 10px}
+section{background:#fffef9;border:2px solid;border-radius:20px;padding:clamp(16px,4vw,26px);box-shadow:3px 4px #15352e;margin-bottom:22px}
+h2,h3{font-weight:900;line-height:1.45;margin:0 0 8px}
+h2{font-size:21px}
+h3{font-size:16px}
+p{font-size:15px;margin:0 0 15px}
+ol{padding:0;margin:0;list-style:none;counter-reset:steps}
+li{border-top:1px dashed #99ae9c;margin:18px 0 0;padding-top:16px}
+h3:before{counter-increment:steps;content:counter(steps);display:inline-grid;place-items:center;background:#163e32;color:#e1ff94;border-radius:50%;width:25px;height:25px;margin-right:8px;font-size:14px}
+.action{justify-content:space-between;width:100%;background:#f0f5e9;border:2px solid #15352e;border-radius:13px;font-size:15px;text-decoration:none;padding:10px 14px;min-height:49px;font-weight:850}
+.action:after{content:"→";font-size:20px;line-height:1}
+.sub{margin-top:6px}
+.primary,.action:hover{background:#ccfc70}
+footer{justify-content:center;gap:24px}
 :focus-visible{outline:4px solid #0d71de;outline-offset:4px}
-@media(max-width:740px){main{max-width:470px;padding:8px 0 20px;width:91%}nav{margin-bottom:8px}.brand img{width:34px;height:34px}article{display:block;border-radius:20px;box-shadow:4px 4px #112619}.cover{padding:0;justify-content:center;background:#112619}.cover img{max-height:24svh;object-fit:contain;border-radius:0}section{padding:18px}p{margin-bottom:12px;font-size:13px}.choice{padding-top:12px}.foot{margin-top:9px;font-size:13px;gap:0 16px}h1{margin-bottom:7px}.cta{font-size:15px;padding:9px 13px}}
