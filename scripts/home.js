@@ -66,7 +66,8 @@
     if (toggle) {
       toggle.disabled = motion.matches;
       toggle.setAttribute('aria-pressed', String(reduced()));
-      toggle.title = motion.matches ? '端末の設定で動きを停止' : manuallyPaused ? '動きを再開' : '動きを止める';
+      toggle.title = motion.matches ? '端末の設定で動きを停止中' : manuallyPaused ? 'ページの動きを再開' : 'ページの動きを止める';
+      if (toggle.closest('footer')) toggle.textContent = toggle.title;
       toggle.setAttribute('aria-label', toggle.title);
     }
     if (reduced()) { stopEffects(); return; }
@@ -88,13 +89,19 @@
   toggle?.addEventListener('click', () => {
     if (motion.matches) return;
     manuallyPaused = !manuallyPaused;
-    if (manuallyPaused) root.dataset.motion = 'paused';
+    if (manuallyPaused) {
+      root.dataset.motion = 'paused';
+      setPlayback(false);
+    }
     else root.removeAttribute('data-motion');
     if (status) status.textContent = manuallyPaused ? '動きを止めました。リンクはそのまま使えます。' : '動きを再開しました。';
     startMotion();
   });
   toggle?.removeAttribute('hidden');
-  motion.addEventListener('change', startMotion);
+  motion.addEventListener('change', () => {
+    if (motion.matches) setPlayback(false);
+    startMotion();
+  });
   window.addEventListener('pageshow', event => { if (event.persisted) startMotion(); else requestMovement(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -172,25 +179,48 @@
   const swatches = [...document.querySelectorAll('[data-color]')];
   const poke = one('.poke');
   const dice = one('[data-surprise]');
+  const player = one('[data-color-play]');
+  const dialog = one('dialog');
   let skin = 0;
   let taps = 0;
   let happyTimer, lookFrame, lookReset;
-  const portraits = [...document.querySelectorAll('.portrait img, .profile-mark')];
+  const portraits = [...document.querySelectorAll('.portrait img, .profile-mark, .game-icon, .game-face')];
   const original = portraits[0]?.getAttribute('src');
   const favicon = one('link[rel="icon"]');
   const initialIcon = favicon?.getAttribute('href');
   const browserColor = one('meta[name="theme-color"]');
   const initialColor = browserColor?.content;
   const variants = new Map();
-  let artwork;
+  let artwork, decoded;
+
+  // Some browsers defer toBlob until an idle frame. Don't wait for the next
+  // play interval with the previous portrait showing on a busy tab.
+  async function portraitBlob(canvas) {
+    const blob = await new Promise(resolve => {
+      const fallback = setTimeout(() => resolve(null), 350);
+      canvas.toBlob(value => {
+        clearTimeout(fallback);
+        resolve(value);
+      });
+    });
+    if (blob) return blob;
+    const png = atob(canvas.toDataURL().split(',')[1]);
+    const bytes = new Uint8Array(png.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = png.charCodeAt(i);
+    return new Blob([bytes], {type:'image/png'});
+  }
 
   // Always sample the original. Only the green part of the drawing changes hue.
   async function tintPortrait(index) {
     if (!artwork) {
       artwork = new Image();
       artwork.src = original;
+      decoded = artwork.decode().catch(error => {
+        artwork = null;
+        throw error;
+      });
     }
-    await artwork.decode();
+    await decoded;
     const canvas = document.createElement('canvas');
     const size = Math.min(artwork.naturalWidth, 1000);
     canvas.width = canvas.height = size;
@@ -213,8 +243,7 @@
       p[i+2] = grey + chroma*blue;
     }
     ctx.putImageData(pixels,0,0);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve));
-    if (!blob) throw new Error('Could not tint the portrait');
+    const blob = await portraitBlob(canvas);
     const icon = document.createElement('canvas');
     icon.width = icon.height = 64;
     icon.getContext('2d').drawImage(canvas,0,0,64,64);
@@ -226,7 +255,7 @@
     if (!original) return;
     let portrait = original, tab = initialIcon;
     if (index) {
-      // At most four variants, generated only on demand and shared by both sizes.
+      // At most four variants, generated only on demand and shared by all sizes.
       if (!variants.has(index)) variants.set(index, tintPortrait(index));
       try {
         ({portrait,tab} = await variants.get(index));
@@ -268,14 +297,17 @@
       effect.onfinish = effect.oncancel = () => dot.remove();
     }
   }
-  function recolor(index, surprise = false) {
+  function recolor(index, surprise = false, automatic = false) {
+    if (!automatic && playing) setPlayback(false);
     skin = index;
     root.dataset.skin = String(index);
     if (browserColor) browserColor.content = index ? getComputedStyle(root).getPropertyValue('--tint').trim() : initialColor;
     syncPortrait(index);
     swatches.forEach((chip,i) => chip.setAttribute('aria-pressed', String(i === index)));
-    status.textContent = 'ページの色を' + swatches[index].getAttribute('aria-label') + 'に変えました。';
-    tone([523,587,659,784,880][index]);
+    if (!automatic) {
+      status.textContent = 'ページの色を' + swatches[index].getAttribute('aria-label') + 'に変えました。';
+      tone([523,587,659,784,880][index]);
+    }
     if (reduced()) return;
     clearTimeout(happyTimer);
     stage.dataset.happy = '';
@@ -285,10 +317,41 @@
       tone(1046,.12);
     }
   }
+  const randomSkin = () => (skin + 1 + Math.floor(Math.random() * (swatches.length - 1))) % swatches.length;
+  let playing = false, colorTimer;
+  function scheduleColors() {
+    clearTimeout(colorTimer);
+    if (!playing || document.hidden || dialog.open) return;
+    colorTimer = setTimeout(() => {
+      if (!playing || document.hidden || dialog.open) return;
+      recolor(randomSkin(), false, true);
+      scheduleColors();
+    }, 3000);
+  }
+  function setPlayback(enabled) {
+    if (!player) return;
+    playing = enabled;
+    player.setAttribute('aria-pressed', String(playing));
+    player.title = playing ? 'カメレオンの色を一時停止' : 'カメレオンの色をランダムに再生';
+    player.setAttribute('aria-label', player.title);
+    scheduleColors();
+  }
+  if (player) {
+    setPlayback(false);
+    player.hidden = false;
+    player.addEventListener('click', () => {
+      setPlayback(!playing);
+      if (playing) recolor(randomSkin(), false, true);
+      status.textContent = playing ? '3秒ごとにカメレオンの色が変わります。' : 'この色で止めました。';
+    });
+    document.addEventListener('visibilitychange', scheduleColors);
+    window.addEventListener('pagehide', () => clearTimeout(colorTimer));
+    window.addEventListener('pageshow', scheduleColors);
+  }
   swatches.forEach((chip,i) => chip.addEventListener('click', () => recolor(i)));
   poke.addEventListener('click', () => recolor((skin+1)%swatches.length, ++taps%5===0));
   dice.addEventListener('click', () => {
-    recolor((skin+1+Math.floor(Math.random()*(swatches.length-1)))%swatches.length, true);
+    recolor(randomSkin(), true);
     if (!reduced()) dice.animate?.([{rotate:'0deg'},{rotate:'360deg'}],{duration:400});
   });
   function followPointer(event) {
@@ -389,7 +452,6 @@
     });
   }
 
-  const dialog = one('dialog');
   const opener = one('[data-open-game]');
   const start = one('.start');
   const tiles = [...dialog.querySelectorAll('[data-tile]')];
@@ -397,6 +459,8 @@
   const score = one('[data-score]');
   const time = one('[data-time]');
   const high = one('[data-high]');
+  const face = dialog.querySelector('.game-face');
+  // Reuse the original key so the new target keeps the existing 10-second record.
   const bestKey = 'chameleon-home.stars.v1';
   let target, clock, endAt, points;
   try { high.textContent = String(Number(localStorage.getItem(bestKey)) || 0); } catch { /* private browsing */ }
@@ -404,12 +468,13 @@
     target?.classList.remove('lit');
     target = next;
     target?.classList.add('lit');
-    tiles.forEach((tile,i) => tile.setAttribute('aria-label', (i+1) + '番' + (tile === target ? 'の星' : '')));
+    if (face) (target || tiles[4]).append(face);
+    tiles.forEach((tile,i) => tile.setAttribute('aria-label', (i+1) + '番' + (tile === target ? 'のカメレオンJP' : '')));
   }
-  function nextStar() {
+  function nextTarget() {
     const pool = tiles.filter(tile => tile !== target);
     setTarget(pool[Math.floor(Math.random()*pool.length)]);
-    message.textContent = target.dataset.tile + '番に星が出た！';
+    message.textContent = target.dataset.tile + '番にカメレオンJP！';
   }
   function stopGame() {
     clearInterval(clock);
@@ -428,7 +493,7 @@
       high.textContent = String(points);
       try { localStorage.setItem(bestKey, String(points)); } catch { /* session only */ }
     }
-    message.textContent = (record ? '新記録！' : 'タイムアップ！') + ' 星を' + points + '個集めたよ。';
+    message.textContent = (record ? '新記録！' : 'タイムアップ！') + ' ' + points + '回タップしたよ。';
     start.textContent = 'もう一度';
     start.focus({preventScroll:true});
     tone(523); tone(659,.1); tone(784,.2);
@@ -439,7 +504,7 @@
     if (!clock || !tick() || tile !== target) return;
     score.textContent = String(++points);
     tone(440 + (points%8)*65);
-    nextStar();
+    nextTarget();
   }
   start.addEventListener('click', () => {
     if (clock) return;
@@ -451,7 +516,7 @@
     time.textContent = '10';
     endAt = performance.now() + 10000;
     clock = setInterval(tick,100);
-    nextStar();
+    nextTarget();
     tone(659);
     target.focus({preventScroll:true});
   });
@@ -467,11 +532,13 @@
     time.textContent = '10';
     score.textContent = '0';
     dialog.showModal();
+    scheduleColors();
     start.focus({preventScroll:true});
   });
   one('[data-close-game]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     stopGame();
+    scheduleColors();
     (mobile.matches ? menu : opener).focus({preventScroll:true});
   });
   startMotion();
