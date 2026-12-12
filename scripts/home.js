@@ -141,9 +141,9 @@
   });
 
   const sound = one('[data-sound]');
-  let audio;
+  let audio, output, song, track;
   const tone = (frequency, delay = 0) => {
-    if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
+    if (!output || document.hidden) return;
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
     const at = audio.currentTime + delay;
@@ -152,27 +152,91 @@
     gain.gain.setValueAtTime(.0001, at);
     gain.gain.exponentialRampToValueAtTime(.12, at + .01);
     gain.gain.exponentialRampToValueAtTime(.0001, at + .18);
-    oscillator.connect(gain).connect(audio.destination);
+    oscillator.connect(gain).connect(output);
     oscillator.start(at);
     oscillator.stop(at + .2);
   };
+  async function loadSong() {
+    const response = await fetch('/audio/color-hop.mp3', {signal: AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error();
+    const data = await response.arrayBuffer();
+    if (!data.byteLength) throw new Error();
+    const buffer = await audio.decodeAudioData(data);
+    if (buffer.duration < 60.24) throw new Error();
+    return buffer;
+  }
+  async function playSong(channel) {
+    try {
+      // Share an in-flight download, but only the latest ON may start a loop.
+      song ??= loadSong().catch(error => { song = null; throw error; });
+      const buffer = await song;
+      if (output !== channel) return;
+      const volume = audio.createGain();
+      volume.gain.setValueAtTime(0, audio.currentTime);
+      volume.gain.linearRampToValueAtTime(.29, audio.currentTime + .09);
+      track = audio.createBufferSource();
+      track.buffer = buffer;
+      track.loop = true;
+      // Color Hop! 32 bars at 128 BPM. Skip the circular padding at both ends.
+      track.loopStart = .24;
+      track.loopEnd = 60.24;
+      track.connect(volume).connect(channel);
+      track.start(0, track.loopStart);
+    } catch {
+      if (output === channel) status.textContent = 'BGMを読み込めませんでした。効果音だけで続けます。';
+    }
+  }
   if (window.AudioContext) {
     sound.hidden = false;
-    sound.addEventListener('click', async () => {
-      const enabled = sound.getAttribute('aria-pressed') !== 'true';
-      if (enabled) {
-        try {
-          audio ??= new AudioContext();
-          await audio.resume();
-        } catch {
-          status.textContent = 'この環境では音を再生できません。';
-          return;
-        }
+    const displaySound = () => {
+      sound.setAttribute('aria-pressed', String(!!output));
+      sound.querySelector('span').textContent = output ? 'ON' : 'OFF';
+    };
+    const stopSound = () => {
+      output?.disconnect();
+      output = null;
+      track?.stop();
+      track = null;
+      displaySound();
+      audio?.suspend().catch(() => {});
+    };
+    const failed = () => {
+      stopSound();
+      status.textContent = 'この環境では音を再生できません。';
+    };
+    const resume = async channel => {
+      try {
+        await audio.resume();
+      } catch {
+        if (output === channel && !document.hidden) failed();
       }
-      sound.setAttribute('aria-pressed', String(enabled));
-      sound.querySelector('span').textContent = enabled ? 'ON' : 'OFF';
-      tone(523); tone(784, .09);
+    };
+    sound.addEventListener('click', () => {
+      if (output) return stopSound();
+      try {
+        audio ??= new AudioContext();
+        output = audio.createGain();
+        output.connect(audio.destination);
+        displaySound();
+        status.textContent = '';
+        resume(output);
+        tone(523); tone(784, .09);
+        playSong(output);
+      } catch { failed(); }
     });
+    const pause = () => {
+      if (!output) return;
+      output.gain.value = 0;
+      audio.suspend().catch(() => {});
+    };
+    const restore = () => {
+      if (!output || document.hidden) return;
+      output.gain.value = 1;
+      resume(output);
+    };
+    document.addEventListener('visibilitychange', () => document.hidden ? pause() : restore());
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', restore);
   }
 
   const stage = one('.stage');

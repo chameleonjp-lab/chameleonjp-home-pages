@@ -78,7 +78,7 @@ def lab_text(s,p):
 def render(src,out,home,manifest):
  assert not out.exists()
  out.mkdir()
- for p in ['.nojekyll','404.html','THIRD_PARTY_NOTICES.txt','_astro','favicon.svg','fonts','images','index.html','llms.txt','og','robots.txt','scripts']:
+ for p in ['.nojekyll','404.html','THIRD_PARTY_NOTICES.txt','_astro','audio','favicon.svg','fonts','images','index.html','llms.txt','og','robots.txt','scripts']:
   if (home/p).is_dir():shutil.copytree(home/p,out/p)
   else:shutil.copyfile(home/p,out/p)
  for p in ('start.css','start.js','continue/index.html'):
