@@ -8,6 +8,22 @@ import subprocess, tempfile
 PORCH_REVISION = '065e5a7d3592d37396a2272106c872beee665a32'
 LAB_REVISION = 'afa40561f55461e131a0993653930c14ef5dbde2'
 
+# These two generated assets have been replaced upstream. Keep only the
+# reviewed bytes already served on this domain. Each tuple lists which URL
+# occurrences render() changed, leaving pre-existing custom URLs untouched.
+PREVIOUS_GAME = {
+ 'takkeu/index.html': ('takkeu/play.html', (0,1,2,3,4)),
+ 'takkeu/assets/index-_2-DcTWr.js': ('takkeu/assets/index-_2-DcTWr.js', (0,3)),
+}
+def before_render(key,raw):
+ if key.endswith('/index.html'):
+  slug=key.split('/')[0]
+  history='<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>'
+  raw=raw.replace(history.encode(),b'',1)
+ parts=raw.split((SITE+'/').encode())
+ restored=PREVIOUS_GAME[key][1]
+ return parts[0]+b''.join(((OLD if i in restored else SITE)+'/').encode()+tail for i,tail in enumerate(parts[1:]))
+
 def readlist():
  manifest={}
  for part in sorted(HERE.glob('files-*.json')):
@@ -38,9 +54,18 @@ def fetch(key,root,expected):
   if hashlib.sha256(metadata).hexdigest()==expected:
    out.write_bytes(metadata)
    return True
+ previous=None
+ if key in PREVIOUS_GAME:
+  previous=SITE+'/'+PREVIOUS_GAME[key][0]
+  urls.insert(0,previous)
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
-  if not r.returncode and r.stdout==b'200' and hashlib.sha256(out.read_bytes()).hexdigest()==expected:return True
+  if r.returncode or r.stdout!=b'200':continue
+  data=out.read_bytes()
+  if url==previous:data=before_render(key,data)
+  if hashlib.sha256(data).hexdigest()!=expected:continue
+  if url==previous:out.write_bytes(data)
+  return True
  print('Unavailable or changed:',key,flush=True)
  return False
 if __name__=='__main__':
