@@ -157,9 +157,16 @@
     oscillator.stop(at + .2);
   };
   async function loadSong() {
-    const response = await fetch('/audio/color-hop.mp3', {signal: AbortSignal.timeout(15000)});
-    if (!response.ok) throw new Error();
-    const data = await response.arrayBuffer();
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 15000);
+    let data;
+    try {
+      const response = await fetch('/audio/color-hop.mp3', {signal: request.signal});
+      if (!response.ok) throw new Error();
+      data = await response.arrayBuffer();
+    } finally {
+      clearTimeout(timeout);
+    }
     if (!data.byteLength) throw new Error();
     const buffer = await audio.decodeAudioData(data);
     if (buffer.duration < 60.24) throw new Error();
