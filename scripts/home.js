@@ -195,11 +195,13 @@
   }
   if (window.AudioContext) {
     sound.hidden = false;
+    let startedFor;
     const displaySound = () => {
       sound.setAttribute('aria-pressed', String(!!output));
       sound.querySelector('span').textContent = output ? 'ON' : 'OFF';
     };
     const stopSound = () => {
+      startedFor = null;
       output?.disconnect();
       output = null;
       track?.stop();
@@ -214,23 +216,34 @@
     const resume = async channel => {
       try {
         await audio.resume();
-      } catch {
-        if (output === channel && !document.hidden) failed();
+        // A blocked context may resume on the same tap as a pending request.
+        if (channel === output && audio.state === 'running' && !document.hidden &&
+            channel.gain.value && startedFor !== channel) {
+          startedFor = channel;
+          playSong(channel);
+        }
+      } catch (error) {
+        if (error.name !== 'NotAllowedError' && output === channel && !document.hidden) failed();
       }
     };
-    sound.addEventListener('click', () => {
-      if (output) return stopSound();
+    const startSound = feedback => {
       try {
         audio ??= new AudioContext();
         output = audio.createGain();
         output.connect(audio.destination);
         displaySound();
         status.textContent = '';
-        resume(output);
-        tone(523); tone(784, .09);
-        playSong(output);
+        if (!document.hidden) resume(output);
+        if (feedback) { tone(523); tone(784, .09); }
       } catch { failed(); }
-    });
+    };
+    sound.addEventListener('click', () => output ? stopSound() : startSound(true));
+    // On iOS, call resume directly inside a user gesture. A tap on mute
+    // must never unlock the default soundtrack on its way to turning it off.
+    const unlock = event => {
+      if (output && !document.hidden && audio.state !== 'running' && !sound.contains(event.target)) resume(output);
+    };
+    for (const type of ['touchend', 'click', 'keydown']) document.addEventListener(type, unlock, true);
     const pause = () => {
       if (!output) return;
       output.gain.value = 0;
@@ -244,6 +257,7 @@
     document.addEventListener('visibilitychange', () => document.hidden ? pause() : restore());
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', restore);
+    startSound(false);
   }
 
   const stage = one('.stage');
