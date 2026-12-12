@@ -26,8 +26,11 @@
       }
     } catch {}
   }
-  fresh.addEventListener('click', () => {
+  fresh.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
     try { localStorage.setItem(key,'new'); } catch {}
+    location.replace(fresh.href);
   });
   old.addEventListener('click', () => {
     try { localStorage.removeItem(key); } catch {}

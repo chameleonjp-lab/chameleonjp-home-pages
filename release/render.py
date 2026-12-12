@@ -62,7 +62,9 @@ def lab_text(s,p):
  if not p.endswith('.html') or p.startswith('records/'):return s
  s=s.replace(OLD+'/'+LAB+'/',SITE+'/'+LAB+'/')
  s=s.replace('const PUBLIC_GAME_ORIGIN = "'+OLD+'"','const PUBLIC_GAME_ORIGIN = "'+SITE+'"')
- s=s.replace('fetch("./public-stats.json", {cache:',f'fetch("{OLD}/{LAB}/public-stats.json", {{credentials:"omit", redirect:"error", cache:')
+ s=s.replace('fetch("./public-stats.json", {cache: "no-cache", signal: AbortSignal.timeout(8000)})',
+     'fetch("'+OLD+'/'+LAB+'/public-stats.json", {credentials:"omit", redirect:"error", cache:"no-cache", signal:AbortSignal.timeout(8000)})'
+     '.catch(() => fetch("./public-stats.json", {credentials:"omit", redirect:"error", cache:"no-cache", signal:AbortSignal.timeout(4000)}))')
  for alias in ('chameleon-type-pages','aruku_kyou'):
   s=s.replace('href="/'+alias+'/"','href="'+OLD+'/'+alias+'/"')
  if p in ('index.html','games.html'):

@@ -34,3 +34,6 @@ if __name__=='__main__':
    results=list(pool.map(lambda key:fetch(key,root,manifest[key]),manifest))
   assert all(results),'Public version has changed. Review the identified files before deploying.'
   render(root,Path('_site'),Path('.'),manifest)
+  from snapshot import include_snapshot
+  public=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','3','--max-time','25','--max-filesize','2097152',OLD+'/'+LAB+'/public-stats.json'])
+  include_snapshot(public,'_site')
