@@ -261,14 +261,12 @@
     document.addEventListener('visibilitychange', () => document.hidden ? pause() : restore());
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', restore);
-    // Check autoplay without opening the physical audio device on a blocked page.
-    // The real context is created immediately when allowed, or on the first gesture.
-    try {
-      const probe = 'setSinkId' in AudioContext.prototype && new AudioContext({sinkId:{type:'none'}});
-      const allowed = !probe || probe.state === 'running';
-      if (probe) probe.close().catch(() => {});
-      if (allowed) startSound(false);
-    } catch { startSound(false); }
+    // A millisecond of silent PCM checks normal autoplay permission without
+    // opening Web Audio or fetching the song on browsers that require a tap.
+    const probe = new Audio("data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==");
+    probe.play().then(() => {
+      if (enabled && !output) startSound(false);
+    }).catch(() => {});
   }
 
   const stage = one('.stage');
