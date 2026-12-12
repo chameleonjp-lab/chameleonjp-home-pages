@@ -175,6 +175,69 @@
   let skin = 0;
   let taps = 0;
   let happyTimer, lookFrame, lookReset;
+  const portraits = [...document.querySelectorAll('.portrait img, .profile-mark')];
+  const original = portraits[0]?.getAttribute('src');
+  const favicon = one('link[rel="icon"]');
+  const initialIcon = favicon?.getAttribute('href');
+  const browserColor = one('meta[name="theme-color"]');
+  const initialColor = browserColor?.content;
+  const variants = new Map();
+  let artwork;
+
+  // Always sample the original. Only the green part of the drawing changes hue.
+  async function tintPortrait(index) {
+    if (!artwork) {
+      artwork = new Image();
+      artwork.src = original;
+    }
+    await artwork.decode();
+    const canvas = document.createElement('canvas');
+    const size = Math.min(artwork.naturalWidth, 1000);
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    ctx.fillStyle = getComputedStyle(swatches[index].firstElementChild).backgroundColor;
+    ctx.fillRect(0,0,1,1);
+    const rgb = [...ctx.getImageData(0,0,1,1).data].slice(0,3);
+    // The lightest green in the source already contains about 92 levels of grey.
+    const peak = Math.max(...rgb);
+    const [red,green,blue] = rgb.map(value => clamp((value-92)/(peak-92),0,1));
+    ctx.drawImage(artwork,0,0,size,size);
+    const pixels = ctx.getImageData(0,0,size,size);
+    const p = pixels.data;
+    for (let i=0; i<p.length; i+=4) {
+      const r = p[i], g = p[i+1], b = p[i+2];
+      if (g <= Math.max(r,b)+6) continue;
+      const grey = (r+b)/2, chroma = g-grey;
+      p[i] = grey + chroma*red;
+      p[i+1] = grey + chroma*green;
+      p[i+2] = grey + chroma*blue;
+    }
+    ctx.putImageData(pixels,0,0);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    if (!blob) throw new Error('Could not tint the portrait');
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 64;
+    icon.getContext('2d').drawImage(canvas,0,0,64,64);
+    const tab = icon.toDataURL();
+    canvas.width = canvas.height = 0;
+    return { portrait:URL.createObjectURL(blob), tab };
+  }
+  async function syncPortrait(index) {
+    if (!original) return;
+    let portrait = original, tab = initialIcon;
+    if (index) {
+      // At most four variants, generated only on demand and shared by both sizes.
+      if (!variants.has(index)) variants.set(index, tintPortrait(index));
+      try {
+        ({portrait,tab} = await variants.get(index));
+      } catch {
+        variants.delete(index);
+      }
+    }
+    if (index !== skin) return;
+    for (const img of portraits) img.src = portrait;
+    if (favicon && tab) favicon.href = tab;
+  }
   const stopEffects = () => {
     window.cancelAnimationFrame(lookFrame);
     lookFrame = 0;
@@ -195,7 +258,7 @@
       const r = Math.min(window.innerWidth * .42, 260) * (.6 + Math.random() * .65);
       dot.style.left = box.left + box.width / 2 - (origin?.left || 0) + 'px';
       dot.style.top = box.top + box.height / 2 - (origin?.top || 0) + 'px';
-      dot.style.background = ['#ff728d','#ffd945','#ab83fa','#6ed9ff','#8bf55c'][i%5];
+      dot.style.background = ['var(--heart)','var(--highlight)','var(--sticker)','var(--shade)','var(--skin)'][i%5];
       host.append(dot);
       const effect = dot.animate([
         {transform:'scale(.2)', opacity:0},
@@ -208,6 +271,8 @@
   function recolor(index, surprise = false) {
     skin = index;
     root.dataset.skin = String(index);
+    if (browserColor) browserColor.content = index ? getComputedStyle(root).getPropertyValue('--tint').trim() : initialColor;
+    syncPortrait(index);
     swatches.forEach((chip,i) => chip.setAttribute('aria-pressed', String(i === index)));
     status.textContent = 'ページの色を' + swatches[index].getAttribute('aria-label') + 'に変えました。';
     tone([523,587,659,784,880][index]);
