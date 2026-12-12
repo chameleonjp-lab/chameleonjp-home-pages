@@ -17,7 +17,11 @@
 
 ## 置き配トラップの公開版
 
-[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/96972b3d6ccbd17139759576970115e7f1422c33) と [実験場の公開用ファイル](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/185a72573d3747531e51f900d11c8f0f300a8701) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
+[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/85c8dcf9dbb2414a92ce97f3dad99035dca9dc67) と [実験場の公開用ファイル](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/185a72573d3747531e51f900d11c8f0f300a8701) を組み合わせます。ゲームは従来の記録を読み込み、「愛の手」購入後は保存形式7、「呼んでみた」以降は形式8を使います。実験場の記録引き継ぎ機能は別管理です。新しい形式を引き継げるかは、実験場側の対応をご確認ください。
+
+置き配トラップのPRでは公開先を https://chameleonjp.com/porch_pirate/ に統一します。旧ドメインと旧ページは公開先・確認先に使いません。ゲーム本体をmainにマージしたら、公開保留の指定がない限りこのリポジトリで新ドメインの更新まで進めます。ゲーム側でマージした版のテストを実行し、空の出力先に `node tools/pages.mjs https://chameleonjp.com/porch_pirate/` で配信ファイルを作ります。`publish.py` の `PORCH_REVISION` とこのページのリンクを更新し、`files-porch.json` をその配信ファイルだけで作り直します。各キーは `porch_pirate/` から始め、値にはファイルのSHA-256を使います。確認専用の画面・操作・動画は含めません。
+
+公開用のPRで、他作品の指定に変更がないことと、全作品の組み立て検査の合格を確認します。取り込み後は検査済みの版を `gh-pages` に反映し、公開完了後にhttps://chameleonjp.com/porch_pirate/ で入口、ゲーム本体、追加素材を照合します。
 
 置き配トラップの公開・共有先は https://chameleonjp.com/porch_pirate/ に統一しています。旧ブックマークは言語指定だけを引き継ぎ、ここに移動します。監視を始めるたびに実験場の共通処理に開始を渡します。ページ表示、朝昼夜の切り替えや一時停止からの復帰は数えません。回数は公開集計の更新時に反映されます。
 
