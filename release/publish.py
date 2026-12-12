@@ -1,7 +1,12 @@
-"""Only fetch reviewed public GitHub Pages files. Fail closed on changes."""
+"""Only fetch reviewed public files. Fail closed on changes."""
 from render import *
 from concurrent.futures import ThreadPoolExecutor
 import subprocess, tempfile
+
+# The Pages source has moved on. Keep this game's approved build intact
+# until its assets, gameplay and existing records are reviewed together.
+PORCH_REVISION = '065e5a7d3592d37396a2272106c872beee665a32'
+
 def readlist():
  manifest={}
  for part in sorted(HERE.glob('files-*.json')):
@@ -20,8 +25,12 @@ def fetch(key,root,expected):
  out=root/key
  out.parent.mkdir(parents=True,exist_ok=True)
  source=key[:-10] if key.endswith('/index.html') else key
- for suffix in ('','?release='+expected[:16]):
-  r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',OLD+'/'+source+suffix],capture_output=True)
+ urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
+ if key.startswith('porch_pirate/'):
+  path=key.split('/',1)[1]
+  urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path)
+ for url in urls:
+  r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if not r.returncode and r.stdout==b'200' and hashlib.sha256(out.read_bytes()).hexdigest()==expected:return True
  print('Unavailable or changed:',key,flush=True)
  return False

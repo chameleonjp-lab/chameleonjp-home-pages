@@ -1,11 +1,10 @@
 # カメレオンJP
 
-> カメレオンJPのブラウザゲーム制作サイト。リキッドリバーシ、カメレオる、エレベータージャンプをすぐに遊べます。iPhoneとAIを使ったゲーム制作の流れも紹介します。
+> カメレオンJPがiPhoneとAIで制作したブラウザゲームを、スマホやPCですぐに遊べます。リキッドリバーシ、カメレオる、エレベータージャンプのほか、実験場で全作品とランキングをチェック。
 
 ## ホーム
 
 - [カメレオンJP](https://chameleonjp.com/)
-- [AIを使ったゲーム制作と指示の例](https://chameleonjp.com/#making)
 - [カメレオンJPの実験場](https://chameleonjp-lab.github.io/chameleonjp_lab/) ブラウザゲームの一覧とランキングを見る。
 - [カメレオン診断](https://chameleonjp-lab.github.io/chameleon-type-pages/) 生年月日とMBTIから自分のタイプを診断する。
 
