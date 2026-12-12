@@ -22,6 +22,8 @@ def verify(game):
    for token in ('id="go-old"', 'id="go-new"', 'src="/start.js"', 'chameleonjp:launch:v1:'):
     assert token not in page,(slug,token)
    assert '<script' in page
+   if slug=='porch_pirate':
+    check_home(page,get(origin+path+'assets/art/wordmark.svg?v=2').decode())
    live=get(origin+path+'play.html').decode()
    assert 'history.replaceState(history.state,"","'+path+'"' in live
    game_html=re.sub(r'<script type="application/ld\+json" data-lab-game>[^<]*</script>','',page,count=1)

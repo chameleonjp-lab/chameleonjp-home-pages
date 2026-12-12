@@ -1,4 +1,5 @@
 """Render a verified copy in isolation. Never redirects the old site or reads game storage."""
+from porch import check_home
 import html, re, json, shutil, hashlib, pathlib
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -58,6 +59,7 @@ def lab_text(s,p):
    header+=f'<a href="{target}" rel="noreferrer" style="display:inline-flex;align-items:center;color:#fff9e9;min-height:44px;text-underline-offset:4px">{label}</a>'
   s=s.replace(slot,header+'</nav>'+slot,1)
  return s
+
 def home_with_ad(home,lab):
  # Reuse only the standalone loader from the already hash-checked Lab build.
  # No runtime request for the Lab, and no second copy of the placement IDs.
@@ -76,7 +78,7 @@ def home_with_ad(home,lab):
 #supporterAd iframe { display:block; border:0 }
 </style>'''
  slot='''<div id="supporterAd" hidden><span aria-hidden="true">広告</span></div>'''
- loader='<script>if ("IntersectionObserver" in window) {'+scripts[0]+'}</script>'
+ loader='<script>if (typeof IntersectionObserver === "function") {'+scripts[0]+'}</script>'
  return home.replace('</head>',style+'</head>').replace('</footer>','</footer>'+slot+loader)
 
 def render(src,out,home,manifest):
@@ -140,6 +142,10 @@ def render(src,out,home,manifest):
  expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/'}
  assert len(links)==len(expected) and set(links)==expected
  assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg?v=2"' in guide
+ porch=out/'porch_pirate'
+ for entry in ('index.html','play.html'):
+  check_home((porch/entry).read_text(),(porch/'assets/art/wordmark.svg').read_text())
+ assert (porch/'src/ui/result-ad.mjs').is_file()
  assert 'ranking.html?game=porch_pirate' not in guide
  assert (out/'porch_pirate/src/play-start.mjs').is_file() and (out/LAB/'play-start.js').is_file()
  assert "from './play-start.mjs'" in (out/'porch_pirate/src/app.mjs').read_text()

@@ -17,7 +17,7 @@
 
 ## 置き配トラップの公開版
 
-[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/23b96c766e60622443a9f96800012b7a0fcc3c19) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/866c1b0f8cd6bbf1fc1124fb96cca9cea7afed3a) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
+[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/cad764e665f9597e393d0ef0ebd7606dda953f25) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/bcefaadee51aaea3673451eba5caad19491c875b) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
 
 置き配トラップは https://chameleonjp.com/porch_pirate/ から直接開きます。監視を始めるたびに実験場の共通処理に開始を渡します。ページ表示、朝昼夜の切り替えや一時停止からの復帰は数えません。回数は公開集計の更新時に反映されます。
 
@@ -32,3 +32,9 @@
 Python 3 と curl を使います。リポジトリのルートで `python3 release/publish.py` を実行すると、空の出力先に配信候補ができます。`python3 release/verify.py` は公開後に旧URL、新URLとゲーム本体、引き継ぎ用7ファイルを照合します。プレイや得点の送信はしません。
 
 公開前には、テスト用の記録を使って旧サイトからの書き出し、新サイトでの復元、上書きの防止、旧サイトへの再訪を検査します。公開後の動作を確認する際も、自分の記録は消さずに残してください。
+
+### ホームの広告と共有画像の検査
+
+ホーム最下部の広告は、組み立て時に照合済みの実験場から協賛者欄の広告だけを取り出します。広告の設定を変える場合は、実験場の広告とホームの両方を確認します。音楽は初期オンで、ブラウザが再生を許可するまで音源の読み込みを待ちます。
+
+Python版PlaywrightとChromium、WebKitを使える環境で、組み立て後に `python3 release/test_home.py _site` を実行します。端末別の広告サイズ、画面回転、読み込み失敗時の動作、共有画像、ミュート操作を確認します。通信は手元のファイルと模擬広告だけで完結します。
