@@ -1,0 +1,30 @@
+name: GitHub Pages
+on:
+  push:
+    branches: [gh-pages]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check home and list of published games
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('.')
+          assert (root / 'CNAME').read_text().strip() == 'chameleonjp.com'
+          assert '<title>' in (root / 'index.html').read_text()
+          games = json.loads((root / 'release/games.json').read_text())
+          assert len(set(game[0] for game in games)) == len(games) == 55
+          PY
