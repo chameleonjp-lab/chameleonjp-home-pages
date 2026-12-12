@@ -62,10 +62,10 @@ def lab_text(s,p):
 
 def home_with_ad(home,lab):
  # Reuse only the standalone loader from the already hash-checked Lab build.
- # No runtime request for the Lab, and no second copy of the placement IDs.
+ # Share the loader, but keep the home page's existing placements separate.
  scripts=[s for s in re.findall(r'<script>(.*?)</script>',lab,re.S)
           if 'const slot = document.getElementById("supporterAd");' in s]
- if len(scripts)!=1 or scripts[0].count('https://adm.shinobi.jp/s/')!=2:
+ if len(scripts)!=1 or not all(key in scripts[0] for key in ('slot.dataset.phoneAd','slot.dataset.pcAd')):
   raise ValueError('Review the Lab sponsor loader before publishing')
  if home.count('</footer>')!=1 or home.count('</head>')!=1 or 'supporterAd' in home:
   raise ValueError('Expected one home footer without an existing ad')
@@ -77,7 +77,9 @@ def home_with_ad(home,lab):
 }
 #supporterAd iframe { display:block; border:0 }
 </style>'''
- slot='''<div id="supporterAd" hidden><span aria-hidden="true">広告</span></div>'''
+ slot='''<div id="supporterAd" hidden
+  data-phone-ad="https://adm.shinobi.jp/s/f3e893bb219433ff7fdc3ae990f66694"
+  data-pc-ad="https://adm.shinobi.jp/s/3ee6e57e9d86ee3109e3ea3a273e69b0"><span aria-hidden="true">広告</span></div>'''
  loader='<script>if (typeof IntersectionObserver === "function") {'+scripts[0]+'}</script>'
  return home.replace('</head>',style+'</head>').replace('</footer>','</footer>'+slot+loader)
 
@@ -157,4 +159,7 @@ def render(src,out,home,manifest):
  assert 'id="go-old"' not in directory
  sponsors=directory.split('id="supporterList"',1)[1].split('</section>',1)[0]
  assert sponsors.count('href="'+SITE+'/"')==1 and 'カメレオンJPのホームへ' in sponsors
+ assert 'data-phone-ad="https://adm.shinobi.jp/s/2478af3c29f73284c44952d795f0af96"' in sponsors
+ assert 'data-pc-ad="https://adm.shinobi.jp/s/f0a4153772da8b08fd8afc796356afd5"' in sponsors
+ assert sponsors.count('https://adm.shinobi.jp/s/')==2
  print('Ready:',len(manifest),'approved files, 55 games, independent URLs. No player data or ranking dumps.',flush=True)
