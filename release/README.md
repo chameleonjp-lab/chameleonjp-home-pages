@@ -17,7 +17,7 @@
 
 ## 置き配トラップの公開版
 
-[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/05833a0224dff49b89ab00ecf645df8f982ebf04) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/bcefaadee51aaea3673451eba5caad19491c875b) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
+[置き配トラップの公開版](https://github.com/chameleonjp-lab/porch_pirate/commit/05833a0224dff49b89ab00ecf645df8f982ebf04) と [実験場の引き継ぎ処理](https://github.com/chameleonjp-lab/chameleonjp_lab/commit/ce22bdb74d393b32ef3d2c6a46df78b9336b2b96) を組み合わせます。保存形式4・5・6に対応し、追加の色や「悪魔」の購入も引き継げます。次の更新でも PORCH_REVISION と LAB_REVISION、公開ファイル一覧の照合値を合わせて確認します。
 
 置き配トラップは https://chameleonjp.com/porch_pirate/ から直接開きます。監視を始めるたびに実験場の共通処理に開始を渡します。ページ表示、朝昼夜の切り替えや一時停止からの復帰は数えません。回数は公開集計の更新時に反映されます。
 
@@ -35,6 +35,6 @@ Python 3 と curl を使います。リポジトリのルートで `python3 rele
 
 ### ホームの広告と共有画像の検査
 
-ホーム最下部の広告は、組み立て時に照合済みの実験場から協賛者欄の広告だけを取り出します。広告の設定を変える場合は、実験場の広告とホームの両方を確認します。音楽は初期オンで、ブラウザが再生を許可するまで音源の読み込みを待ちます。
+ホーム最下部の広告は、組み立て時に照合済みの実験場から協賛者欄の広告だけを取り出します。広告の設定を変える場合は、実験場の広告とホームの両方を確認します。スマホは320×100、PCは728×90です。実験場の定期公開が追いつくまでは、指定した版の実験場から集計用の公開ページを再現し、同じ照合値に一致する場合だけ使います。音楽は初期オンで、ブラウザが再生を許可するまで音源の読み込みを待ちます。
 
-Python版PlaywrightとChromium、WebKitを使える環境で、組み立て後に `python3 release/test_home.py _site` を実行します。端末別の広告サイズ、画面回転、読み込み失敗時の動作、共有画像、ミュート操作を確認します。通信は手元のファイルと模擬広告だけで完結します。
+Python版PlaywrightとChromium、WebKitを使える環境で、組み立て後に `python3 release/test_home.py _site` を実行します。広告タグが子画面に書き込み、そこから画像などを読み込めること、親ページと端末のゲーム記録を読めないこと、端末別の広告サイズ、画面回転、読み込み失敗時の動作、共有画像、ミュート操作を確認します。通信は手元のファイルと模擬広告だけで完結します。

@@ -6,7 +6,7 @@ import subprocess, tempfile
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
 PORCH_REVISION = '05833a0224dff49b89ab00ecf645df8f982ebf04'
-LAB_REVISION = 'bcefaadee51aaea3673451eba5caad19491c875b'
+LAB_REVISION = 'ce22bdb74d393b32ef3d2c6a46df78b9336b2b96'
 
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
@@ -46,6 +46,10 @@ def fetch(key,root,expected):
  if key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path)
+ elif key==LAB+'/index.html':
+  # The hourly Lab release may lag behind this version. Use only the
+  # reviewed source commit and verify the resulting public document below.
+  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/index.html')
  elif key==LAB+'/records/records.mjs':
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/scripts/domain-transfer/records.mjs')
  elif key==LAB+'/release.json':
@@ -64,6 +68,10 @@ def fetch(key,root,expected):
   raw=out.read_bytes()
   data=raw
   if url==previous:data=before_render(key,data)
+  if key==LAB+'/index.html' and url.startswith('https://raw.githubusercontent.com/'):
+   # Match Lab's statistics build. Never serve a live database client here.
+   data=raw.replace(b'<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',b'',1)
+   data=data.replace(b'</head>',b'<meta name="lab-public-statistics" content="1">\n</head>',1)
   # A small entry script only runs on the old hostname. Check the original
   # document digest after removing that single, exact tag from Lab pages.
   if key.startswith(LAB+'/') and key.count('/')==1 and key.endswith('.html'):

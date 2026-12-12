@@ -11,7 +11,7 @@ ROOT = Path(argv[1] if len(argv) > 1 else '_site').resolve()
 
 def verify(browser, phone, blocked=False):
     width, height, placement = (
-        (320, 50, 'f3e893bb219433ff7fdc3ae990f66694') if phone else
+        (320, 100, 'f3e893bb219433ff7fdc3ae990f66694') if phone else
         (728, 90, '3ee6e57e9d86ee3109e3ea3a273e69b0')
     )
     page = browser.new_page(is_mobile=phone, has_touch=phone,
@@ -21,12 +21,24 @@ def verify(browser, phone, blocked=False):
 
     def serve(route):
         url = urlsplit(route.request.url)
+        if url.geturl() == 'https://fixture.invalid/creative.js':
+            return route.fulfill(content_type='application/javascript',
+                body=f"""document.write('<div id="test" style="width:{width}px;height:{height}px"></div>')""")
         if url.hostname == 'adm.shinobi.jp':
             requests.append(url.geturl())
             if blocked:
                 return route.abort()
-            return route.fulfill(content_type='application/javascript',
-                body=f"""document.write('<div id="test" style="width:{width}px;height:{height}px"></div>')""")
+            # Reproduce the provider's nested write and protocol-relative script.
+            return route.fulfill(content_type='application/javascript', body=f"""
+                const child = document.createElement('iframe');
+                child.width = {width};
+                child.height = {height};
+                document.body.append(child);
+                const doc = child.contentWindow.document;
+                doc.open();
+                doc.write('<style>body{{margin:0}}</style><body><script src="//fixture.invalid/creative.js"></script>');
+                doc.close();
+            """)
         file = (ROOT / (url.path.lstrip('/') or 'index.html')).resolve()
         if url.hostname != 'chameleonjp.com' or ROOT not in file.parents or not file.is_file():
             errors.append(url.path)
@@ -54,8 +66,16 @@ def verify(browser, phone, blocked=False):
         expect(page.locator('#supporterAd')).to_have_count(0)
     else:
         frame = slot.locator('iframe[title="広告"]')
-        banner = frame.content_frame.locator('#test')
+        tag = frame.content_frame.frame_locator('iframe')
+        banner = tag.frame_locator('iframe').locator('#test')
         expect(banner).to_be_visible()
+        assert frame.evaluate("el => el.src.startsWith('data:text/html') && !el.hasAttribute('srcdoc')")
+        assert tag.locator('body').evaluate("""() => {
+            const blocked = read => {
+                try { read(); return false; } catch (e) { return e.name === 'SecurityError'; }
+            };
+            return self.origin === 'null' && blocked(() => top.document) && blocked(() => localStorage.length);
+        }""")
         sizes = [(402,874),(320,568),(390,844),(430,932),(874,402)] if phone else [(1280,800),(728,600)]
         for w, h in sizes:
             page.set_viewport_size({'width': w, 'height': h})
@@ -64,7 +84,9 @@ def verify(browser, phone, blocked=False):
             assert (box['width'], box['height']) == (width, height)
             assert abs(box['x'] - (w - width) / 2) < .5
             assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
-            assert frame.evaluate('el => !el.sandbox.contains("allow-same-origin")')
+            inner = banner.bounding_box()
+            assert (inner['width'], inner['height']) == (width, height)
+            assert all(abs(inner[k] - box[k]) < .5 for k in ('x', 'y'))
         page.set_viewport_size({'width': width - 1, 'height': 568})
         expect(slot).to_be_hidden()
         page.set_viewport_size({'width': width, 'height': 568})
