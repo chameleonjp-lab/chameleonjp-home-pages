@@ -235,7 +235,7 @@
  "porch_pirate/src/animation/stride.mjs": "c11b180a0e06e21d861ac5d69bd832829cd688b18bf3ff2efe44812836bef08c",
  "porch_pirate/src/animation/travel.mjs": "dc6b65eb22b429c76740aae28e6ed3cf3f8fc3df665123c530622cc1898e89cc",
  "porch_pirate/src/animation/vehicle-reactions.mjs": "eca20f7b0d65969c4bf56d8892402a8ffc33b0bdf53b5c3f50357534ae38eea6",
- "porch_pirate/src/app.mjs": "95f1bc902f79aa662565c0fb11eac6f2dc08e9ce5ead7daaa82e265c20293a26",
+ "porch_pirate/src/app.mjs": "5a952120cd5499013d0dcd817c9e0ba6c7cc29dd5cc10a3235e744f54e442308",
  "porch_pirate/src/audio/banter.mjs": "0e377ceb6bc41ad104e33cd67ce81c940cdb1f17415b1cfdb52583ccc758ca97",
  "porch_pirate/src/audio/dialogue.mjs": "1ba106b60538e159b8f2851169dda5cbe109ddd49cbc393be717b92cd843291d",
  "porch_pirate/src/audio/fanfare.mjs": "3b73035a266248904898792d8678424ca4e314414d45863033cf8021545bdc77",
