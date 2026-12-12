@@ -61,14 +61,15 @@ def fetch(key,root,expected):
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
-  data=out.read_bytes()
+  raw=out.read_bytes()
+  data=raw
   if url==previous:data=before_render(key,data)
   # A small entry script only runs on the old hostname. Check the original
   # document digest after removing that single, exact tag from Lab pages.
   if key.startswith(LAB+'/') and key.count('/')==1 and key.endswith('.html'):
    data=data.replace(b'<script src="./lab-entry-v1.js"></script>',b'',1)
   if hashlib.sha256(data).hexdigest()!=expected:continue
-  if data!=out.read_bytes():out.write_bytes(data)
+  if data!=raw:out.write_bytes(data)
   return True
  print('Unavailable or changed:',key,flush=True)
  return False
@@ -81,6 +82,9 @@ if __name__=='__main__':
    results=list(pool.map(lambda key:fetch(key,root,manifest[key]),manifest))
   assert all(results),'Public version has changed. Review the identified files before deploying.'
   render(root,Path('_site'),Path('.'),manifest)
+  # A release must remain reproducible after it replaces the fallback files.
+  for key,(path,_) in PREVIOUS_GAME.items():
+   assert hashlib.sha256(before_render(key,(Path('_site')/path).read_bytes())).hexdigest()==manifest[key],key
   from snapshot import include_snapshot
   public=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','3','--max-time','25','--max-filesize','2097152',OLD+'/'+LAB+'/public-stats.json'])
   include_snapshot(public,'_site')

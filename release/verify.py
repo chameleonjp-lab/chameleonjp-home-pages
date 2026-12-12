@@ -1,7 +1,6 @@
 """Verify the two public origins without cookies, redirects or score writes."""
 from render import *
 import subprocess, concurrent.futures
-from urllib.parse import urljoin
 def get(url):
  r=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','2','--max-time','35','--max-filesize','4000000','-w','\n%{http_code}',url])
  data,status=r.rsplit(b'\n',1)
@@ -25,7 +24,8 @@ def verify(game):
    assert '<script' in page
    live=get(origin+path+'play.html').decode()
    assert 'history.replaceState(history.state,"","'+path+'"' in live
-   assert live.replace('<script>history.replaceState(history.state,"","'+path+'"+location.search+location.hash)</script>','',1)==page,slug
+   game_html=re.sub(r'<script type="application/ld\+json" data-lab-game>[^<]*</script>','',page,count=1)
+   assert live.replace('<script>history.replaceState(history.state,"","'+path+'"+location.search+location.hash)</script>','',1)==game_html,slug
    assert html.unescape(re.search(r'<title[^>]*>(.*?)</title>',live,re.I|re.S)[1].strip())==expected
  return slug
 def transfer(name):

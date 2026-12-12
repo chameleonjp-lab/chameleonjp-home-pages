@@ -34,7 +34,7 @@ def direct_game(game,title,source,out):
  # Retain the game document and its social metadata. No intermediate page,
  # choice state, request, or reload is required for a first visit.
  if 'application/ld+json' not in source:
-  source=re.sub(r'</head>',lambda m:'<script type="application/ld+json">'+data+'</script>'+m[0],source,1,flags=re.I)
+  source=re.sub(r'</head>',lambda m:'<script type="application/ld+json" data-lab-game>'+data+'</script>'+m[0],source,1,flags=re.I)
  return source
 
 def lab_text(s,p):
@@ -82,6 +82,11 @@ def render(src,out,home,manifest):
    s=raw.decode()
    # Only public site URLs change, never API endpoints, login state or player keys.
    s=s.replace(OLD+'/',SITE+'/')
+   if path=='aruku_kyou/index.html':
+    # Only the root images are published. CSS would request all three layers.
+    s=s.replace(',\n        url("assets/IMG_7363.JPG"),\n        url("assets/IMG_7363.jpeg")','')
+    s=s.replace('IMG_7360.jpeg|assets/IMG_7360.jpeg','IMG_7360.jpeg')
+    assert 'assets/IMG_736' not in s
    if path=='mojisu_mahou/sw.js':
     s=s.replace('  "index.html",','  "index.html", "play.html",').replace('20261210.2-mojisu-first-offline-start','20261212.direct.2')
    raw=s.encode()
@@ -90,13 +95,13 @@ def render(src,out,home,manifest):
   index=out/slug/'index.html'
   s=index.read_text()
   assert html.unescape(re.search('<title[^>]*>(.*?)</title>',s,re.I|re.S)[1].strip())==expected,slug
-  s=direct_game(slug,name,s,out)
-  index.write_text(s)
+  index.write_text(direct_game(slug,name,s,out))
   # Existing play.html bookmarks still open the game, including the query and fragment.
   play='<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>'
   s,n=re.subn(r'<head(?:\s[^>]*)?>',lambda m:m[0]+play,s,1,flags=re.I)
   assert n==1,slug
   (index.parent/'play.html').write_text(s)
+  assert 'src="/start.js"' not in index.read_text()
  for name in ('index.html','llms.txt'):
   f=out/name
   s=f.read_text()
