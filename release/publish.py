@@ -5,7 +5,7 @@ import subprocess, tempfile
 
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
-PORCH_REVISION = 'ecaacf2f45a93d799d0071cf8bd54e115e85e527'
+PORCH_REVISION = '9bd819b9db246e2ba416031e362f55f2cb39cc75'
 LAB_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
 
 # These two generated assets have been replaced upstream. Keep only the
@@ -58,8 +58,9 @@ def fetch(key,root,expected):
   # bytes already on the canonical site, never the legacy game URL.
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path,
         SITE+'/'+key]
- elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js'}:
-  # The hourly Lab release may lag behind this version. Use only the
+ elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js',
+              LAB+'/play-start.js', LAB+'/play-start-backup.mjs'}:
+  # The hourly Lab release can be ahead of or behind the reviewed version. Use only the
   # reviewed source commit and check each file against its own digest.
   urls.append('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1])
  elif key==LAB+'/records/records.mjs':
