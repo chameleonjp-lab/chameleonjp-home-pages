@@ -5,7 +5,7 @@ import subprocess, tempfile
 
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
-PORCH_REVISION = 'f750a0689731dafc1d914983bc4547e6eca4798a'
+PORCH_REVISION = '58157c4b9fb2b3093dde0db7f0b5c5883092f8b1'
 LAB_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
 
 # These two generated assets have been replaced upstream. Keep only the
