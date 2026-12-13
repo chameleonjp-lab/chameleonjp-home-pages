@@ -58,8 +58,9 @@ def fetch(key,root,expected):
   # bytes already on the canonical site, never the legacy game URL.
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path,
         SITE+'/'+key]
- elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js'}:
-  # The hourly Lab release may lag behind this version. Use only the
+ elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js',
+              LAB+'/play-start.js', LAB+'/play-start-backup.mjs'}:
+  # The hourly Lab release can be ahead of or behind the reviewed version. Use only the
   # reviewed source commit and check each file against its own digest.
   urls.append('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1])
  elif key==LAB+'/records/records.mjs':
