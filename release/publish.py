@@ -8,6 +8,12 @@ import subprocess, tempfile
 PORCH_REVISION = 'a79a73f0cd2d016e256f96c06d1f45e2f105edd2'
 LAB_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
 
+# Hanabin #85: pin only its reviewed HTML and gameplay controller together.
+HANABIN_REVISION = '2d11d2fee5b9318f3c60c0237db36aa54ab7c744'
+HANABIN_TEMPLATE = 'b9fdf32d3bbbd3a36c99658b0321b540810a6a5b1e18284ea8e037bb1cbfdf71'
+HANABIN_CONTROLLER = 'd638a4c30a18eeea9af2d799758af51f5b7fc1b42da243b97f7a8d5a5fd851e2'
+HANABIN_FILES = {'hanabin/index.html', 'hanabin/src/game/controller.js'}
+
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
 # occurrences render() changed, leaving pre-existing custom URLs untouched.
@@ -71,13 +77,17 @@ def readlist():
   if key.startswith(LAB+'/'):
    assert key not in (LAB+'/public-stats.json',LAB+'/ranking-index.json')
    assert not key.startswith((LAB+'/boards/',LAB+'/special/'))
+ if manifest.get('hanabin/src/game/controller.js')!=HANABIN_CONTROLLER:
+  raise ValueError('Review the Hanabin controller and revision together')
  return manifest
 def fetch(key,root,expected):
  out=root/key
  out.parent.mkdir(parents=True,exist_ok=True)
  source=key[:-10] if key.endswith('/index.html') else key
  urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
- if key.startswith('porch_pirate/'):
+ if key in HANABIN_FILES:
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
+ elif key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
   # The old Pages entry redirects. Use only the reviewed source or matching
   # bytes already on the canonical site, never the legacy game URL.
@@ -107,7 +117,8 @@ def fetch(key,root,expected):
   path=key.split('/',1)[1]
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/'+path)
  recovery_url=None
- if key in RECOVERY:
+ # The two reviewed Hanabin files cannot fall back to an older public revision.
+ if key in RECOVERY and key not in HANABIN_FILES:
   candidate=RECOVERY[key].get('candidate',key)
   expected_candidate=key[:-len('index.html')]+'play.html' if key.endswith('/index.html') else key
   if candidate not in (key,expected_candidate):
@@ -119,6 +130,13 @@ def fetch(key,root,expected):
   if r.returncode or r.stdout!=b'200':continue
   raw=out.read_bytes()
   data=raw
+  if key=='hanabin/index.html':
+   # Verify the exact unstamped template before insertion. The manifest then
+   # checks the stamped bytes, before render() rewrites links and adds JSON-LD.
+   prefix=b'<!doctype html>\n<html lang="ja">\n  <head>\n    <meta charset="utf-8" />\n'
+   if hashlib.sha256(raw).hexdigest()!=HANABIN_TEMPLATE or not raw.startswith(prefix):continue
+   stamp=f'    <meta name="release-revision" content="{HANABIN_REVISION}" />\n'.encode()
+   data=prefix+stamp+raw[len(prefix):]
   if recovery_url and url==recovery_url:
    data=recover_published(key,data)
    if data is None:continue
