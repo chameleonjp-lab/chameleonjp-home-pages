@@ -8,11 +8,11 @@ import subprocess, tempfile
 PORCH_REVISION = 'a79a73f0cd2d016e256f96c06d1f45e2f105edd2'
 LAB_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
 
-# Hanabin #85: fetch one reviewed source tree and reproduce its release-revision.mjs
-# stamp. Never mix a newer marker with the previous gameplay controller.
+# Hanabin #85: pin only its reviewed HTML and gameplay controller together.
 HANABIN_REVISION = '2d11d2fee5b9318f3c60c0237db36aa54ab7c744'
 HANABIN_TEMPLATE = 'b9fdf32d3bbbd3a36c99658b0321b540810a6a5b1e18284ea8e037bb1cbfdf71'
 HANABIN_CONTROLLER = 'd638a4c30a18eeea9af2d799758af51f5b7fc1b42da243b97f7a8d5a5fd851e2'
+HANABIN_FILES = {'hanabin/index.html', 'hanabin/src/game/controller.js'}
 
 # These two generated assets have been replaced upstream. Keep only the
 # reviewed bytes already served on this domain. Each tuple lists which URL
@@ -29,6 +29,31 @@ LIQUID_PLACEMENT = {
  'liquid_reversi/src/render/flat-board.js',
  'liquid_reversi/src/ui/result-sponsor.js', 'liquid_reversi/styles/results-layout.css',
 }
+
+# Recovery inputs were verified against the last successful public artifact.
+# Keep both the delivered-byte hash here and the existing pre-render hash in the main manifest.
+RECOVERY = json.loads((HERE/'recovery-baseline.json').read_text())['files']
+
+def recover_published(key,raw):
+ entry=RECOVERY[key]
+ if hashlib.sha256(raw).hexdigest()!=entry['digest']:
+  return None
+ if 'candidate' not in entry:
+  return raw
+ slug=key.split('/')[0]
+ history=('<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>').encode()
+ if entry['candidate']!=key:
+  if raw.count(history)!=1:
+   return None
+  raw=raw.replace(history,b'',1)
+ parts=raw.split((SITE+'/').encode())
+ if len(parts)!=entry['site_occurrences']+1:
+  return None
+ keep=set(entry['keep'])
+ decoded=parts[0]+b''.join(((SITE if i in keep else OLD)+'/').encode()+tail for i,tail in enumerate(parts[1:]))
+ if decoded.replace((OLD+'/').encode(),(SITE+'/').encode())!=raw:
+  return None
+ return decoded
 
 def before_render(key,raw):
  if key.endswith('/index.html'):
@@ -60,7 +85,7 @@ def fetch(key,root,expected):
  out.parent.mkdir(parents=True,exist_ok=True)
  source=key[:-10] if key.endswith('/index.html') else key
  urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
- if key.startswith('hanabin/'):
+ if key in HANABIN_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
  elif key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
@@ -68,6 +93,9 @@ def fetch(key,root,expected):
   # bytes already on the canonical site, never the legacy game URL.
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path,
         SITE+'/'+key]
+ elif key=='toremeshi/index.html':
+  # Only the reviewed game HTML changes; do not depend on the legacy URL.
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/toremeshi/b70650f065a6a211d2350e18420f20fb6e640791/index.html']
  elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js',
               LAB+'/play-start.js', LAB+'/play-start-backup.mjs'}:
   # The hourly Lab release can be ahead of or behind the reviewed version. Use only the
@@ -88,6 +116,15 @@ def fetch(key,root,expected):
  if key in LIQUID_PLACEMENT:
   path=key.split('/',1)[1]
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/'+path)
+ recovery_url=None
+ # The two reviewed Hanabin files cannot fall back to an older public revision.
+ if key in RECOVERY and key not in HANABIN_FILES:
+  candidate=RECOVERY[key].get('candidate',key)
+  expected_candidate=key[:-len('index.html')]+'play.html' if key.endswith('/index.html') else key
+  if candidate not in (key,expected_candidate):
+   raise ValueError('Unexpected recovery path: '+key)
+  recovery_url=SITE+'/'+candidate
+  urls.append(recovery_url)
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
@@ -100,7 +137,10 @@ def fetch(key,root,expected):
    if hashlib.sha256(raw).hexdigest()!=HANABIN_TEMPLATE or not raw.startswith(prefix):continue
    stamp=f'    <meta name="release-revision" content="{HANABIN_REVISION}" />\n'.encode()
    data=prefix+stamp+raw[len(prefix):]
-  if url==previous:data=before_render(key,data)
+  if recovery_url and url==recovery_url:
+   data=recover_published(key,data)
+   if data is None:continue
+  elif url==previous:data=before_render(key,data)
   if key==LAB+'/index.html' and url.startswith('https://raw.githubusercontent.com/'):
    # Match Lab's statistics build. Never serve a live database client here.
    data=raw.replace(b'<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',b'',1)

@@ -1,0 +1,448 @@
+{
+ "actions_run": 49125625241,
+ "artifact_sha256": "15ed8ae1873ef038f277b37d472e6a6f3e3bdc4c872ab3e85a26c59ceb0a96db",
+ "files": {
+  "anatano_1byou/index.html": {
+   "candidate": "anatano_1byou/play.html",
+   "digest": "08928ca210ad6e3423ff26705a8c2f30c88199d4d29d6a674b8d8c3a72195278",
+   "keep": [
+    7
+   ],
+   "site_occurrences": 12
+  },
+  "bekutoru/index.html": {
+   "candidate": "bekutoru/play.html",
+   "digest": "2a9b2021755a45b73d4c6c383c2101d5eefa8a7ad869207c5847ea15b3b80712",
+   "keep": [
+    10
+   ],
+   "site_occurrences": 14
+  },
+  "binkarabin/index.html": {
+   "candidate": "binkarabin/play.html",
+   "digest": "d96bc2810d1145ff2b71eca5d48413aeb5e968eccfd030f5238b01b7bdeed787",
+   "keep": [
+    7,
+    9
+   ],
+   "site_occurrences": 12
+  },
+  "emojihiroi/index.html": {
+   "candidate": "emojihiroi/play.html",
+   "digest": "00c12c73b21ae0a24fbdf1543e368ca4efc9c1da7756241a89a9cac38aa5b5ea",
+   "keep": [
+    10
+   ],
+   "site_occurrences": 14
+  },
+  "hanabin/index.html": {
+   "candidate": "hanabin/play.html",
+   "digest": "e4d1f5e2689bd872bf811e2636bf86a9e6ea6d74b602ed87db2f53dd4d37ccd8",
+   "keep": [],
+   "site_occurrences": 7
+  },
+  "hanabin/src/game/controller.js": {
+   "digest": "cdf469db164ddf9162030697c8834987e7d3b3ea15cd561ad9bd88e9601370ae"
+  },
+  "himatubushi/index.html": {
+   "candidate": "himatubushi/play.html",
+   "digest": "305c627051555ec2e5870ef2a717b5c0708f80d230e0e7c57c8a295e36c5d72b",
+   "keep": [
+    7,
+    10
+   ],
+   "site_occurrences": 13
+  },
+  "hito_wo_yurusuna/index.html": {
+   "candidate": "hito_wo_yurusuna/play.html",
+   "digest": "08e955150209b5d3e3f88e4c7499d1d97a19284ea738f8a6308a0b3fe121a4e9",
+   "keep": [
+    7,
+    9,
+    11
+   ],
+   "site_occurrences": 14
+  },
+  "iroate/index.html": {
+   "candidate": "iroate/play.html",
+   "digest": "020c604011b9a32fe4551313c7d220a5e97bf5611d0af613bb645351a8311b01",
+   "keep": [],
+   "site_occurrences": 7
+  },
+  "iroate/js/game.js": {
+   "candidate": "iroate/js/game.js",
+   "digest": "f1ac6aaaeb97f21855462f373725e64b16845c3933f819a38e5352514cd3a3fe",
+   "keep": [
+    0
+   ],
+   "site_occurrences": 2
+  },
+  "ironarabe/index.html": {
+   "candidate": "ironarabe/play.html",
+   "digest": "06ea90b3158ee7cab856aa0ea48de96db6697ad9558c95f4e2ddc386880acd82",
+   "keep": [
+    8,
+    10
+   ],
+   "site_occurrences": 13
+  },
+  "ironarabe/js/translations.js": {
+   "digest": "366f3803220e0063f38e696c65aa1ee4d16a967fca460974f2bebea15c15748f"
+  },
+  "jouzunikakerukana/index.html": {
+   "candidate": "jouzunikakerukana/play.html",
+   "digest": "36d98941cdc0416b6dbd8680a5d2591dab9275b1cee9a71bfa5f3ebbc91d875f",
+   "keep": [
+    8,
+    10
+   ],
+   "site_occurrences": 13
+  },
+  "juuden_ga/index.html": {
+   "candidate": "juuden_ga/play.html",
+   "digest": "8037927ff598ed7e1a5739af8b64f13d0d98b9bf5985893f56dfeb4281a6f13c",
+   "keep": [
+    8
+   ],
+   "site_occurrences": 12
+  },
+  "kodomodemo_toketyau/index.html": {
+   "candidate": "kodomodemo_toketyau/play.html",
+   "digest": "e7a0984fa88b6d7999a8030085ea2035de9627303eab60bf351209177059f12c",
+   "keep": [
+    7,
+    9
+   ],
+   "site_occurrences": 12
+  },
+  "maketara_omaenoseidakara/index.html": {
+   "candidate": "maketara_omaenoseidakara/play.html",
+   "digest": "650c31c186869628006c710186ab06e82d3c05d9e01dac21684cd945d4c96f6b",
+   "keep": [
+    10
+   ],
+   "site_occurrences": 14
+  },
+  "maron_hikou/index.html": {
+   "candidate": "maron_hikou/play.html",
+   "digest": "c558d51025d7cf0657b6ccde19ee5e6d9da94bfaf1cfa0019902f164ecea22b8",
+   "keep": [
+    10
+   ],
+   "site_occurrences": 14
+  },
+  "masumen/assets/basisTextureLoader-B43yXbr9.js": {
+   "digest": "2a3852ccfc011ebab206390c83b52510ff9f847b39a4834dda9b2f7f470afb50"
+  },
+  "masumen/assets/clipPlaneFragment-DP_pYZ0B.js": {
+   "digest": "c13118f359fbb2a829ed146e1bf7cf8cc364e812b11bb8f0869afe49d054a7ad"
+  },
+  "masumen/assets/clipPlaneFragment-OlYb2eOn.js": {
+   "digest": "75985c8e1a7a870fceb512e5e2aa7b98dc4aec565a44a55ac2e713c5a21f52dc"
+  },
+  "masumen/assets/clipPlaneVertex-BYVxc00L.js": {
+   "digest": "e70651fd3bcf67494d4a0740e70471765b090be00835186597f97920e6e2ee2b"
+  },
+  "masumen/assets/clipPlaneVertex-DsX9SOkZ.js": {
+   "digest": "5f01af0d256e4bf17a3bb1ad53e261b7a6b15db02e4ba05450cfa425660b49b2"
+  },
+  "masumen/assets/color.fragment-B27CuzpY.js": {
+   "digest": "af54863822bb34618154fec9611efbee61c7be6af4188dac803467c7c4df49ad"
+  },
+  "masumen/assets/color.fragment-Cb7Wm_IU.js": {
+   "digest": "a87488b47e915a938c8b366ec6bf95e0fbb9106327f0f018cf0ad46d48c903e8"
+  },
+  "masumen/assets/color.vertex-CiGaMu4x.js": {
+   "digest": "5f287b46e83a92028734018a4375741c649a145244557a2aa9344fd679516bc8"
+  },
+  "masumen/assets/color.vertex-TwN_S_4H.js": {
+   "digest": "ea4e7aa721d2f989f6a557a9c28131b958fd9d75c30e7e57f9ca92a824348ffc"
+  },
+  "masumen/assets/cubemapToSphericalPolynomial-f_ZsTe9l.js": {
+   "digest": "950a33d436be7fef2f94f5c31a8f0531ec9c6f14754bb66fdaa340705fb4c0c4"
+  },
+  "masumen/assets/dds-Booyxy7r.js": {
+   "digest": "b0ae92a6956e7174f67aafb81dd3915a24f20acf12dfcc0c0411634173847fb8"
+  },
+  "masumen/assets/dds.pure-DbNgy1vj.js": {
+   "digest": "dcb0ee9f06353cbbd593db2192a5709ead119c71172839ae7b151ed597cc7ef7"
+  },
+  "masumen/assets/ddsTextureLoader-Ck9oMGjw.js": {
+   "digest": "e1af4e603831938ecacf5123084fd8c3f716abcb69be73fbd7b8552d1deef8df"
+  },
+  "masumen/assets/default.fragment-CHAAoWDk.js": {
+   "digest": "2e6b7ca60c5eb1a1f44ab9fac5440375b65973418fdd118d389db0982a9f46ec"
+  },
+  "masumen/assets/default.fragment-Dnkoc7Mb.js": {
+   "digest": "d7cad1489a724114afd09deee8d85a3aaf5217bc13b6e1ad220f6f95918cd5bb"
+  },
+  "masumen/assets/default.vertex-Hdu07Rob.js": {
+   "digest": "01e70897b954e488e628f14fbcf35a786d5f275ed3970815e4941e5f2938830a"
+  },
+  "masumen/assets/default.vertex-O6Hg0MrH.js": {
+   "digest": "855f8011a40b8c11c861f78a61ec058c137007eae4c6ed7dddee9f4197593cc9"
+  },
+  "masumen/assets/dumpTools-Don81T9u.js": {
+   "digest": "ef78abef0f690d0853d864c6c4346b1797f927b5d6eace2d9f86815e4d284039"
+  },
+  "masumen/assets/envTextureLoader-whwATDBN.js": {
+   "digest": "4b83ba715a246b3b3144c3dea7043e2c1565d7e14a851b5e4ca8b3db930b213f"
+  },
+  "masumen/assets/exrTextureLoader-BA0BYvsq.js": {
+   "digest": "69bd110f8816c8001a365ec007dfd15462a777805a3df0c19d9e2e02580a17da"
+  },
+  "masumen/assets/fogFragment-Ngj8ivsm.js": {
+   "digest": "41437540019cf5eace78db02aac04a7e4a21c00cc0017b4b6476be331f8c4904"
+  },
+  "masumen/assets/fogFragment-ZzSbdiSj.js": {
+   "digest": "6513f8bd14c2e9c9c7f72fed49d8773478afe0be3d98205bf98352ee722e9975"
+  },
+  "masumen/assets/glowBlurPostProcess.fragment-D1AWXDP5.js": {
+   "digest": "30398e3eee29f90dc946de8fd1e01d99785f6020ce8b207175d4c5eb375edae5"
+  },
+  "masumen/assets/glowBlurPostProcess.fragment-Fa-PIsGl.js": {
+   "digest": "0c84a1e9d7d7614aa11fa77100bf0ff918329609bef861e501dc907a017a4220"
+  },
+  "masumen/assets/glowMapGeneration.fragment-Dx4hV1zy.js": {
+   "digest": "f8b2034d1c5c3a75c389682c7da631202d32c80a4a94a99d167a67dd0849cc78"
+  },
+  "masumen/assets/glowMapGeneration.fragment-oojGUW0S.js": {
+   "digest": "5182ed4725ff594444ef85b82ad8609cd03e0332e0e6c5676c971fe4296a45cb"
+  },
+  "masumen/assets/glowMapGeneration.vertex-B2WoDQc9.js": {
+   "digest": "de2f15138fb49bd833088b223a5b36a44b2274aa741a2edf1b5450c11bef34ec"
+  },
+  "masumen/assets/glowMapGeneration.vertex-otwNc9Vg.js": {
+   "digest": "c8549560ecb0d3b6a46fdc4c58bcac761d7b9d92ad18933fccfc4d62b9373e20"
+  },
+  "masumen/assets/glowMapMerge.fragment-CsMnfsr8.js": {
+   "digest": "4a5dac4555e3244ddceab499d49c10c02047d60e81ab3aacfcdcbb4de3733ec0"
+  },
+  "masumen/assets/glowMapMerge.fragment-v3jRBXUo.js": {
+   "digest": "d1601627d3eaab66bab22513010a6330983615299dfe06066a3f6b79612f20c8"
+  },
+  "masumen/assets/glowMapMerge.vertex-B88jS_BE.js": {
+   "digest": "1475472e4e75352985d65a5a4673f1fad95ba1548091ac555e08e4a909604d4e"
+  },
+  "masumen/assets/glowMapMerge.vertex-BMULUF2r.js": {
+   "digest": "931019cdd18202de03ebd059a4f76ca5aea06ff66dd68e36bb4ed734be943fb2"
+  },
+  "masumen/assets/helperFunctions-C-Nty8E8.js": {
+   "digest": "a33ac9a3092b8cf0485fdaef674bb78b8d797f924a06c614b5052076c9883fd4"
+  },
+  "masumen/assets/helperFunctions-D1ayMy42.js": {
+   "digest": "e98b841db80e46fabf6da827a370091cb1d4ab72257ade192d917ece87d480c8"
+  },
+  "masumen/assets/iesTextureLoader-DjpbVplw.js": {
+   "digest": "661c3dedccee1fe71be7098d5e4ef6d60e1e91944ad3fd82479bbf521dcf639d"
+  },
+  "masumen/assets/index-yLbfDPo9.js": {
+   "candidate": "masumen/assets/index-yLbfDPo9.js",
+   "digest": "bacf066d44f356075c2f2633461af4cce31a08be12f06159fda95839cdb69ae6",
+   "keep": [
+    1,
+    3
+   ],
+   "site_occurrences": 5
+  },
+  "masumen/assets/kernelBlur.fragment-BtGE2s-O.js": {
+   "digest": "f882b7a60d89404eb1a1bd391b9653357ab01eaa11828dd974a427ad5ed7139f"
+  },
+  "masumen/assets/kernelBlur.fragment-Ct1e7Kr2.js": {
+   "digest": "77c3b3d6c65e75a03a610e4ebd1a56643f13d344a7baccf69f5065ccb7b804e0"
+  },
+  "masumen/assets/kernelBlur.vertex-C3l6E4I1.js": {
+   "digest": "46968b9d9942a99a4677dad1739996603734d37ac090866a34bb98674f9f001d"
+  },
+  "masumen/assets/kernelBlur.vertex-DZv1XhDQ.js": {
+   "digest": "81048cb6a3d1fa4d70f2a04de5d8ef63c27fcbe2f64e54ee4ffaf4d42472c9dc"
+  },
+  "masumen/assets/kernelBlurVaryingDeclaration-BofAsO2w.js": {
+   "digest": "cb6891af666ce1e6ce7a68d3ed6f2af8d30044c0bcf85f2fdd1c05985632c562"
+  },
+  "masumen/assets/kernelBlurVaryingDeclaration-Dcrh106O.js": {
+   "digest": "a14daa73db6ef72a6ce1f69d36e2129852da1f57a30b522cc36b5887d680652e"
+  },
+  "masumen/assets/ktxTextureLoader-dWt-Yi7H.js": {
+   "digest": "12397da0978494431351cfff42d41ed7cce2ff79e7f0c4bc47c7fbbcfe2fd27a"
+  },
+  "masumen/assets/logDepthDeclaration-CtGOYuj3.js": {
+   "digest": "fb36f6d41225ef39f4d895fbc26f5245e88e7f02669642b3be1c1f5adc743e17"
+  },
+  "masumen/assets/logDepthDeclaration-Y6sczlnp.js": {
+   "digest": "83b73e674f2466c7f602babaac8d65ce181675e94b257a5f2d14b99fcf666478"
+  },
+  "masumen/assets/morphTargetsVertex-Df3jY7jk.js": {
+   "digest": "e160affa9d4d21a453d89b3a83db781aba9244df097a755a8857547e2658b344"
+  },
+  "masumen/assets/morphTargetsVertex-OBnAUnOy.js": {
+   "digest": "04ddaf678866aa37c14b0b5c3991f705b1d27aa7f0b6a14cf7f9e2aacfb6a861"
+  },
+  "masumen/assets/pass.fragment-B9F4qOA5.js": {
+   "digest": "a4107f836eedbd55e2187aae778806bcb521bf34563f123a46b8ba58f997a6d9"
+  },
+  "masumen/assets/postprocess.vertex-BsCX4xax.js": {
+   "digest": "57c739d9479feb6c5edffc1833b8e0254fa4b70ff90ecebb979bc55ddec00cc8"
+  },
+  "masumen/assets/postprocess.vertex-DVAJCVza.js": {
+   "digest": "3162af60afad7bc62441dc7bc5e6c1e435db6b1ba7a6b6d8ab4d27a31c983371"
+  },
+  "masumen/assets/rgbdDecode.fragment-DOG0ZmUJ.js": {
+   "digest": "3201bda24614cfecaf77b2ae4f9b89d84cc74fb209334642cdc7e78809552572"
+  },
+  "masumen/assets/rgbdDecode.fragment-XFB7gcKT.js": {
+   "digest": "2995816b6c222430a3437ddb2eed6a965c7bc6c712fe79bed6f11198589a96ff"
+  },
+  "masumen/assets/tgaTextureLoader-CiXQPRnh.js": {
+   "digest": "cffd561db0cffba241a98567d94bc92160318fc684a3f583cba9f3f4febc3ce4"
+  },
+  "masumen/assets/vertexColorMixing-BvVmOpJ2.js": {
+   "digest": "ec44130483cc5252636f4f0e272a4cd8fc404b4a02b65fbdc4065ad0f12e6b3b"
+  },
+  "masumen/assets/vertexColorMixing-Cbjy6_tS.js": {
+   "digest": "5f742b1ee25156b14e4ca1e6b526d0dca42a6be02dcf00d48a20ec20e60d3de3"
+  },
+  "masumen/index.html": {
+   "candidate": "masumen/play.html",
+   "digest": "60ac908347114459bd57748134cd30705e023b651d75ba72b6ac986f7df505b5",
+   "keep": [],
+   "site_occurrences": 4
+  },
+  "sainome/index.html": {
+   "candidate": "sainome/play.html",
+   "digest": "c8f684526d51f55f79b3faf9f01a00b791dd0f520911e9bef57887e80de041fa",
+   "keep": [],
+   "site_occurrences": 11
+  },
+  "sainome/js/best-records.js": {
+   "digest": "0a4fa137362cb17699e1a3d5a0c046e3542c88c9dd5995ce3f845e84bbefb68b"
+  },
+  "sainome/js/game-session.js": {
+   "digest": "6dc8502b83c8fab93c3379c1ad90ddff79a77f7159e7ce4d55c4a28fcafa09c5"
+  },
+  "sainome/js/game-state-storage.js": {
+   "digest": "d7c2e0c5791fbf8dad5784212831f506ae53af07bcf33523f02156ace801ed08"
+  },
+  "sainome/js/i18n.js": {
+   "digest": "3c7de3108023ad73d09bb18f7f19db0113853df7530e15e9ca70cf62b9cd1608"
+  },
+  "sainome/js/main.js": {
+   "candidate": "sainome/js/main.js",
+   "digest": "46e45217badfbc5527d6f4dc0526a1bb3f11b484ab099cb11ab719e64a4befdb",
+   "keep": [
+    0
+   ],
+   "site_occurrences": 2
+  },
+  "sainome/js/pending-ranking-submissions.js": {
+   "digest": "33547bcfa6a92582e58d2eb2fe279df472666ef6611f995f9d72d7e3740e9a9e"
+  },
+  "sainome/js/player-profile.js": {
+   "digest": "ef83797fbf6d975692ff1889083c8e0bfac2d1ecb12adb7bdbebc8ecc98b0286"
+  },
+  "sainome/js/ranking-client.js": {
+   "digest": "3f3edf4080457c155fc85ac855a91166a528c84b056dc2d871957388fdb9604a"
+  },
+  "sainome/js/ranking-run.js": {
+   "digest": "e2f08fc9bf03bc36983eb5f19a59883f5931e799e6b5649b77850d78b1177608"
+  },
+  "sainome/js/ranking-status-ui.js": {
+   "digest": "8a6b7102ed7e12964938e83829288b27b21ab3039e7f3d11d56d826426b3bd86"
+  },
+  "sainome/js/ranking-submission-flow.js": {
+   "digest": "b8bbafca85631bd55198ce19fed0261890a1a2e79086dc5214273741589786bd"
+  },
+  "sainome/js/receipt-owner-v2.js": {
+   "digest": "cd61b2ab136e850d52650b9a1c4f6322eaaefb7344ca113e29451352304068ee"
+  },
+  "sainome/js/result-image.js": {
+   "digest": "1062906afbc00439fe93f1cb2decbba3b8b5abfcb89339694158008782f5a579"
+  },
+  "sainome/js/result-share.js": {
+   "digest": "9aa2f1bf8a26831cd4e28a1bc37239e66c237fccfb2cd64336a09a29fa2cc760"
+  },
+  "sainome/js/spawn-rules.js": {
+   "digest": "d42fbe093214dbe634d86be6b521867bc7f17bacdbab62e758dcb4db7beab680"
+  },
+  "sainome/js/start-accounting-v2.js": {
+   "digest": "f57bd070c987e85242d18f1c4309df9bd6f786f0a71399688131a930ab525d1a"
+  },
+  "sainome/js/start-capture.js": {
+   "digest": "75385fcaa8aa5d10b4a134bc369411e419da7b23192b91198b4b327bf2ff08fd"
+  },
+  "sainome/js/start-receipt-outbox-v2.js": {
+   "digest": "c753a842037ad49625ccda6cc7971bd62a4c6d28a60de5c042385bad2399e5ba"
+  },
+  "sainome/js/translations-en.js": {
+   "digest": "2d02ed35624efcb47cc39b004497ddbbc8aa9334f66485d501a2b489b7195528"
+  },
+  "sainome/js/translations.js": {
+   "digest": "ef66446f7217b528472bfc0e2258d0afba5733b39bc1d98468eb7f3a34a712aa"
+  },
+  "sainome/js/ui-flow.js": {
+   "digest": "74a454e4689a4465178db99c06cdbdf21e4d89a1a65727d7f90e3b33655d734c"
+  },
+  "sainome/js/webgl-game.js": {
+   "digest": "d2cd80306ab7232773bcfea96909040ca917299a3672d28cbf043cd004045516"
+  },
+  "saisupi/js/main.js": {
+   "digest": "5e1e900c4e5ae188e1154c8556fad0331aa757ffb738b0de4ca1f93312e66b0f"
+  },
+  "saisupi/js/webgl-game.js": {
+   "digest": "f2de3f9f4fc52aa80395a63abec4abfe17b5ccbb3396dcb2d3e2354a2badac1d"
+  },
+  "shiwakezaru/index.html": {
+   "candidate": "shiwakezaru/play.html",
+   "digest": "271923cb1205a4db34436eb92850c7468117b6456a5ac6a0723ca202a3e24500",
+   "keep": [
+    5
+   ],
+   "site_occurrences": 7
+  },
+  "songen_wo_kakeyouka/index.html": {
+   "candidate": "songen_wo_kakeyouka/play.html",
+   "digest": "097e11fb3ffd047fc2abb1636936effad9fc4918d801aea91700579ce94ad5e0",
+   "keep": [
+    9,
+    11,
+    13
+   ],
+   "site_occurrences": 19
+  },
+  "suitekicatch/index.html": {
+   "candidate": "suitekicatch/play.html",
+   "digest": "67a971d5e3bbf541bfe51a6783759663c05258d45a827883a8467583bbf7f41c",
+   "keep": [
+    7
+   ],
+   "site_occurrences": 10
+  },
+  "toraniyasashiku/index.html": {
+   "candidate": "toraniyasashiku/play.html",
+   "digest": "6f370641262e225a2d309d4534f731cf756c58df69a4f4945e9e0aef270a270f",
+   "keep": [
+    7,
+    10
+   ],
+   "site_occurrences": 13
+  },
+  "torebaiinoyo/index.html": {
+   "candidate": "torebaiinoyo/play.html",
+   "digest": "efa2c04445f4536c4372963de9fe52e245bbc01ec8fd7dfad83217d76e792974",
+   "keep": [
+    9
+   ],
+   "site_occurrences": 13
+  },
+  "yume_wo_mitandakedosa/index.html": {
+   "candidate": "yume_wo_mitandakedosa/play.html",
+   "digest": "097abe88b497a12efbb89096a392e7a9ac80765a7982139a637d9d99fd6cb1f0",
+   "keep": [
+    7,
+    9
+   ],
+   "site_occurrences": 12
+  }
+ },
+ "source_commit": "3acb65afb2f835bce5bbd5dd12706de66bf2ef55"
+}
