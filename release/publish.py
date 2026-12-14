@@ -58,6 +58,9 @@ def fetch(key,root,expected):
   # bytes already on the canonical site, never the legacy game URL.
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/porch_pirate/'+PORCH_REVISION+'/'+path,
         SITE+'/'+key]
+ elif key=='toremeshi/index.html':
+  # Only the reviewed game HTML changes; do not depend on the legacy URL.
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/toremeshi/b70650f065a6a211d2350e18420f20fb6e640791/index.html']
  elif key in {LAB+'/index.html', LAB+'/lab-directory.css', LAB+'/i18n/common.js',
               LAB+'/play-start.js', LAB+'/play-start-backup.mjs'}:
   # The hourly Lab release can be ahead of or behind the reviewed version. Use only the
