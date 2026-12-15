@@ -1,0 +1,54 @@
+name: Check Head Spinner release
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/head-spinner.yml'
+      - 'release/head_spinner.py'
+
+permissions:
+  contents: read
+concurrency:
+  group: check-head-spinner-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      changed: ${{ steps.watch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: watch
+        run: python3 release/head_spinner.py watch
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Run the existing Pages workflow on the production branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          # Skip a release already in progress and wait for the production branch to be ready.
+          git ls-remote "https://github.com/$repo.git" refs/heads/gh-pages
+          if ! gh api "repos/$repo/contents/release/head_spinner.py?ref=gh-pages" --silent; then
+            echo 'Head Spinner is not enabled on gh-pages yet.'
+            exit 0
+          fi
+          pending="$(gh run list -R "$repo" -w pages.yml -b gh-pages --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')"
+          if [ "$pending" = 0 ]; then
+            gh workflow run pages.yml -R "$repo" --ref gh-pages
+          fi
