@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 REPO = 'chameleonjp-lab/head_spinner'
 SITE = 'https://chameleonjp.com/head_spinner/'
@@ -43,6 +43,35 @@ def git(*args, cwd=None):
     return subprocess.check_output(['git', *args], cwd=cwd, timeout=90)
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def verification_runs(head):
+    if not REV.fullmatch(head):
+        raise ValueError('Invalid revision')
+    url = (f'https://api.github.com/repos/{REPO}/actions/workflows/verify.yml/runs'
+           f'?branch=main&event=push&head_sha={head}&per_page=1')
+    request = Request(url, headers={'Accept': 'application/vnd.github+json'})
+    # Never put the token on a git command, a redirect or the public site.
+    token = os.getenv('SPINNER_API_TOKEN')
+    if token:
+        request.add_unredirected_header('Authorization', 'Bearer ' + token)
+    client = build_opener(NoRedirect())
+    for attempt in range(3):
+        try:
+            with client.open(request, timeout=15) as response:
+                return json.load(response)['workflow_runs']
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except OSError:
+            if attempt == 2:
+                raise
+        time.sleep(5 * (attempt + 1))
+
+
 def target():
     # Read the public head first. No repository token or game code is passed to the build.
     head = git('ls-remote', '--exit-code', ORIGIN, 'refs/heads/main').decode().split()[0]
@@ -51,9 +80,7 @@ def target():
     previous = live()
     if previous and previous['commit'] == head:
         return head, previous
-    url = (f'https://api.github.com/repos/{REPO}/actions/workflows/verify.yml/runs'
-           f'?branch=main&event=push&head_sha={head}&per_page=1')
-    runs = json.loads(read(url))['workflow_runs']
+    runs = verification_runs(head)
     if runs:
         run = runs[0]
         if (run['head_sha'] == head and run['head_branch'] == 'main'
