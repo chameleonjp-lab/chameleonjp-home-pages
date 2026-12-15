@@ -1,7 +1,12 @@
 name: Check Head Spinner release
 on:
   schedule:
-    - cron: '3-58/5 * * * *'
+    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/head-spinner.yml'
+      - 'release/head_spinner.py'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -11,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: check-head-spinner-${{ github.ref }}
   cancel-in-progress: false
@@ -25,13 +31,15 @@ jobs:
         with:
           persist-credentials: false
       - id: watch
+        env:
+          SPINNER_API_TOKEN: ${{ github.token }}
         run: python3 release/head_spinner.py watch
 
   publish:
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 14
     permissions:
       actions: write
       contents: read
@@ -42,13 +50,15 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
-          # Skip a release already in progress and wait for the production branch to be ready.
-          git ls-remote "https://github.com/$repo.git" refs/heads/gh-pages
-          if ! gh api "repos/$repo/contents/release/head_spinner.py?ref=gh-pages" --silent; then
-            echo 'Head Spinner is not enabled on gh-pages yet.'
-            exit 0
-          fi
-          pending="$(gh run list -R "$repo" -w pages.yml -b gh-pages --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')"
-          if [ "$pending" = 0 ]; then
-            gh workflow run pages.yml -R "$repo" --ref gh-pages
-          fi
+          # Do not silently discard a release when another Pages build is in progress.
+          gh api "repos/$repo/contents/release/head_spinner.py?ref=gh-pages" --silent
+          for attempt in {1..48}; do
+            pending="$(gh run list -R "$repo" -w pages.yml -b gh-pages --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')"
+            if [ "$pending" = 0 ]; then
+              gh workflow run pages.yml -R "$repo" --ref gh-pages
+              exit 0
+            fi
+            sleep 15
+          done
+          echo '::error::Pages remained busy. Check the running deployment.'
+          exit 1
