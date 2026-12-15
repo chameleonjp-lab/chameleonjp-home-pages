@@ -85,7 +85,13 @@ def fetch(key,root,expected):
  out.parent.mkdir(parents=True,exist_ok=True)
  source=key[:-10] if key.endswith('/index.html') else key
  urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
- if key in HANABIN_FILES:
+ # These two inputs changed upstream. Use the same pinned Git sources as
+ # the rest of their releases, retaining the original manifest checksums.
+ if key == LAB+'/i18n/extras.js':
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/i18n/extras.js']
+ elif key == 'liquid_reversi/src/render/board.js':
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/src/render/board.js']
+ elif key in HANABIN_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
  elif key.startswith('porch_pirate/'):
   path=key.split('/',1)[1]
