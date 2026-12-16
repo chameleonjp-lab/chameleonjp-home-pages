@@ -8,7 +8,8 @@ import stat
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Published Pages artifact 16949908148, excluding only head_spinner/ (#44).
-OUTSIDE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
+OUTSIDE = '22355b612a51d90bf352fa700af91425909149f7d77fe884e64f49b6522d5b3a'
+BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
 LIQUID = {
     'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
     'liquid_reversi/src/render/flat-board.js': 'a96f28af1a0391f03b428b026539e9b8715a05222458a98b1222a6d28056cc42',

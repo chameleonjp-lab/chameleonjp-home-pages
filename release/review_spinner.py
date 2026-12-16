@@ -7,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
-from catalog import OUTSIDE, catalog
+from catalog import BASELINE, OUTSIDE, catalog
 from head_spinner import PATH, REV, SITE, read
 
 
@@ -23,12 +23,14 @@ def inventory(archive):
                 if key == 'chameleonjp_lab/games.html':
                     guide = data
                 outside[key] = sha256(data).hexdigest()
-    if catalog(outside) != OUTSIDE:
+    if catalog(outside) != BASELINE:
         raise ValueError('Wrong baseline')
     print('Approved outside', len(outside), catalog(outside))
     print('Guide', outside['chameleonjp_lab/games.html'])
     from lab_update import candidate, GUIDE
     updated = candidate(outside, guide)
+    if catalog(updated) != OUTSIDE:
+        raise ValueError('Candidate differs from reviewed aggregate: ' + catalog(updated))
     print('Reviewed guide', updated[GUIDE], 'new inventory', catalog(updated))
     Path('outside.json').write_text(json.dumps(outside, sort_keys=True))
     return outside

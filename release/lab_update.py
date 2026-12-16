@@ -29,3 +29,16 @@ def candidate(outside, guide):
         result[key] = row['served']
     result[GUIDE] = digest(insert_card(guide))
     return result
+
+GUIDE_AFTER = '3933f2b6789640e96cc7fcb47f9ac4ada1275dbc0511750cb8982d36d9500a86'
+IMAGE = '5ba0c44ef5ad27814e2da101ce6af9e552f996ec3ca19f0bf7630454c868de12'
+
+
+def guide_bytes(data):
+    # The existing rendered guide includes works missing from the Git fallback.
+    # Accept the previous edition or this exact edition for repeatable builds.
+    if digest(data) != GUIDE_AFTER:
+        data = insert_card(data)
+    if digest(data) != GUIDE_AFTER or data.count(CARD) != 1:
+        raise ValueError('Unexpected guide')
+    return data
