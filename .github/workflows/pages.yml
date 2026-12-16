@@ -123,6 +123,90 @@ jobs:
               raise SystemExit(f'Liquid #52: output differs outside the authorized payload ({digest})')
           print(f'LIQUID52_FULL_CATALOG_OK {os.environ["GITHUB_SHA"]} files={len(files)} sha256={digest}')
           PY
+      - name: Verify exact Head Spinner release and preserve the rest of the site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import stat
+          import subprocess
+          from pathlib import Path
+
+          base = 'fe42a3f3de8e0dce1fc229f1bb13deb370d185fd'
+          title = 'Head Spinner: guarded canonical release'
+          spinner_commit = '952955cf88918d097e8c60c8226bc4ad91c5453f'
+          spinner_manifest = '4f90efedbe8ef927c6aacc21c1a91d3e757455abd92adc9e5079e0914084ef7a'
+          outside_catalog = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'  # From Pages artifact 16949908148, outside head_spinner/.
+          outside_count = 1637
+          runtime_count = 32
+          page_count = 1670
+          sha40 = re.compile(r'[0-9a-f]{40}')
+          sha256 = re.compile(r'[0-9a-f]{64}')
+
+          def fail(reason):
+              raise SystemExit('Head Spinner release: ' + reason)
+
+          current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          event = os.environ.get('GITHUB_EVENT_NAME')
+          if current != os.environ.get('GITHUB_SHA') or not sha40.fullmatch(current):
+              fail('workflow commit does not match checked-out commit')
+          if event not in ('push', 'workflow_dispatch'):
+              fail('unexpected event')
+          before = None
+          if event == 'push':
+              payload = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+              before = payload.get('before')
+              if (payload.get('ref') != 'refs/heads/gh-pages' or payload.get('after') != current
+                      or not isinstance(before, str) or not sha40.fullmatch(before)):
+                  fail('inconsistent gh-pages push event')
+          subject = subprocess.check_output(
+              ['git', 'show', '-s', '--format=%s', 'HEAD'], text=True,
+          ).rstrip('\n')
+          if subject != title and before != base:
+              print('Head Spinner: not the designated guarded release')
+              raise SystemExit(0)
+          if not sha256.fullmatch(outside_catalog):
+              fail('missing independently verified baseline')
+
+          site = Path('_site')
+          if not stat.S_ISDIR(site.lstat().st_mode):
+              fail('site is not a regular directory')
+
+          def walk_error(error):
+              raise error
+
+          files = {}
+          for directory, dirs, names in os.walk(site, onerror=walk_error, followlinks=False):
+              for name in dirs:
+                  path = Path(directory, name)
+                  if name.startswith('.') or not stat.S_ISDIR(path.lstat().st_mode):
+                      fail('unexpected directory or symlink: ' + path.as_posix())
+              for name in names:
+                  path = Path(directory, name)
+                  key = path.relative_to(site).as_posix()
+                  if not stat.S_ISREG(path.lstat().st_mode) or (name.startswith('.') and key != '.nojekyll'):
+                      fail('unexpected file or symlink: ' + key)
+                  files[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+          empty_sha = hashlib.sha256(b'').hexdigest()
+          if len(files) != page_count + 1 or files.pop('.nojekyll', None) != empty_sha:
+              fail('wrong staged file count or nonempty/missing .nojekyll')
+          prefix = 'head_spinner/'
+          outside = {key: value for key, value in files.items() if not key.startswith(prefix)}
+          catalog = json.dumps(outside, sort_keys=True, separators=(',', ':')).encode('utf-8')
+          if len(outside) != outside_count or hashlib.sha256(catalog).hexdigest() != outside_catalog:
+              fail('a file outside head_spinner/ differs from the verified published catalog')
+          spinner = {key[len(prefix):]: value for key, value in files.items() if key.startswith(prefix)}
+          if spinner.pop('release.json', None) != spinner_manifest:
+              fail('unexpected Head Spinner release manifest')
+          release = json.loads((site / prefix / 'release.json').read_bytes())
+          if (release.get('commit') != spinner_commit or len(spinner) != runtime_count
+                  or spinner != release.get('files')):
+              fail('Head Spinner revision, paths or bytes differ from the verified source')
+          print(f'HEAD_SPINNER_FULL_CATALOG_OK {current} spinner={spinner_commit} files={page_count}')
+          PY
       - name: Package validated site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
