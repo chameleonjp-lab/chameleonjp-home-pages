@@ -1,0 +1,208 @@
+"""Run against the real candidate and either real fixed packager, without network."""
+from contextlib import ExitStack
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, main
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import spinner_schedule as gate
+
+GAME = '1' * 40
+HOME = '2' * 40
+MOVED = '3' * 40
+REF = 'refs/heads/gh-pages'
+DIGEST = 'a' * 64
+KEY = gate.receipt_key(GAME, HOME, DIGEST)
+JOB = {'name': gate.VERIFY_PREFIX + KEY, 'status': 'completed', 'conclusion': 'success'}
+RUN = {'id': 11, 'head_sha': HOME, 'head_branch': 'gh-pages',
+       'path': '.github/workflows/pages.yml', 'event': 'push',
+       'status': 'completed', 'conclusion': 'success'}
+BASE_RUN = {'head_sha': GAME, 'head_branch': 'main',
+            'head_repository': {'id': 1497769097},
+            'path': '.github/workflows/verify.yml', 'event': 'push',
+            'status': 'completed', 'conclusion': 'success'}
+PENDING = {**BASE_RUN, 'status': 'in_progress', 'conclusion': None}
+ACTUAL_GAME_HEAD = gate.game_head
+ACTUAL_LIVE_RECEIPT = gate.live_receipt
+
+
+class Gate(TestCase):
+    def setUp(self):
+        stack = self.enterContext(ExitStack())
+        self.game = stack.enter_context(patch.object(gate, 'game_head', return_value=GAME))
+        self.home = stack.enter_context(patch.object(gate, 'home_head', return_value=HOME))
+        self.runs = stack.enter_context(patch.object(gate.spinner, 'verification_runs', return_value=[BASE_RUN]))
+        self.live_receipt = stack.enter_context(patch.object(gate, 'live_receipt', return_value=None))
+        self.live = stack.enter_context(patch.object(gate.spinner, 'live', return_value={'commit': MOVED}))
+        self.home_api = stack.enter_context(patch.object(gate, 'home_api', side_effect=AssertionError('unexpected API')))
+        self.read = stack.enter_context(patch.object(gate.spinner, 'read', side_effect=AssertionError('unexpected live read')))
+        self.package = stack.enter_context(patch.object(gate.spinner, 'package'))
+        self.git = stack.enter_context(patch.object(gate.spinner, 'git', side_effect=AssertionError('unexpected git')))
+        self.nap = stack.enter_context(patch.object(gate.time, 'sleep'))
+
+    def plan(self, event='workflow_dispatch', **overrides):
+        values = dict(event=event, ref=REF, checkout=HOME,
+                      wanted_game=GAME, wanted_home=HOME, delays=(0, 1, 2))
+        return gate.plan(**(values | overrides))
+
+    def receipts(self, runs, jobs=()):
+        self.live_receipt.return_value = DIGEST
+        self.home_api.side_effect = [
+            {'workflow_runs': list(runs)},
+            *({'jobs': list(js)} for js in jobs),
+        ]
+
+    def test_game_ref_implemented_without_legacy_main_head_api(self):
+        self.git.side_effect = None
+        self.git.return_value = (GAME + '\trefs/heads/main\n').encode()
+        self.assertEqual(ACTUAL_GAME_HEAD(), GAME)
+        self.git.assert_called_once_with('ls-remote', '--exit-code', gate.spinner.ORIGIN, 'refs/heads/main')
+        self.git.return_value = (GAME + '\trefs/heads/other\n').encode()
+        with self.assertRaises(ValueError):
+            ACTUAL_GAME_HEAD()
+
+    def test_live_digest_is_raw_bytes_and_404_is_unpublished(self):
+        manifest = {'commit': GAME}
+        raw = json.dumps(manifest, indent=2).encode() + b'\n'
+        self.read.side_effect = None
+        self.read.return_value = raw
+        self.assertEqual(ACTUAL_LIVE_RECEIPT(GAME), sha256(raw).hexdigest())
+        self.assertIsNone(ACTUAL_LIVE_RECEIPT(MOVED))
+        self.read.side_effect = HTTPError('fixture', 404, 'Not found', None, None)
+        self.assertIsNone(ACTUAL_LIVE_RECEIPT(GAME))
+        self.read.side_effect = HTTPError('fixture', 500, 'Error', None, None)
+        with self.assertRaises(HTTPError):
+            ACTUAL_LIVE_RECEIPT(GAME)
+
+    def test_pending_is_deferred_without_touching_public_manifest(self):
+        self.runs.return_value = [PENDING]
+        self.assertEqual(self.plan(event='push'), ('pending', GAME, HOME))
+        self.assertEqual(self.nap.call_count, 2)
+        self.live_receipt.assert_not_called()
+        self.package.assert_not_called()
+
+    def test_absent_then_pending_then_exact_success_same_pair(self):
+        self.runs.side_effect = [[], [PENDING], [BASE_RUN]]
+        self.assertEqual(self.plan(event='push'), ('ready', GAME, HOME))
+        self.assertEqual(self.runs.call_count, 3)
+        self.live_receipt.assert_called_once_with(GAME)
+
+    def test_watch_defers_immediately_and_later_selects_fixed_pair(self):
+        self.runs.side_effect = [[PENDING], [BASE_RUN]]
+        self.assertEqual(self.plan(event='watch'), ('pending', GAME, HOME))
+        self.live_receipt.assert_not_called()
+        self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
+        self.nap.assert_not_called()
+
+    def test_same_manifest_without_public_file_verification_is_repairable(self):
+        self.receipts([RUN], [[{**JOB, 'conclusion': 'skipped'}]])
+        self.assertEqual(self.plan(), ('ready', GAME, HOME))
+        self.receipts([{**RUN, 'conclusion': 'failure'}])
+        self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
+
+    def test_full_exact_receipt_deduplicates_push_watch_dispatch(self):
+        for event in ('push', 'watch', 'workflow_dispatch'):
+            with self.subTest(event=event):
+                self.receipts([{**RUN, 'event': 'workflow_dispatch'}], [[JOB]])
+                self.assertEqual(self.plan(event=event), ('already-verified', GAME, HOME))
+        self.package.assert_not_called()
+
+    def test_deferred_home_only_push_resumes_even_if_game_remains_live(self):
+        self.runs.return_value = [PENDING]
+        self.assertEqual(self.plan(event='push'), ('pending', GAME, HOME))
+        self.runs.return_value = [BASE_RUN]
+        self.receipts([{**RUN, 'head_sha': MOVED}])
+        self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
+        self.receipts([RUN], [[JOB]])
+        self.assertEqual(self.plan(event='watch'), ('already-verified', GAME, HOME))
+
+    def test_wrong_receipt_or_rewritten_manifest_does_not_suppress_recovery(self):
+        for job in ({**JOB, 'name': gate.VERIFY_PREFIX + gate.receipt_key(GAME, HOME, 'b' * 64)},
+                    {**JOB, 'conclusion': 'failure'}, {**JOB, 'status': 'in_progress'},
+                    {**JOB, 'name': 'verify-head-spinner'}):
+            with self.subTest(job=job):
+                self.receipts([RUN], [[job]])
+                self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
+
+    def test_receipt_lookup_is_scoped_to_exact_home_workflow_and_post_verify_job(self):
+        self.receipts([RUN], [[JOB]])
+        self.assertEqual(self.plan(), ('already-verified', GAME, HOME))
+        urls = [a.args[0] for a in self.home_api.call_args_list]
+        self.assertIn('head_sha=' + HOME, urls[0])
+        self.assertIn('branch=gh-pages', urls[0])
+        self.assertEqual(urls[1], 'actions/runs/11/jobs?per_page=30')
+
+    def test_game_changed_during_ci_wait(self):
+        self.runs.return_value = [PENDING]
+        self.game.side_effect = [GAME, MOVED]
+        self.assertEqual(self.plan(), ('stale', GAME, HOME))
+        self.live_receipt.assert_not_called()
+
+    def test_home_changed_even_after_ci_reports_success(self):
+        self.home.side_effect = [HOME, MOVED]
+        self.assertEqual(self.plan(), ('stale', GAME, HOME))
+        self.live_receipt.assert_not_called()
+
+    def test_game_changed_during_manifest_read(self):
+        self.game.side_effect = [GAME, GAME, MOVED]
+        self.assertEqual(self.plan(), ('stale', GAME, HOME))
+
+    def test_dispatch_commit_differs_from_input(self):
+        self.assertEqual(self.plan(checkout=MOVED), ('stale', GAME, HOME))
+        self.runs.assert_not_called()
+        self.live_receipt.assert_not_called()
+
+    def test_legacy_dispatch_is_a_noop_unless_pinned(self):
+        self.assertEqual(self.plan(wanted_game='', wanted_home=''), ('legacy-unpinned', '', ''))
+        self.runs.assert_not_called()
+        self.live_receipt.assert_not_called()
+
+    def test_untrusted_event_and_partial_pair_rejected(self):
+        for overrides in (dict(wanted_home=''), dict(wanted_game='main'),
+                          dict(ref='refs/heads/main'), dict(event='pull_request')):
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(ValueError):
+                    self.plan(**overrides)
+        self.runs.assert_not_called()
+
+    def test_real_ci_failures_and_identity_mismatches_do_not_fallback(self):
+        for override in ({'conclusion': 'failure'}, {'conclusion': 'cancelled'},
+                         {'event': 'pull_request'}, {'head_sha': MOVED},
+                         {'head_repository': {'id': 42}}, {'head_branch': 'wrong'},
+                         {'path': '.github/workflows/unrelated.yml'}, {'status': 'in_progress'}):
+            with self.subTest(override=override):
+                self.runs.return_value = [{**BASE_RUN, **override}]
+                with self.assertRaises(ValueError):
+                    self.plan()
+        self.live_receipt.assert_not_called()
+        self.package.assert_not_called()
+
+    def test_package_uses_only_bound_revision(self):
+        with patch.dict(os.environ, {'EXPECTED_GAME_SHA': GAME, 'EXPECTED_HOME_SHA': HOME}, clear=True):
+            gate.command('package')
+        self.package.assert_called_once_with(GAME, {'commit': MOVED})
+        self.package.reset_mock()
+        self.home.return_value = MOVED
+        with patch.dict(os.environ, {'EXPECTED_GAME_SHA': GAME, 'EXPECTED_HOME_SHA': HOME}, clear=True):
+            with self.assertRaises(ValueError):
+                gate.command('package')
+        self.package.assert_not_called()
+
+    def test_check_pair_emits_receipt_only_for_valid_upload(self):
+        with TemporaryDirectory() as tmp:
+            result = Path(tmp) / 'out'
+            with patch.dict(os.environ, {'EXPECTED_GAME_SHA': GAME, 'EXPECTED_HOME_SHA': HOME,
+                                         'EXPECTED_MANIFEST_DIGEST': DIGEST,
+                                         'GITHUB_OUTPUT': str(result)}, clear=True):
+                gate.command('check-pair')
+                self.game.return_value = MOVED
+                gate.command('check-pair')
+            self.assertEqual(result.read_text(), f'ready=true\nreceipt={KEY}\nready=false\nreceipt=\n')
+
+
+if __name__ == '__main__':
+    main(verbosity=2)

@@ -5,6 +5,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      expected_game_sha:
+        description: "Verified Head Spinner main commit"
+        type: string
+        required: false
+      expected_home_sha:
+        description: "Home gh-pages source commit"
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -13,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 10
     outputs:
       spinner: ${{ steps.spinner.outputs.digest }}
@@ -31,15 +40,50 @@ jobs:
           games = json.loads((root / 'release/games.json').read_text())
           assert len(set(game[0] for game in games)) == len(games) == 55
           PY
+      - name: Test the release handoff without network
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 \
+            /usr/bin/bash -se <<'OFFLINE'
+          python3 - <<'NETWORK_CHECK'
+          from pathlib import Path
+          interfaces = {line.split(':', 1)[0].strip() for line in Path('/proc/net/dev').read_text().splitlines() if ':' in line}
+          routes = Path('/proc/net/route').read_text().splitlines()[1:]
+          ipv6_path = Path('/proc/net/ipv6_route')
+          ipv6 = [line.split() for line in ipv6_path.read_text().splitlines()] if ipv6_path.is_file() else []
+          if interfaces != {'lo'} or routes or any(parts[-1] != 'lo' for parts in ipv6 if parts):
+              raise SystemExit('Isolated PR check has an unexpected interface or external route')
+          NETWORK_CHECK
+          ruby -ryaml -ropen3 -e '
+            ARGV.each do |path|
+              config = YAML.safe_load_file(path)
+              config.fetch("jobs").each_value do |job|
+                job.fetch("steps", []).each do |step|
+                  next unless step["run"]
+                  _out, error, status = Open3.capture3("bash", "-n", stdin_data: step["run"])
+                  abort("#{path}: #{step.fetch("name", step.fetch("id", "run"))}: #{error}") unless status.success?
+                end
+              end
+            end
+          ' .github/workflows/pages.yml .github/workflows/head-spinner.yml
+          python3 release/test_spinner_schedule.py
+          OFFLINE
       - name: Verify runtime files and build the site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
         run: python3 release/publish.py
       - name: Add the verified Head Spinner release only under /head_spinner/
         id: spinner
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
         env:
           SPINNER_API_TOKEN: ${{ github.token }}
         run: python3 release/head_spinner.py package
       - name: Package validated site
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
           path: _site
