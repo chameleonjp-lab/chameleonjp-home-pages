@@ -1,7 +1,7 @@
 """Only fetch reviewed public files. Fail closed on changes."""
 from render import *
 from concurrent.futures import ThreadPoolExecutor
-import subprocess, tempfile
+import subprocess, tempfile, sys
 
 # The Pages source has moved on. Keep this game's approved build intact
 # until its assets, gameplay and existing records are reviewed together.
@@ -189,5 +189,13 @@ if __name__=='__main__':
   for key,(path,_) in PREVIOUS_GAME.items():
    assert hashlib.sha256(before_render(key,(Path('_site')/path).read_bytes())).hexdigest()==manifest[key],key
   from snapshot import include_snapshot
-  public=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','3','--max-time','25','--max-filesize','2097152',OLD+'/'+LAB+'/public-stats.json'])
+  # A spinner-only release must not advance the independently generated
+  # statistics snapshot. Preserve its validated published bytes (#43).
+  if sys.argv[1:] == ['--preserve-stats']:
+   source=SITE
+  else:
+   source=OLD
+  public=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','3','--max-time','25','--max-filesize','2097152',source+'/'+LAB+'/public-stats.json'])
+  if source==SITE and hashlib.sha256(public).hexdigest()!='01b087ea3bc9fc9ec3a194f9687c9a89bd4658b3d34d36980ea73bd5a29cadd2':
+   raise ValueError('Unreviewed public statistics snapshot')
   include_snapshot(public,'_site')

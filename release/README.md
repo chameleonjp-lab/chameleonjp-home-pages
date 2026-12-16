@@ -60,3 +60,12 @@ gh-pages 向け。#43 の空の .nojekyll の確認と Liquid #52 の3点照合�
 spinner-20261216.json はゲーム Git の 5ff282b → 952955c を collect で取り出した差分。値は順に旧・新 SHA-256、null は不存在。配信資材28→32、追加4、削除0、内容変更13、別に生成した release.json が変更。新しい manifest の照合値は失敗ジョブ 153337698089 と一致する。サイト全体の実物の差分とは区別する。公開成果物の対象外1,637本の基準値は #44 から引用した。PRの組み立てで再照合する。
 
 python3 release/test_catalog.py で正例・拒否例を実行。通常の publish.py と head_spinner.py package の後で、package 出力の digest を EXPECTED に指定し python3 release/catalog.py で確認する。対象外の正当な更新は別途、承認された全差分を照合してから対象外カタログを更新する。根拠なく組立結果に合わせない。main の定期確認や公開権限の変更はない。
+
+### 配信成果物との実比較
+
+[PR #45 の比較ジョブ](https://github.com/chameleonjp-lab/chameleonjp-home-pages/actions/runs/49820980571/job/153502962953) で release/compare_site.py を実行。16949908148 のZIPのSHA-256を検査し、前回配信1,666件の全件照合値が #43 の 8754b32e… と一致。上の18パスのほか、空の .nojekyll （梱包外）と chameleonjp_lab/public-stats.json の差を発見した。調査当時の失敗ジョブの中間出力自体は公開されていない。
+
+* 配信済み統計 01b087ea3bc9fc9ec3a194f9687c9a89bd4658b3d34d36980ea73bd5a29cadd2
+* 比較ジョブで従来処理が取得した統計 ad3811512770e867589669f1cd9b17574d6867d2fee14927d86200c59b30211d
+
+この配信は --preserve-stats で新ドメインの承認済み統計を維持し、既存の構造検査にも通す。対象外カタログの検査から統計を除外しない。別途統計を更新するときにはこの固定値と対象外全件を再審査する。比較用アーカイブは期限付きのため継続検査はダウンロードに依存しない。
