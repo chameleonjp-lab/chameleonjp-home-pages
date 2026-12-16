@@ -1,5 +1,6 @@
 """Render a verified copy in isolation. Never redirects the old site or reads game storage."""
 from porch import check_home
+from lab_update import LIST_HEAD_SPINNER, directory_bytes, guide_for_render
 import html, re, json, shutil, hashlib, pathlib
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -40,8 +41,8 @@ def direct_game(game,title,source,out):
 
 def lab_text(s,p):
  if p=='games.html':
-  # Already transformed, exact hash checked before render().
-  return s
+  # The fetched guide is normalized against the reviewed input manifest.
+  return guide_for_render(s.encode()).decode()
  if p=='ranking-files.mjs':
   assert "fetch('./'+path," in s
   return s.replace("fetch('./'+path,",f"fetch('{OLD}/{LAB}/'+path,")
@@ -61,7 +62,7 @@ def lab_text(s,p):
   for target,label in [('/','ホーム'),('/settings/','⚙ 設定')]:
    header+=f'<a href="{target}" rel="noreferrer" style="display:inline-flex;align-items:center;color:#fff9e9;min-height:44px;text-underline-offset:4px">{label}</a>'
   s=s.replace(slot,header+'</nav>'+slot,1)
- return s
+ return directory_bytes(s.encode()).decode() if p=='index.html' else s
 
 def home_with_ad(home,lab):
  # Reuse only the standalone loader from the already hash-checked Lab build.
@@ -144,9 +145,10 @@ def render(src,out,home,manifest):
  assert not (out/LAB/'boards').exists() and not (out/LAB/'ranking-index.json').exists()
  guide=(out/LAB/'games.html').read_text()
  links=re.findall(r'<a itemprop="url" href="([^"]+)"',guide)
- expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/',SITE+'/head_spinner/'}
+ expected={'/'+slug+'/' for slug in names-{'porch_pirate'}}|{SITE+'/porch_pirate/'}
+ if LIST_HEAD_SPINNER:expected.add(SITE+'/head_spinner/')
  assert 'head_spinner' not in names and not (out/'head_spinner').exists()
- assert guide.count('id="title-head_spinner"')==1 and 'rank-head_spinner' not in guide
+ assert guide.count('id="title-head_spinner"')==int(LIST_HEAD_SPINNER) and 'rank-head_spinner' not in guide
  assert len(links)==len(expected) and set(links)==expected
  assert 'src="'+SITE+'/porch_pirate/assets/art/share-frame.jpg?v=2"' in guide
  porch=out/'porch_pirate'
