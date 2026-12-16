@@ -46,7 +46,33 @@ jobs:
           import json
           import os
           import stat
+          import re
+          import subprocess
           from pathlib import Path
+
+          legacy_head = '4b889b736104e71f2614aa0223cce564828f795a'
+          release_title = 'Liquid Reversi #52: guarded canonical release'
+          current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if current != os.environ.get('GITHUB_SHA') or not re.fullmatch(r'[0-9a-f]{40}', current):
+              raise SystemExit('Liquid #52: workflow commit does not match checked-out commit')
+          event = os.environ.get('GITHUB_EVENT_NAME')
+          if event not in ('push', 'workflow_dispatch'):
+              raise SystemExit('Liquid #52: unexpected production workflow event')
+          payload = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+          before = payload.get('before') if event == 'push' else None
+          if event == 'push' and (
+              payload.get('ref') != 'refs/heads/gh-pages'
+              or payload.get('after') != current
+              or not isinstance(before, str)
+              or not re.fullmatch(r'[0-9a-f]{40}', before)
+          ):
+              raise SystemExit('Liquid #52: inconsistent production push event')
+          title = subprocess.check_output(
+              ['git', 'show', '-s', '--format=%s', 'HEAD'], encoding='utf-8'
+          ).rstrip('\n')
+          if title != release_title and before != legacy_head:
+              print('Liquid #52: not the designated guarded release')
+              raise SystemExit(0)
 
           expected_count = 1666
           expected_catalog = '8754b32ed24d79010d20c4ba1fd684670187aed7ea63278ca2171057d26801b3'
