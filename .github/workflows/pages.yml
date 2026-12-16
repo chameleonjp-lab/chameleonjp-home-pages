@@ -136,7 +136,6 @@ jobs:
           from pathlib import Path
 
           base = 'fe42a3f3de8e0dce1fc229f1bb13deb370d185fd'
-          title = 'Head Spinner: guarded canonical release'
           spinner_commit = '952955cf88918d097e8c60c8226bc4ad91c5453f'
           spinner_manifest = '4f90efedbe8ef927c6aacc21c1a91d3e757455abd92adc9e5079e0914084ef7a'
           outside_catalog = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'  # From Pages artifact 16949908148, outside head_spinner/.
@@ -162,10 +161,19 @@ jobs:
               if (payload.get('ref') != 'refs/heads/gh-pages' or payload.get('after') != current
                       or not isinstance(before, str) or not sha40.fullmatch(before)):
                   fail('inconsistent gh-pages push event')
-          subject = subprocess.check_output(
-              ['git', 'show', '-s', '--format=%s', 'HEAD'], text=True,
-          ).rstrip('\n')
-          if subject != title and before != base:
+          # Read the immutable first-parent header from HEAD itself: its parent object
+          # need not be present in the shallow Actions checkout.
+          raw_commit = subprocess.check_output(
+              ['git', '--no-replace-objects', 'cat-file', 'commit', current],
+          )
+          headers, separator, _ = raw_commit.partition(b'\n\n')
+          parents = [line[7:] for line in headers.split(b'\n') if line.startswith(b'parent ')]
+          if not separator or not parents or any(not re.fullmatch(rb'[0-9a-f]{40}', parent) for parent in parents):
+              fail('missing or invalid first-parent evidence')
+          selected = parents[0].decode('ascii') == base
+          if event == 'push' and (before == base) != selected:
+              fail('push history disagrees with the checked-out first parent')
+          if not selected:
               print('Head Spinner: not the designated guarded release')
               raise SystemExit(0)
           if not sha256.fullmatch(outside_catalog):
