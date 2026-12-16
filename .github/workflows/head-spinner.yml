@@ -112,5 +112,42 @@ jobs:
             echo "Pages busy; the next natural check will refresh the pair"
             exit 0
           fi
+          # Read the receiver contract from the exact gh-pages commit selected above.
+          # A look-alike input declaration is not proof of the package/ref guard.
+          tree=$(gh api "repos/$repo/git/commits/$HOME_SHA" --jq .tree.sha)
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
+          receiver=$(gh api "repos/$repo/git/trees/$tree?recursive=1")
+          if ! jq -e '.truncated == false and (.tree | type == "array")' <<<"$receiver" >/dev/null; then
+            echo "::error::Receiver tree incomplete at $HOME_SHA; no dispatch"
+            exit 1
+          fi
+          status=$(jq -ce \
+            --arg workflow b8202c3259e0070c51483d72e9c2bc9c153a36a4 \
+            --arg helper 9423636d8d9d0c570723493e98d182f44c772eec '
+            def inspect($path; $wanted):
+              [.tree[] | select(.path == $path)] as $same
+              | if ($same | length) == 0 then {state: "missing"}
+                elif ($same | length) != 1 then {state: "ambiguous"}
+                else ($same[0] | {
+                  state: (if .type != "blob" or .mode != "100644" then "wrong-type-or-mode"
+                          elif .sha != $wanted then "blob-changed" else "match" end),
+                  sha: (if (.sha | type) == "string" then
+                          (.sha | if test("^[0-9a-f]{40}$") then . else null end)
+                        else null end)
+                }) end;
+            {workflow: inspect(".github/workflows/pages.yml"; $workflow),
+             helper: inspect("release/spinner_schedule.py"; $helper)}
+          ' <<<"$receiver")
+          if ! jq -e '.workflow.state == "match" and .helper.state == "match"' <<<"$status" >/dev/null; then
+            printf 'Receiver capability at Home %s: %s\n' "$HOME_SHA" "$status"
+            echo "::error::Reviewed receiver bytes changed; verify the new workflow/helper and approve exact pins before dispatch"
+            exit 1
+          fi
+          game=$(git ls-remote --exit-code https://github.com/chameleonjp-lab/head_spinner.git refs/heads/main | cut -f1)
+          home=$(gh api "repos/$repo/git/ref/heads/gh-pages" --jq .object.sha)
+          if [[ "$game" != "$GAME_SHA" || "$home" != "$HOME_SHA" ]]; then
+            echo "Release superseded during receiver preflight; no dispatch"
+            exit 0
+          fi
           gh workflow run pages.yml -R "$repo" --ref gh-pages \
             -f "expected_game_sha=$GAME_SHA" -f "expected_home_sha=$HOME_SHA"
