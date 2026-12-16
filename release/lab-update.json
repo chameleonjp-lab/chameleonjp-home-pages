@@ -1,0 +1,42 @@
+{
+  "revision": "8d83ca0b83e78a89b886c3964b9266726a80bb25",
+  "files": {
+    "chameleonjp_lab/index.html": {
+      "before": "d71c50fdf88779b559d430ec63e2c4fbaacd39e44f39e54f2749411a9d2c802b",
+      "source": "ee9e8dd55042d44382d2505ce7d8359de8e5153a767160b2b79c91e83c083dec",
+      "served": "faeb60176816cb5d3337cfabecc853e765ab5f4027dd73a39ca5aef8d69c1d49"
+    },
+    "chameleonjp_lab/play-start.js": {
+      "before": "eebd7aa435f377df12ea317b47f8bffae675ce818e7fa5cb60e9653aa3cdd3eb",
+      "source": "6cfd6c5e396132a546f4b562daeb71c599928dfa5e6e21bd829115e6231a9931",
+      "served": "6cfd6c5e396132a546f4b562daeb71c599928dfa5e6e21bd829115e6231a9931"
+    },
+    "chameleonjp_lab/play-start-backup.mjs": {
+      "before": "33bc11e5ea939270e989b6e961da596c5caf64ec70effa67534c1b01d56b9f9f",
+      "source": "68da1e20c8876856b939cdb010b097002be8e647f634bd0e343516c4392f3ef5",
+      "served": "68da1e20c8876856b939cdb010b097002be8e647f634bd0e343516c4392f3ef5"
+    },
+    "chameleonjp_lab/lab-catalog.js": {
+      "before": "deba21e2049ba83090dedfe58738e031f93017dd79706de71901d50e24304c50",
+      "source": "50b3b1eda1ec9159599be16bb358422cf521d5ecda7ebbe3f2fa64f48df3097c",
+      "served": "50b3b1eda1ec9159599be16bb358422cf521d5ecda7ebbe3f2fa64f48df3097c"
+    },
+    "chameleonjp_lab/i18n/games-3.js": {
+      "before": "8a8e8cd5fe98fa41c2caa32d929e434fcb79483399b6b8c2ba3fb638de00eb0a",
+      "source": "784e538e3db21fc191a37757142c9534ffbd3cba30f46867e0b5d100a4e4572b",
+      "served": "784e538e3db21fc191a37757142c9534ffbd3cba30f46867e0b5d100a4e4572b"
+    },
+    "chameleonjp_lab/i18n/extras.js": {
+      "before": "bb0615041e7542a3509a94169782ba768036ccecc4773d96790e7ff143b9728a",
+      "source": "f72ac2e43ea46f164a8de8cfc4d8302852d6f5ee022f0506fe0f4b7b6f3e730b",
+      "served": "f72ac2e43ea46f164a8de8cfc4d8302852d6f5ee022f0506fe0f4b7b6f3e730b"
+    },
+    "chameleonjp_lab/release.json": {
+      "before": "86f2fc1620218b15949c44737c6621cbfc46391e96f14321d4654cbb15beb433",
+      "source": "13f6573279483d47cba114cb97a275e55a156926dfab8098d3aa5b6f35e4e1f7",
+      "served": "13f6573279483d47cba114cb97a275e55a156926dfab8098d3aa5b6f35e4e1f7"
+    }
+  },
+  "card": "        <li itemprop=\"mentions\" itemscope itemtype=\"https://schema.org/VideoGame\">\n          <h3 id=\"title-head_spinner\"><a itemprop=\"url\" href=\"https://chameleonjp.com/head_spinner/\"><img class=\"guide-cover\" itemprop=\"image\" src=\"https://chameleonjp.com/head_spinner/assets/head-spinner-share.jpg\" width=\"1200\" height=\"630\" alt=\"\" loading=\"lazy\" decoding=\"async\" /><span itemprop=\"name\">ヘッドスピナー</span></a></h3>\n          <p itemprop=\"description\">左右にスワイプしてヘッドスピンを開始。加速しながら傾きと反対側の円をタップして、20秒で何回転できるかに挑戦！ 100回転ごとに5秒延長。</p>\n        </li>\n",
+  "guide_before": "a7e23b1d5621ac09b1215f1f66d364a61d319c79635ff0ae7407821a691536a8"
+}
