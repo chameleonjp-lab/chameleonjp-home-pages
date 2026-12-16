@@ -23,6 +23,13 @@ PREVIOUS_GAME = {
 }
 # Use only the reviewed result and board files while the game's
 # original Pages deployment catches up. The manifest also pins every byte.
+# Liquid #52 runtime is a separate three-file pin; other Liquid assets keep their prior revision.
+LIQUID_BOARD_REVISION = '1165e63254a48db28966108f7b6a798b7f5260bd'
+LIQUID_BOARD_FILES = {
+ 'liquid_reversi/src/render/board.js',
+ 'liquid_reversi/src/render/flat-board.js',
+ 'liquid_reversi/src/ui/hud.js',
+}
 LIQUID_REVISION = 'cb3a22a9fefa142b99794cf0610cc52229c27965'
 LIQUID_PLACEMENT = {
  'liquid_reversi/index.html', 'liquid_reversi/assets/result-sponsor.html',
@@ -89,8 +96,8 @@ def fetch(key,root,expected):
  # the rest of their releases, retaining the original manifest checksums.
  if key == LAB+'/i18n/extras.js':
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/i18n/extras.js']
- elif key == 'liquid_reversi/src/render/board.js':
-  urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/src/render/board.js']
+ elif key in LIQUID_BOARD_FILES:
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_BOARD_REVISION+'/'+key.split('/',1)[1]]
  elif key in HANABIN_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
  elif key.startswith('porch_pirate/'):
@@ -119,12 +126,12 @@ def fetch(key,root,expected):
  if key in PREVIOUS_GAME:
   previous=SITE+'/'+PREVIOUS_GAME[key][0]
   urls.insert(0,previous)
- if key in LIQUID_PLACEMENT:
+ if key in LIQUID_PLACEMENT and key not in LIQUID_BOARD_FILES:
   path=key.split('/',1)[1]
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/'+path)
  recovery_url=None
  # The two reviewed Hanabin files cannot fall back to an older public revision.
- if key in RECOVERY and key not in HANABIN_FILES:
+ if key in RECOVERY and key not in (HANABIN_FILES | LIQUID_BOARD_FILES):
   candidate=RECOVERY[key].get('candidate',key)
   expected_candidate=key[:-len('index.html')]+'play.html' if key.endswith('/index.html') else key
   if candidate not in (key,expected_candidate):
