@@ -1,0 +1,26 @@
+name: Review spinner inventory
+on:
+  pull_request:
+    branches: [gh-pages]
+    paths: ['release/**', '.github/workflows/review-spinner.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 release/test_catalog.py
+      - name: Compare public bytes without browser or game execution
+        run: python3 release/review_spinner.py
+      - name: Reproduce fixed catalog from approved artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/chameleonjp-lab/chameleonjp-home-pages/actions/artifacts/16949908148/zip > baseline.zip
+          python3 release/review_spinner.py baseline.zip

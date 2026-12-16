@@ -1,0 +1,53 @@
+"""Read-only inventory of the approved Pages archive and the two live cache views."""
+import json
+import sys
+import tarfile
+import time
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZipFile
+
+from catalog import OUTSIDE, catalog
+from head_spinner import PATH, REV, SITE, read
+
+
+def inventory(archive):
+    if sha256(archive.read_bytes()).hexdigest() != 'dda79e589cb1e0dce4ca62dd542d4c21452b319c63c3784ac9799d0061f5e95a':
+        raise ValueError('Unknown Pages artifact')
+    outside = {}
+    with ZipFile(archive) as z, z.open('artifact.tar') as stream, tarfile.open(fileobj=stream, mode='r|') as tar:
+        for entry in tar:
+            key = entry.name.removeprefix('./')
+            if entry.isfile() and not key.startswith('head_spinner/'):
+                outside[key] = sha256(tar.extractfile(entry).read()).hexdigest()
+    if catalog(outside) != OUTSIDE:
+        raise ValueError('Wrong baseline')
+    print('Approved outside', len(outside), catalog(outside))
+    print('Guide', outside['chameleonjp_lab/games.html'])
+    Path('outside.json').write_text(json.dumps(outside, sort_keys=True))
+    return outside
+
+
+def audit():
+    versions = []
+    for mode, suffix in [('ordinary', ''), ('refresh', '?review=' + str(time.time_ns()))]:
+        data = json.loads(read(SITE + 'release.json' + suffix))
+        if not REV.fullmatch(data['commit']) or not data['files']:
+            raise ValueError('Invalid manifest')
+        print(mode, data['commit'], len(data['files']), flush=True)
+        for name, digest in data['files'].items():
+            if not PATH.fullmatch(name) or sha256(read(SITE + name + suffix)).hexdigest() != digest:
+                raise ValueError('Mismatch: ' + name)
+        if sha256(read(SITE + suffix)).hexdigest() != data['files']['index.html']:
+            raise ValueError('Root differs')
+        versions.append(data)
+    if versions[0] != versions[1]:
+        raise ValueError('Cache views disagree')
+    print('Both views agree on every asset')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 2:
+        inventory(Path(sys.argv[1]))
+    else:
+        audit()
