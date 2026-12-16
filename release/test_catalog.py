@@ -166,5 +166,33 @@ class Guard(TestCase):
             self.assertRaises(ValueError, spinner.verified_head)
 
 
+
+
+class Listing(TestCase):
+    def test_directory_uses_exact_rendered_input_and_keeps_other_markup(self):
+        import lab_update as lab
+        before = b'<main>Other game and receipt</main>\n' + lab.DIRECTORY_MATCH + b'\n<footer>Totals</footer>'
+        after = before.replace(lab.DIRECTORY_MATCH, lab.DIRECTORY_HIDDEN, 1)
+        pins = {'directory_before': lab.digest(before), 'files': {lab.DIRECTORY: {'served': lab.digest(after)}}}
+        with patch.object(lab, 'PINS', pins), patch.object(lab, 'LIST_HEAD_SPINNER', False):
+            self.assertEqual(lab.directory_bytes(before), after)
+            self.assertRaises(ValueError, lab.directory_bytes, before + b'\n')
+            self.assertRaises(ValueError, lab.directory_bytes, b'')
+            duplicate = before + b'\n' + lab.DIRECTORY_MATCH
+            with patch.dict(pins, directory_before=lab.digest(duplicate)):
+                self.assertRaises(ValueError, lab.directory_bytes, duplicate)
+
+    def test_guide_keeps_every_other_card_and_accepts_the_future_served_version(self):
+        import lab_update as lab
+        old = b'<main>' + lab.SLOT + b'<li>other work</li>\n</ul></main>'
+        listed = old.replace(lab.SLOT, lab.SLOT + lab.CARD, 1)
+        with patch.dict(lab.PINS, guide_before=lab.digest(old)), \
+                patch.multiple(lab, GUIDE_AFTER=lab.digest(listed), GUIDE_SERVED=lab.digest(old), LIST_HEAD_SPINNER=False):
+            for edition in (old, listed):
+                self.assertEqual(lab.guide_for_render(lab.guide_bytes(edition)), old)
+            self.assertRaises(ValueError, lab.guide_bytes, old + b'x')
+            self.assertRaises(ValueError, lab.guide_for_render, listed.replace(b'other work', b'different work'))
+
+
 if __name__ == '__main__':
     main()
