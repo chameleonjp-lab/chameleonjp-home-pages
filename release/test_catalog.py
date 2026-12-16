@@ -52,6 +52,49 @@ class Guard(TestCase):
         self.package()
         self.check()
 
+    def test_no_change_and_rollback(self):
+        first = self.manifest.read_bytes()
+        self.check()
+        self.check()
+        self.sha = '2' * 40
+        self.package()
+        self.check()
+        self.manifest.write_bytes(first)
+        self.assertRaises(ValueError, self.check)
+        self.expected = self.digest(self.manifest)
+        self.assertRaises(ValueError, self.check)
+        self.sha = '1' * 40
+        self.check()
+
+    def test_ordinary_and_refresh_are_required(self):
+        requested = set()
+        def serve(url):
+            key = url.removeprefix(spinner.SITE)
+            requested.add(key)
+            return (self.game / (key.split('?')[0] or 'index.html')).read_bytes()
+        with patch.object(spinner, 'read', side_effect=serve), patch.object(spinner.time,'time_ns',return_value=1):
+            spinner.verify(self.expected)
+        for suffix in ('','?verify=1'):
+            for key in [*spinner.REQUIRED,self.extra,'release.json','']:
+                self.assertIn(key + suffix,requested)
+        for broken in ['index.html', '', self.extra, 'release.json']:
+            with patch.object(spinner, 'read', side_effect=lambda url: b'old' if url==spinner.SITE+broken else serve(url)), \
+                    patch.object(spinner.time, 'sleep'):
+                self.assertRaises(ValueError, spinner.verify, self.expected)
+
+    def test_image_guard(self):
+        image=self.game/'assets/head-spinner-share.jpg'
+        image.write_bytes(b'approved')
+        digest=self.digest(image)
+        def fetch(url):
+            if 'release.json' in url:
+                return json.dumps(dict(files={'assets/head-spinner-share.jpg':digest})).encode()
+            return b'approved'
+        with patch('lab_update.IMAGE',digest), patch.object(spinner,'read',side_effect=fetch):
+            catalog.require_listable(self.root)
+            image.write_bytes(b'old')
+            self.assertRaises(ValueError,catalog.require_listable,self.root)
+
     def test_reject(self):
         for key in ['.nojekyll', '404.html', *catalog.LIQUID, 'head_spinner/release.json',
                     'head_spinner/src/game.js', 'head_spinner/' + self.extra]:
@@ -73,6 +116,40 @@ class Guard(TestCase):
             path.unlink()
         self.sha = '2' * 40
         self.assertRaises(ValueError, self.check)
+
+    def test_proposed_counts_only(self):
+        import review_snapshot as review
+        def game(slug):
+            return dict(game_slug=slug,game_url='https://chameleonjp.com/'+slug+'/',title=slug,
+                        description='',display_order=0,share_text='',is_active=True,release_date=None)
+        old=dict(schema_version=1,generated_at='2026-01-01T00:00Z',games=[game('porch_pirate')],
+                 stats=dict(porch_pirate=dict(total_play_count=5,player_count=0)), monthly=[],
+                 summary=dict(total_plays=5,ranked_players=0,today_plays=0,last_7_plays=0,last_30_plays=0))
+        previous=json.dumps(old).encode()
+        sha=review.digest(previous)
+        outside={review.KEY:sha,'another/game.js':'0'*64}
+        new=json.loads(previous)
+        new['games'].append(game('head_spinner'))
+        new['stats']['head_spinner']={'total_play_count':3}
+        new['monthly']=[dict(game_slug='head_spinner',play_count=3)]
+        new['summary']['total_plays']=8
+        new['generated_at']='2026-01-02T00:00Z'
+        candidate=json.dumps(new).encode()
+        with patch.object(review,'CURRENT',sha), patch.object(review,'OUTSIDE',catalog.catalog(outside)):
+            digest, updated=review.proposed(outside,previous,candidate)
+            self.assertEqual(digest,review.digest(candidate))
+            self.assertEqual(updated,catalog.catalog({**outside,review.KEY:digest}))
+            for case in ['players','name','prior','missing','older','duplicate','other']:
+                test=json.loads(candidate)
+                if case=='players': test['stats']['head_spinner']['player_count']=0
+                if case=='name': test['stats']['head_spinner']['name']='example'
+                if case=='prior': test['stats']['porch_pirate']['total_play_count']=4
+                if case=='missing': del test['stats']['head_spinner']
+                if case=='older': test['generated_at']=old['generated_at']
+                if case=='duplicate': test['games'].append(game('head_spinner'))
+                if case=='other': test['games'][0]['title']='changed'
+                self.assertRaises((AssertionError,ValueError),review.proposed,outside,previous,json.dumps(test).encode())
+            self.assertRaises(ValueError,review.proposed,{**outside,'other':'a'},previous,candidate)
 
     def test_run_identity(self):
         ok = dict(head_sha=self.sha, head_branch='main', head_repository={'id': 1497769097},

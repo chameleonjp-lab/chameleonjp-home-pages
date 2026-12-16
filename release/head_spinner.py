@@ -1,4 +1,5 @@
 """Publish only Head Spinner's tested main on https://chameleonjp.com/head_spinner/."""
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
@@ -145,23 +146,30 @@ def package(sha, previous):
             print('digest=' + digest, file=output)
 
 
+def verify_view(digest, suffix):
+    raw = read(SITE + 'release.json' + suffix)
+    if sha256(raw).hexdigest() != digest:
+        return False
+    release = json.loads(raw)
+    files = release['files']
+    if not REV.fullmatch(release['commit']) or not REQUIRED <= files.keys() or not all(map(PATH.fullmatch, files)):
+        raise ValueError('Unexpected manifest')
+
+    def matches(key):
+        return sha256(read(SITE + key + suffix)).hexdigest() == files[key or 'index.html']
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        valid = all(pool.map(matches, [*files, '']))
+    if valid:
+        print('Verified', 'refresh' if suffix else 'ordinary', release['commit'], len(files), 'files and root')
+    return valid
+
+
 def verify(digest):
-    # Verify the manifest against the build output, then all the public bytes.
     for delay in (0, 5, 10, 15, 30, 45, 60):
         time.sleep(delay)
-        suffix = '?verify=' + str(time.time_ns())
         try:
-            raw = read(SITE + 'release.json' + suffix)
-            if sha256(raw).hexdigest() != digest:
-                continue
-            release = json.loads(raw)
-            for path, expected in release['files'].items():
-                url = SITE + ('' if path == 'index.html' else path)
-                if sha256(read(url + suffix)).hexdigest() != expected:
-                    print('Waiting for', path)
-                    break
-            else:
-                print('Verified', SITE, release['commit'], len(release['files']), 'files')
+            if verify_view(digest, '?verify=' + str(time.time_ns())) and verify_view(digest, ''):
                 return
         except OSError as exc:
             print('Waiting for Pages:', exc)
