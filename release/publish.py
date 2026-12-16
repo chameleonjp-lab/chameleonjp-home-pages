@@ -138,6 +138,15 @@ def fetch(key,root,expected):
    raise ValueError('Unexpected recovery path: '+key)
   recovery_url=SITE+'/'+candidate
   urls.append(recovery_url)
+ # Keep independent Head Spinner releases reproducible when upstream games
+ # advance. These additional sources still have to match the reviewed digest.
+ if key in ('mojisu_mahou/js/app.js', 'mojisu_mahou/sw.js'):
+  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/mojisu_mahou/8e7a9dd77affca8a98190a4558f3cee1bffb2de0/'+key.split('/',1)[1])
+ elif key == 'rotation_reversi/assets/js/game.js':
+  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/rotation_reversi/760ac0ccd8c8133180b63e841dac0b485fc183b8/assets/js/game.js')
+ elif (key == 'liquid_reversi/src/ui/hud.js' and
+       expected == '0f9827fb0dc9ab6d8cc635949b0d84d5464d13a2508fa70a6aab88f667e3010d'):
+  urls.append('https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/src/ui/hud.js')
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
