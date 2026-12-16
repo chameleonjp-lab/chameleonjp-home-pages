@@ -50,7 +50,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          legacy_head = '4b889b736104e71f2614aa0223cce564828f795a'
+          legacy_head = '2c5ea100ac5ff9af61e561fee290b9d6b5eee9f4'
           release_title = 'Liquid Reversi #52: guarded canonical release'
           current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           if current != os.environ.get('GITHUB_SHA') or not re.fullmatch(r'[0-9a-f]{40}', current):
@@ -75,6 +75,7 @@ jobs:
               raise SystemExit(0)
 
           expected_count = 1666
+          expected_nojekyll = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
           expected_catalog = '8754b32ed24d79010d20c4ba1fd684670187aed7ea63278ca2171057d26801b3'
           approved = {
               'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
@@ -104,8 +105,16 @@ jobs:
                           digest.update(block)
                   files[rel] = digest.hexdigest()
 
+          if len(files) != expected_count + 1:
+              raise SystemExit(f'Liquid #52: expected {expected_count + 1} staged files, got {len(files)}')
+          # The pinned upload action excludes hidden paths from the Linux Pages tar.
+          # Verify the renderer's known root .nojekyll before excluding only that file.
+          if files.pop('.nojekyll', None) != expected_nojekyll:
+              raise SystemExit('Liquid #52: packaging-only .nojekyll is missing or modified')
+          if any(part.startswith('.') for rel in files for part in rel.split('/')):
+              raise SystemExit('Liquid #52: unexpected hidden output path')
           if len(files) != expected_count:
-              raise SystemExit(f'Liquid #52: expected {expected_count} files, got {len(files)}')
+              raise SystemExit(f'Liquid #52: expected {expected_count} packaged files, got {len(files)}')
           if any(files.get(path) != digest for path, digest in approved.items()):
               raise SystemExit('Liquid #52: a required runtime file is missing or has the wrong SHA-256')
           catalog = json.dumps(files, sort_keys=True, separators=(',', ':')).encode('utf-8')
