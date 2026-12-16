@@ -3,7 +3,7 @@ on:
   push:
     branches: [gh-pages]
   pull_request:
-    branches: [main]
+    branches: [main, gh-pages]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,18 @@ jobs:
           games = json.loads((root / 'release/games.json').read_text())
           assert len(set(game[0] for game in games)) == len(games) == 55
           PY
+      - name: Bind production build to its triggering revision
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              jq -e '.ref == "refs/heads/gh-pages" and .after == env.GITHUB_SHA and
+                     (.before | test("^[a-f0-9]{40}$"))' "$GITHUB_EVENT_PATH" >/dev/null ;;
+            workflow_dispatch) ;;
+            *) exit 1 ;;
+          esac
       - name: Verify runtime files and build the site
         run: python3 release/publish.py
       - name: Add the verified Head Spinner release only under /head_spinner/
@@ -38,91 +50,13 @@ jobs:
         env:
           SPINNER_API_TOKEN: ${{ github.token }}
         run: python3 release/head_spinner.py package
-      - name: Verify exact Liquid Reversi #52 release payload
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
+      - name: Check rejection cases, Liquid Reversi #52 and the complete site
+        env:
+          SPINNER_API_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ steps.spinner.outputs.digest }}
         run: |
-          python3 - <<'PY'
-          import hashlib
-          import json
-          import os
-          import stat
-          import re
-          import subprocess
-          from pathlib import Path
-
-          legacy_head = '2c5ea100ac5ff9af61e561fee290b9d6b5eee9f4'
-          release_title = 'Liquid Reversi #52: guarded canonical release'
-          current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          if current != os.environ.get('GITHUB_SHA') or not re.fullmatch(r'[0-9a-f]{40}', current):
-              raise SystemExit('Liquid #52: workflow commit does not match checked-out commit')
-          event = os.environ.get('GITHUB_EVENT_NAME')
-          if event not in ('push', 'workflow_dispatch'):
-              raise SystemExit('Liquid #52: unexpected production workflow event')
-          payload = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
-          before = payload.get('before') if event == 'push' else None
-          if event == 'push' and (
-              payload.get('ref') != 'refs/heads/gh-pages'
-              or payload.get('after') != current
-              or not isinstance(before, str)
-              or not re.fullmatch(r'[0-9a-f]{40}', before)
-          ):
-              raise SystemExit('Liquid #52: inconsistent production push event')
-          title = subprocess.check_output(
-              ['git', 'show', '-s', '--format=%s', 'HEAD'], encoding='utf-8'
-          ).rstrip('\n')
-          if title != release_title and before != legacy_head:
-              print('Liquid #52: not the designated guarded release')
-              raise SystemExit(0)
-
-          expected_count = 1666
-          expected_nojekyll = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-          expected_catalog = '8754b32ed24d79010d20c4ba1fd684670187aed7ea63278ca2171057d26801b3'
-          approved = {
-              'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
-              'liquid_reversi/src/render/flat-board.js': 'a96f28af1a0391f03b428b026539e9b8715a05222458a98b1222a6d28056cc42',
-              'liquid_reversi/src/ui/hud.js': '8cc6291714afad37bcc2fd3de1ad8d8b37bf90a1a5417075a44f2a0f4bf5d794',
-          }
-          root = Path('_site')
-          if not stat.S_ISDIR(root.lstat().st_mode):
-              raise SystemExit('Liquid #52: missing real _site directory')
-
-          def walk_error(error):
-              raise error
-
-          files = {}
-          for folder, dirs, names in os.walk(root, followlinks=False, onerror=walk_error):
-              for name in dirs:
-                  if not stat.S_ISDIR((Path(folder) / name).lstat().st_mode):
-                      raise SystemExit('Liquid #52: non-directory in output tree')
-              for name in names:
-                  path = Path(folder) / name
-                  rel = path.relative_to(root).as_posix()
-                  if rel in files or not stat.S_ISREG(path.lstat().st_mode):
-                      raise SystemExit(f'Liquid #52: nonregular or duplicate path: {rel}')
-                  with path.open('rb') as stream:
-                      digest = hashlib.sha256()
-                      for block in iter(lambda: stream.read(1024 * 1024), b''):
-                          digest.update(block)
-                  files[rel] = digest.hexdigest()
-
-          if len(files) != expected_count + 1:
-              raise SystemExit(f'Liquid #52: expected {expected_count + 1} staged files, got {len(files)}')
-          # The pinned upload action excludes hidden paths from the Linux Pages tar.
-          # Verify the renderer's known root .nojekyll before excluding only that file.
-          if files.pop('.nojekyll', None) != expected_nojekyll:
-              raise SystemExit('Liquid #52: packaging-only .nojekyll is missing or modified')
-          if any(part.startswith('.') for rel in files for part in rel.split('/')):
-              raise SystemExit('Liquid #52: unexpected hidden output path')
-          if len(files) != expected_count:
-              raise SystemExit(f'Liquid #52: expected {expected_count} packaged files, got {len(files)}')
-          if any(files.get(path) != digest for path, digest in approved.items()):
-              raise SystemExit('Liquid #52: a required runtime file is missing or has the wrong SHA-256')
-          catalog = json.dumps(files, sort_keys=True, separators=(',', ':')).encode('utf-8')
-          digest = hashlib.sha256(catalog).hexdigest()
-          if digest != expected_catalog:
-              raise SystemExit(f'Liquid #52: output differs outside the authorized payload ({digest})')
-          print(f'LIQUID52_FULL_CATALOG_OK {os.environ["GITHUB_SHA"]} files={len(files)} sha256={digest}')
-          PY
+          python3 release/test_catalog.py
+          python3 release/catalog.py
       - name: Package validated site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b

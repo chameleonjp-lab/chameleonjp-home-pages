@@ -1,0 +1,74 @@
+{
+  "assets/voice/great.wav": [
+    "0d28c81239344ec0c517a186cb47a4360c1cf92b2ba90908b3aa2e3874fdbbfc",
+    "00099dacb0d4dca8aa0667ce8ac303fc483fb6403dbf17e1df32ca729d027969"
+  ],
+  "index.html": [
+    "1014803a0ebd8f324954f0a5ad29d9b4a97def0f67cef5f366fefe750e274896",
+    "884494441288610432efd3a3a208f3d9be10a07f6e0dfbde313eb5187d8011d3"
+  ],
+  "release.json": [
+    "f5f961c6d265d7c556a936f50e7423f460e9450de8f907745d2c2d83ced4238f",
+    "4f90efedbe8ef927c6aacc21c1a91d3e757455abd92adc9e5079e0914084ef7a"
+  ],
+  "src/app.js": [
+    "473a96334818776f6deeeee6a63d0e8918d6375a4488fdd7247a2786e31d277d",
+    "880326ace74041f7e3013bc1de8ae09672f38244490450407c25fbd41e75356d"
+  ],
+  "src/audio.js": [
+    "ff18ace3e3a6583de031e581842895d2ebd0fb3d0949ae10c9c21b9e4630287a",
+    "f63ea075406e22314b194f826b646c849e411cbbf2ccdbf5af16df8b50142cff"
+  ],
+  "src/card.js": [
+    "2db22d211481a94c4fc4aef6e94e8a993a9b2c4b820b1a54eeeb34fb5cdb5cae",
+    "2f42bf8198b668940149e9b24c0e697aec1005e265cac795b10816819ab0cd1a"
+  ],
+  "src/choreography.js": [
+    null,
+    "bba7b95bc83078ab17906f589cef68913d56aae054990237492a8e7109a86388"
+  ],
+  "src/fanfare.js": [
+    null,
+    "ed34a678d4de0fb86bbb71203493a93e1a2993f68ef7f0a26672777a2af999d9"
+  ],
+  "src/i18n.js": [
+    "332a5cb8e680739bbf24340b20ba48a430e20005023f07e45bfe383ad2c6a342",
+    "84d14e968a6cd1899557bf456e02f1ab450fe3f27f8adc09d0f543bf519796b4"
+  ],
+  "src/light.js": [
+    "6453d873047b02316ddf241e84b57ed4b8209940b0f9713f7a553a2ba610ce42",
+    "5d960bd6e4aeb3967548a719dbf042cd1dbf8725d4891d05111dc77c64506d3b"
+  ],
+  "src/menu.js": [
+    "41541808422affbe091aa2be3dcb37d1fbf3c693c1f3c0036826fef4c4345fd4",
+    "8e448467c727677d08dc0acb0c0cf647bc06995b37217a5177fcba1e91ca26aa"
+  ],
+  "src/model.js": [
+    "b6dac446a8a787b85fe2c92ac80e60ed97756c95fea65f9dc21714003e91e33d",
+    "e03d7720ef8e431d0bb1d659ea00adcfa0bc0acb3bb2e6ca1d5f207bc8e4b74c"
+  ],
+  "src/pose.js": [
+    "339e8093ec2840825aa480043c34fc263a97225c1413d2ea38e7cc30248c35a2",
+    "2be589b4d6d4273b5677648a74ef310bb83cd11b2f198c6a9c70047a329319e7"
+  ],
+  "src/result.js": [
+    null,
+    "2b813c0c345132721c7fcae6a00cfd171154c93ce1cda2d6a93aefa4c6b84e70"
+  ],
+  "src/services.js": [
+    "4a0beb50c2b0e6f4465fb6aa6c4c40126c3385b7c6f3b35e330dfd1c2d9a9f8b",
+    "f6d99a063109c17e55cd8a4eb7b1c5474b5587d493a936b166592567923665f9"
+  ],
+  "src/stage.js": [
+    "026a5b17a9256a0494fac5869b3108759fb60aa8d7b4b68ffef70a215fec5cb0",
+    "ef8d8c60582e46871a3f25edd73f7d0877cabb0de1a9cbaf371eb237e830065d"
+  ],
+  "src/starts.js": [
+    null,
+    "f8c6b7053913b8f1b5bd3e0fa087f82d80ce2e32b297beeaf71e2c33d9ca6f84"
+  ],
+  "style.css": [
+    "0f0be1d63c2324f0e39c95e9cf2ea326e9bbc7f1800df77c96878eb0b6d3c087",
+    "fac89a45bc5ab9f34da848f35ab9cfa6531b2b154884e3018a292fa049f1d0be"
+  ]
+}

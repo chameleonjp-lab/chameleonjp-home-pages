@@ -14,7 +14,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 REPO = 'chameleonjp-lab/head_spinner'
 SITE = 'https://chameleonjp.com/head_spinner/'
 ORIGIN = f'https://github.com/{REPO}.git'
-REQUIRED = {'index.html', 'style.css', 'src/app.js', 'src/services.js',
+REQUIRED = {'index.html', 'style.css', 'src/app.js', 'src/game.js', 'src/services.js',
             'assets/head.bin', 'assets/Anton-OFL.txt'}
 REV = re.compile('[0-9a-f]{40}')
 PATH = re.compile(r'(?:index\.html|style\.css|(?:assets|src)/(?:[a-zA-Z0-9_@-][a-zA-Z0-9_.@-]*/)*[a-zA-Z0-9_@-][a-zA-Z0-9_.@-]*\.(?:js|mjs|css|json|txt|woff2?|svg|png|webp|jpe?g|bin|glb|gltf|wav|ogg|mp3|m4a))')
@@ -72,14 +72,16 @@ def verification_runs(head):
         time.sleep(5 * (attempt + 1))
 
 
-def target():
+def main_head():
     # Read the public head first. No repository token or game code is passed to the build.
     head = git('ls-remote', '--exit-code', ORIGIN, 'refs/heads/main').decode().split()[0]
     if not REV.fullmatch(head):
         raise ValueError('Invalid main')
-    previous = live()
-    if previous and previous['commit'] == head:
-        return head, previous
+    return head
+
+
+def verified_head():
+    head = main_head()
     runs = verification_runs(head)
     if runs:
         run = runs[0]
@@ -87,11 +89,12 @@ def target():
                 and run['head_repository']['id'] == 1497769097
                 and run['path'] == '.github/workflows/verify.yml'
                 and run['event'] == 'push' and run['conclusion'] == 'success'):
-            return head, previous
-    if previous:
-        print('Main is not verified. Keeping the last published version.')
-        return previous['commit'], previous
-    raise ValueError('No verified Head Spinner revision available')
+            return head
+    raise ValueError('Latest main lacks a successful push verification')
+
+
+def target():
+    return verified_head(), live()
 
 
 def collect(repo, sha):
