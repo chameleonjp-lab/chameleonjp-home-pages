@@ -19,11 +19,17 @@ def inventory(archive):
         for entry in tar:
             key = entry.name.removeprefix('./')
             if entry.isfile() and not key.startswith('head_spinner/'):
-                outside[key] = sha256(tar.extractfile(entry).read()).hexdigest()
+                data = tar.extractfile(entry).read()
+                if key == 'chameleonjp_lab/games.html':
+                    guide = data
+                outside[key] = sha256(data).hexdigest()
     if catalog(outside) != OUTSIDE:
         raise ValueError('Wrong baseline')
     print('Approved outside', len(outside), catalog(outside))
     print('Guide', outside['chameleonjp_lab/games.html'])
+    from lab_update import candidate, GUIDE
+    updated = candidate(outside, guide)
+    print('Reviewed guide', updated[GUIDE], 'new inventory', catalog(updated))
     Path('outside.json').write_text(json.dumps(outside, sort_keys=True))
     return outside
 
