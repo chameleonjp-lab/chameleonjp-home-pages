@@ -72,11 +72,29 @@ def home_api(path):
         return json.load(response)
 
 
+def successful_pages_runs(home):
+    # Successful no-op runs can push the actual verification off the first page.
+    size = 20
+    page = 1
+    while True:
+        query = urlencode({'branch': 'gh-pages', 'head_sha': home, 'status': 'success',
+                           'per_page': size, 'page': page})
+        data = home_api('actions/workflows/pages.yml/runs?' + query)
+        runs = data['workflow_runs']
+        total = data['total_count']
+        offset = (page - 1) * size
+        if (not isinstance(runs, list) or type(total) is not int
+                or len(runs) != min(size, total - offset)):
+            raise ValueError('Incomplete Pages run list')
+        yield from runs
+        if page * size >= total:
+            return
+        page += 1
+
+
 def has_public_receipt(game, home, manifest):
     expected = VERIFY_PREFIX + receipt_key(game, home, manifest)
-    query = urlencode({'branch': 'gh-pages', 'head_sha': home, 'status': 'success', 'per_page': 20})
-    runs = home_api('actions/workflows/pages.yml/runs?' + query)['workflow_runs']
-    for run in runs:
+    for run in successful_pages_runs(home):
         if (run.get('head_sha') != home or run.get('head_branch') != 'gh-pages'
                 or run.get('path') != '.github/workflows/pages.yml'
                 or run.get('event') not in {'push', 'workflow_dispatch'}
@@ -86,6 +104,8 @@ def has_public_receipt(game, home, manifest):
         if type(run_id) is not int or run_id <= 0:
             raise ValueError('Invalid Pages run ID')
         jobs = home_api(f'actions/runs/{run_id}/jobs?per_page=30')['jobs']
+        if not isinstance(jobs, list):
+            raise ValueError('Invalid Pages job list')
         if any(job.get('name') == expected and job.get('status') == 'completed'
                and job.get('conclusion') == 'success' for job in jobs):
             return True
@@ -93,6 +113,8 @@ def has_public_receipt(game, home, manifest):
 
 
 def verification(head, runs):
+    if not isinstance(runs, list):
+        raise ValueError('Invalid Head Spinner verification list')
     if not runs:
         return 'pending'
     run = runs[0]
@@ -164,12 +186,17 @@ def command(mode):
         print(f'Head Spinner release handoff: {outcome}')
         outputs(ready=str(outcome == 'ready').lower(), game=game, home=home)
     elif mode == 'package':
-        if wait_for_pair(game, home, (0,)) != 'ready':
+        outcome = wait_for_pair(game, home, (0,))
+        if outcome == 'pending':
+            print('Head Spinner verification pending before packaging; retry on the next check')
+            return
+        if outcome != 'ready':
             raise ValueError('Release pair changed before packaging')
         spinner.package(game, spinner.live())
     elif mode == 'check-pair':
-        ready = wait_for_pair(game, home, (0,)) == 'ready'
-        print('Head Spinner upload handoff:', 'ready' if ready else 'deferred')
+        outcome = wait_for_pair(game, home, (0,))
+        ready = outcome == 'ready'
+        print('Head Spinner upload handoff:', outcome)
         manifest = os.environ.get('EXPECTED_MANIFEST_DIGEST', '')
         outputs(ready=str(ready).lower(), receipt=receipt_key(game, home, manifest) if ready else '')
     else:

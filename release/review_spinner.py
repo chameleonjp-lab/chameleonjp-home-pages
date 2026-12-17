@@ -6,6 +6,7 @@ import time
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
+from urllib.error import HTTPError
 
 from catalog import BASELINE, OUTSIDE, catalog
 from head_spinner import PATH, REV, SITE, read
@@ -36,6 +37,25 @@ def inventory(archive):
     return outside
 
 
+def context(mode, suffix, files):
+    # An old game's manifest need not include the listing image. Record
+    # that separately from the byte-for-byte comparison with its own release.
+    image = 'assets/head-spinner-share.jpg'
+    if image not in files:
+        try:
+            digest = sha256(read(SITE + image + suffix)).hexdigest()
+        except HTTPError as exc:
+            if exc.code != 404:
+                raise
+            digest = '404'
+        print(mode, image, digest)
+    # Only static files. No client code, counters or database connections.
+    for key in ('index.html', 'games.html', 'lab-catalog.js', 'play-start.js', 'release.json'):
+        path = 'chameleonjp_lab/' + key
+        data = read('https://chameleonjp.com/' + path + suffix)
+        print(mode, path, sha256(data).hexdigest(), 'spinner-reference', b'head_spinner' in data)
+
+
 def audit():
     versions = []
     for mode, suffix in [('ordinary', ''), ('refresh', '?review=' + str(time.time_ns()))]:
@@ -46,8 +66,10 @@ def audit():
         for name, digest in data['files'].items():
             if not PATH.fullmatch(name) or sha256(read(SITE + name + suffix)).hexdigest() != digest:
                 raise ValueError('Mismatch: ' + name)
+            print(mode, name, digest)
         if sha256(read(SITE + suffix)).hexdigest() != data['files']['index.html']:
             raise ValueError('Root differs')
+        context(mode, suffix, data['files'])
         versions.append(data)
     if versions[0] != versions[1]:
         raise ValueError('Cache views disagree')
