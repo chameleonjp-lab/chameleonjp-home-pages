@@ -52,7 +52,7 @@ class Gate(TestCase):
     def receipts(self, runs, jobs=()):
         self.live_receipt.return_value = DIGEST
         self.home_api.side_effect = [
-            {'workflow_runs': list(runs)},
+            {'total_count': len(runs), 'workflow_runs': list(runs)},
             *({'jobs': list(js)} for js in jobs),
         ]
 
@@ -98,6 +98,31 @@ class Gate(TestCase):
         self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
         self.nap.assert_not_called()
 
+    def test_schedule_and_notification_retry_latest_then_skip_duplicate(self):
+        def watch(event):
+            with TemporaryDirectory() as tmp:
+                result = Path(tmp) / 'out'
+                with patch.dict(os.environ, {'GITHUB_EVENT_NAME': event,
+                                             'GITHUB_REF': 'refs/heads/main', 'GITHUB_SHA': HOME,
+                                             'GITHUB_OUTPUT': str(result)}, clear=True):
+                    gate.command('watch')
+                return dict(line.split('=', 1) for line in result.read_text().splitlines())
+
+        for first, retry in [('schedule', 'workflow_dispatch'), ('workflow_dispatch', 'schedule')]:
+            with self.subTest(first=first):
+                self.game.return_value = GAME
+                self.live_receipt.return_value = None
+                self.runs.side_effect = [[PENDING], [{**BASE_RUN, 'head_sha': MOVED}],
+                                         [{**BASE_RUN, 'head_sha': MOVED}]]
+                self.assertEqual(watch(first), dict(ready='false', game=GAME, home=HOME))
+                self.game.return_value = MOVED
+                self.assertEqual(watch(retry), dict(ready='true', game=MOVED, home=HOME))
+                key = gate.receipt_key(MOVED, HOME, DIGEST)
+                self.receipts([RUN], [[{**JOB, 'name': gate.VERIFY_PREFIX + key}]])
+                self.assertEqual(watch(first), dict(ready='false', game=MOVED, home=HOME))
+        self.nap.assert_not_called()
+        self.package.assert_not_called()
+
     def test_same_manifest_without_public_file_verification_is_repairable(self):
         self.receipts([RUN], [[{**JOB, 'conclusion': 'skipped'}]])
         self.assertEqual(self.plan(), ('ready', GAME, HOME))
@@ -135,6 +160,29 @@ class Gate(TestCase):
         self.assertIn('head_sha=' + HOME, urls[0])
         self.assertIn('branch=gh-pages', urls[0])
         self.assertEqual(urls[1], 'actions/runs/11/jobs?per_page=30')
+
+    def test_successful_noops_do_not_hide_an_older_exact_receipt(self):
+        self.live_receipt.return_value = DIGEST
+        noops = [{**RUN, 'id': n, 'event': 'workflow_dispatch'} for n in range(31, 11, -1)]
+        first_page = [{'total_count': 21, 'workflow_runs': noops},
+                      *({'jobs': [{**JOB, 'conclusion': 'skipped'}]} for _ in noops)]
+        self.home_api.side_effect = [*first_page, {'total_count': 21, 'workflow_runs': [RUN]},
+                                     {'jobs': [JOB]}]
+        self.assertEqual(self.plan(event='watch'), ('already-verified', GAME, HOME))
+        self.assertIn('page=2', self.home_api.call_args_list[-2].args[0].split('?')[1].split('&'))
+        self.home_api.side_effect = [*first_page, HTTPError('fixture', 503, 'Error', None, None)]
+        with self.assertRaises(HTTPError):
+            self.plan()
+
+    def test_incomplete_pages_history_is_not_proof_of_an_unpublished_pair(self):
+        self.live_receipt.return_value = DIGEST
+        for responses in ([{'total_count': 1, 'workflow_runs': []}],
+                          [{'total_count': False, 'workflow_runs': []}],
+                          [{'total_count': 1, 'workflow_runs': [RUN]}, {'jobs': {}}]):
+            with self.subTest(responses=responses):
+                self.home_api.side_effect = responses
+                with self.assertRaises(ValueError):
+                    self.plan(event='watch')
 
     def test_game_changed_during_ci_wait(self):
         self.runs.return_value = [PENDING]
@@ -181,6 +229,27 @@ class Gate(TestCase):
         self.live_receipt.assert_not_called()
         self.package.assert_not_called()
 
+    def test_malformed_verification_list_is_not_pending(self):
+        for malformed in (None, {}, '', False):
+            with self.subTest(malformed=malformed):
+                self.runs.return_value = malformed
+                with self.assertRaises(ValueError):
+                    self.plan()
+        self.nap.assert_not_called()
+        self.live_receipt.assert_not_called()
+
+    def test_verification_restarted_after_plan_defers_package_but_failure_stops(self):
+        self.runs.side_effect = [[BASE_RUN], [PENDING], [{**BASE_RUN, 'conclusion': 'failure'}],
+                                 [BASE_RUN]]
+        self.assertEqual(self.plan(), ('ready', GAME, HOME))
+        with patch.dict(os.environ, {'EXPECTED_GAME_SHA': GAME, 'EXPECTED_HOME_SHA': HOME}, clear=True):
+            gate.command('package')
+            with self.assertRaisesRegex(ValueError, 'verification did not succeed'):
+                gate.command('package')
+            self.live.assert_not_called()
+            self.package.assert_not_called()
+        self.assertEqual(self.plan(event='watch'), ('ready', GAME, HOME))
+
     def test_package_uses_only_bound_revision(self):
         with patch.dict(os.environ, {'EXPECTED_GAME_SHA': GAME, 'EXPECTED_HOME_SHA': HOME}, clear=True):
             gate.command('package')
@@ -199,9 +268,14 @@ class Gate(TestCase):
                                          'EXPECTED_MANIFEST_DIGEST': DIGEST,
                                          'GITHUB_OUTPUT': str(result)}, clear=True):
                 gate.command('check-pair')
+                self.runs.return_value = [PENDING, BASE_RUN]
+                gate.command('check-pair')
+                self.runs.return_value = [{**BASE_RUN, 'conclusion': 'cancelled'}, BASE_RUN]
+                with self.assertRaises(ValueError):
+                    gate.command('check-pair')
                 self.game.return_value = MOVED
                 gate.command('check-pair')
-            self.assertEqual(result.read_text(), f'ready=true\nreceipt={KEY}\nready=false\nreceipt=\n')
+            self.assertEqual(result.read_text(), f'ready=true\nreceipt={KEY}\n' + 'ready=false\nreceipt=\n' * 2)
 
 
 if __name__ == '__main__':

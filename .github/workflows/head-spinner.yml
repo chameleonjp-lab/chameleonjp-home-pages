@@ -122,8 +122,8 @@ jobs:
             exit 1
           fi
           status=$(jq -ce \
-            --arg workflow b8202c3259e0070c51483d72e9c2bc9c153a36a4 \
-            --arg helper 9423636d8d9d0c570723493e98d182f44c772eec '
+            --arg workflow ae374b445766aea2b3b918ea6a7296b25b385440 \
+            --arg helper 2295078f6f99499544f5ba7d7a2a5f5e1a3662ba '
             def inspect($path; $wanted):
               [.tree[] | select(.path == $path)] as $same
               | if ($same | length) == 0 then {state: "missing"}
