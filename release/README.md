@@ -47,7 +47,11 @@ Python版PlaywrightとChromium、WebKitを使える環境で、組み立て後�
 
 [ヘッドスピナー](https://chameleonjp.com/head_spinner/) は実験場の掲載作品55件とは別に配信します。作品一覧の追加や集計、ランキング接続は行いません。
 
-[ゲーム本体](https://github.com/chameleonjp-lab/head_spinner) の main を5分間隔で確認します。新しい版で Verify Head Spinner の push 検査が成功していれば、公開用の gh-pages に対して既存の GitHub Pages 処理を起動します。混雑時には遅れることがあります。手動で再確認する場合も、Actions の「Check Head Spinner release」を main で実行できます。
+[ゲーム本体](https://github.com/chameleonjp-lab/head_spinner) の main への push 検査が成功すると、ゲーム側から公開側の main にある「Check Head Spinner release」に通知します。通知の成否にかかわらず5分間隔でも確認します。混雑時には遅れることがあります。手動で再確認する場合も、Actions から同じ処理を main で実行します。
+
+毎回、ゲームの最新 main と公開側の最新 gh-pages の組を選び直します。検査結果がまだない場合や、組み立て中に再検査が始まった場合は公開を保留し、次の確認で再判定します。検査の失敗・取消や照合用の応答の異常はエラーとして扱います。公開済みの判定には両コミットと配信記録の SHA-256 に対応する Pages の公開後照合ジョブの成功が必要です。直近20件に該当する記録がなければ、さらに古い実行履歴も確認します。
+
+変更時は両ブランチで `python3 -B release/test_spinner_schedule.py` を実行します。gh-pages の `.github/workflows/pages.yml` と `release/spinner_schedule.py` を先に確認・反映し、`git hash-object .github/workflows/pages.yml release/spinner_schedule.py` の結果を main の `.github/workflows/head-spinner.yml` の workflow と helper に順に照合します。不一致の間は送信を停止します。差し戻しも同じ順序で、対象の変更と対応する固定値を一緒に戻します。過去の公開成果物は再利用しません。
 
 公開処理は版を固定して Git から直接ファイルを取り出します。ゲーム側のコードを公開用の権限で実行しません。対象は index.html、style.css、src、assets に限定し、リンク先と必須素材を検査します。検査中や失敗時は配信済みの版を維持します。他作品の公開時にもこの手順を通し、ヘッドスピナーの消失を防ぎます。
 
