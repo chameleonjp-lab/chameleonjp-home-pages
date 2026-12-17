@@ -165,6 +165,17 @@ class Guard(TestCase):
             image.write_bytes(b'old')
             self.assertRaises(ValueError,catalog.require_listable,self.root)
 
+    def test_bootstrap_requires_reviewed_local_image_before_listing(self):
+        image = self.game / 'assets/head-spinner-share.jpg'
+        image.write_bytes(b'approved')
+        with patch('lab_update.IMAGE', self.digest(image)), patch.object(spinner, 'read') as read:
+            catalog.require_listable(self.root, listed=False)
+            read.assert_not_called()
+            read.return_value = b'{"files": {}}'
+            self.assertRaises(ValueError, catalog.require_listable, self.root, listed=True)
+            image.write_bytes(b'old')
+            self.assertRaises(ValueError, catalog.require_listable, self.root, listed=False)
+
     def test_reject(self):
         for key in ['.nojekyll', '404.html', *catalog.LIQUID, 'head_spinner/release.json',
                     'head_spinner/src/game.js', 'head_spinner/' + self.extra]:
@@ -234,6 +245,35 @@ class Guard(TestCase):
                 self.assertRaises(ValueError, spinner.verified_head)
             runs.return_value = []
             self.assertRaises(ValueError, spinner.verified_head)
+
+
+class Listing(TestCase):
+    def test_directory_uses_exact_rendered_input_and_keeps_other_markup(self):
+        import lab_update as lab
+        before = b'i18n/runtime.js?v=20261128-directory\n' + lab.DIRECTORY_MATCH + b'\n<footer>Totals</footer>'
+        after = before.replace(lab.DIRECTORY_MATCH, lab.DIRECTORY_HIDDEN, 1)
+        after = after.replace(b'20261128-directory', b'1234567890ab')
+        pins = {'directory_before': lab.digest(before), 'files': {
+            lab.DIRECTORY: {'served': lab.digest(after)},
+            lab.LAB + 'i18n/runtime.js': {'served': '1234567890abcdef' * 4}}}
+        with patch.object(lab, 'PINS', pins), patch.object(lab, 'LIST_HEAD_SPINNER', False):
+            self.assertEqual(lab.directory_bytes(before), after)
+            self.assertRaises(ValueError, lab.directory_bytes, before + b'\n')
+            self.assertRaises(ValueError, lab.directory_bytes, b'')
+            duplicate = before + b'\n' + lab.DIRECTORY_MATCH
+            with patch.dict(pins, directory_before=lab.digest(duplicate)):
+                self.assertRaises(ValueError, lab.directory_bytes, duplicate)
+
+    def test_guide_keeps_every_other_card_and_accepts_the_future_served_version(self):
+        import lab_update as lab
+        old = b'<main>' + lab.SLOT + b'<li>other work</li>\n</ul></main>'
+        listed = old.replace(lab.SLOT, lab.SLOT + lab.CARD, 1)
+        with patch.dict(lab.PINS, guide_before=lab.digest(old)), \
+                patch.multiple(lab, GUIDE_AFTER=lab.digest(listed), GUIDE_SERVED=lab.digest(old), LIST_HEAD_SPINNER=False):
+            for edition in (old, listed):
+                self.assertEqual(lab.guide_for_render(lab.guide_bytes(edition)), old)
+            self.assertRaises(ValueError, lab.guide_bytes, old + b'x')
+            self.assertRaises(ValueError, lab.guide_for_render, listed.replace(b'other work', b'different work'))
 
 
 if __name__ == '__main__':
