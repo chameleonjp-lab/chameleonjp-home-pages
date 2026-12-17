@@ -9,6 +9,9 @@ import subprocess, tempfile, sys
 PORCH_REVISION = 'a79a73f0cd2d016e256f96c06d1f45e2f105edd2'
 LAB_REVISION = PINS['revision']
 RECORDS_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
+LAB_RANKING_URL = ('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'
+                   '185a72573d3747531e51f900d11c8f0f300a8701/ranking.html')
+LAB_RANKING_RAW_SHA256 = 'ea0f958dbc975b17dc409fb99ff6bf1f56b9722b1cd3cdf0311d29837415fd77'
 
 # Hanabin #85: pin only its reviewed HTML and gameplay controller together.
 HANABIN_REVISION = '2d11d2fee5b9318f3c60c0237db36aa54ab7c744'
@@ -146,11 +149,21 @@ def fetch(key,root,expected):
  elif (key == 'liquid_reversi/src/ui/hud.js' and
        expected == '0f9827fb0dc9ab6d8cc635949b0d84d5464d13a2508fa70a6aab88f667e3010d'):
   urls.append('https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/src/ui/hud.js')
+ if key == LAB+'/ranking.html':
+  # Keep both existing Pages attempts ahead of the reviewed Git fallback.
+  urls.append(LAB_RANKING_URL)
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
   raw=out.read_bytes()
   data=guide_bytes(raw) if key==GUIDE else raw
+  if key==LAB+'/ranking.html' and url==LAB_RANKING_URL:
+   # Reproduce exactly the public statistics build, then check the manifest below.
+   meta=b'<meta name="lab-public-statistics" content="1">\n'
+   if (hashlib.sha256(raw).hexdigest()!=LAB_RANKING_RAW_SHA256 or
+       raw.count(b'</head>')!=1 or b'<meta name="lab-public-statistics"' in raw):
+    continue
+   data=raw.replace(b'</head>',meta+b'</head>',1)
   if key=='hanabin/index.html':
    # Verify the exact unstamped template before insertion. The manifest then
    # checks the stamped bytes, before render() rewrites links and adds JSON-LD.
