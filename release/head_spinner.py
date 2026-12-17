@@ -155,11 +155,31 @@ def verify_view(digest, suffix):
     if not REV.fullmatch(release['commit']) or not REQUIRED <= files.keys() or not all(map(PATH.fullmatch, files)):
         raise ValueError('Unexpected manifest')
 
-    def matches(key):
-        return sha256(read(SITE + key + suffix)).hexdigest() == files[key or 'index.html']
+    # Check the same cache keys as the module map in addition to the raw
+    # Git paths. Never follow an arbitrary URL extracted from the document.
+    html = read(SITE + 'index.html' + suffix)
+    if sha256(html).hexdigest() != files['index.html']:
+        return False
+    paths = [(key + suffix, digest) for key, digest in files.items() if key != 'index.html']
+    paths.append((suffix, files['index.html']))
+    if b'data-spinner-modules' in html:
+        tail = '&' + suffix[1:] if suffix else ''
+        for key, digest in files.items():
+            if not key.endswith(('.js', '.css')):
+                continue
+            if not re.fullmatch('[a-f0-9]{64}', digest):
+                raise ValueError('Invalid asset digest')
+            path = key + '?v=' + digest
+            if path.encode() not in html:
+                return False
+            paths.append((path + tail, digest))
+
+    def matches(item):
+        path, digest = item
+        return sha256(read(SITE + path)).hexdigest() == digest
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        valid = all(pool.map(matches, [*files, '']))
+        valid = all(pool.map(matches, paths))
     if valid:
         print('Verified', 'refresh' if suffix else 'ordinary', release['commit'], len(files), 'files and root')
     return valid

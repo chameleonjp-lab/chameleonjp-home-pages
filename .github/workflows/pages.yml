@@ -77,6 +77,7 @@ jobs:
             end
           ' .github/workflows/pages.yml .github/workflows/head-spinner.yml
           python3 release/test_spinner_schedule.py
+          python3 release/test_catalog.py
           OFFLINE
       - name: Bind production build to its triggering revision
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
@@ -110,7 +111,7 @@ jobs:
           EXPECTED_HOME_SHA: ${{ steps.plan.outputs.home }}
         run: python3 release/spinner_schedule.py package
       - name: Check rejection cases, Liquid Reversi #52 and the complete site
-        if: steps.plan.outputs.ready == 'true'
+        if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
         env:
           SPINNER_API_TOKEN: ${{ github.token }}
           EXPECTED: ${{ steps.spinner.outputs.digest }}
@@ -119,7 +120,7 @@ jobs:
           python3 release/catalog.py
       - name: Reconfirm the pending upload uses the same verified pair
         id: upload-pair
-        if: steps.plan.outputs.ready == 'true'
+        if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
         env:
           SPINNER_API_TOKEN: ${{ github.token }}
           EXPECTED_GAME_SHA: ${{ steps.plan.outputs.game }}

@@ -82,6 +82,32 @@ class Guard(TestCase):
                     patch.object(spinner.time, 'sleep'):
                 self.assertRaises(ValueError, spinner.verify, self.expected)
 
+    def test_browser_cache_keys_are_verified(self):
+        keys = [k for k in spinner.REQUIRED | {self.extra} if k.endswith(('.js', '.css'))]
+        urls = {k: k + '?v=' + self.digest(self.game / k) for k in keys}
+        html = '<html data-spinner-modules><link href="' + urls['style.css'] + '">'
+        imports = {'/head_spinner/' + k: '/head_spinner/' + url
+                   for k, url in urls.items() if k.endswith('.js')}
+        html += '<script type="importmap">' + json.dumps({'imports': imports}) + '</script>'
+        (self.game / 'index.html').write_text(html)
+        self.package()
+        requested = set()
+
+        def serve(url):
+            key = url.removeprefix(spinner.SITE)
+            requested.add(key)
+            return (self.game / (key.split('?')[0] or 'index.html')).read_bytes()
+
+        with patch.object(spinner, 'read', side_effect=serve):
+            self.assertTrue(spinner.verify_view(self.expected, ''))
+            self.assertTrue(spinner.verify_view(self.expected, '?verify=2'))
+        for url in urls.values():
+            self.assertIn(url, requested)
+            self.assertIn(url + '&verify=2', requested)
+        with patch.object(spinner, 'read', side_effect=lambda url:
+                          b'stale' if url == spinner.SITE + urls[self.extra] else serve(url)):
+            self.assertFalse(spinner.verify_view(self.expected, ''))
+
     def test_image_guard(self):
         image=self.game/'assets/head-spinner-share.jpg'
         image.write_bytes(b'approved')
