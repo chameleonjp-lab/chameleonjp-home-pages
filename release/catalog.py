@@ -8,7 +8,7 @@ import stat
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Baseline from Pages artifact 16949908148. OUTSIDE also includes the reviewed Lab delta.
-OUTSIDE = '07c81dec9052c0522766c903c4d7ea8d3974b7209c89fa59141ab3666e738233'
+OUTSIDE = '1d75125f1100c697a89eac0540a17b13733e042eddd4f5716c63d248a97b59bb'
 BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
 LIQUID = {
     'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
@@ -58,12 +58,15 @@ def verify(root, expected, head):
     print('Verified', head, len(game), 'runtime files + manifest,', len(outside), 'other files')
 
 
-def require_listable(root):
+def require_listable(root, *, listed=True):
     from lab_update import IMAGE, digest
     from head_spinner import read, SITE
     key = 'assets/head-spinner-share.jpg'
     if digest((root / 'head_spinner' / key).read_bytes()) != IMAGE:
         raise ValueError('Unreviewed share image')
+    if not listed:
+        # Bootstrap the reviewed image alongside the game before advertising it.
+        return
     # The independent game release has to be available before the listing.
     # Later game-only releases can change every other byte.
     for suffix in ['', '?review=' + IMAGE[:16]]:
@@ -73,10 +76,10 @@ def require_listable(root):
 
 
 if __name__ == '__main__':
-    from lab_update import PINS, GUIDE, GUIDE_AFTER, digest
+    from lab_update import PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
     verify(Path('_site'), os.environ['EXPECTED'], verified_head())
-    for key, expected in {**{k:v['served'] for k,v in PINS['files'].items()},GUIDE:GUIDE_AFTER}.items():
+    for key, expected in {**{k:v['served'] for k,v in PINS['files'].items()},GUIDE:GUIDE_SERVED}.items():
         if digest((Path('_site')/key).read_bytes()) != expected:
             raise ValueError('Unexpected rendered Lab file: ' + key)
-    if os.environ.get('GITHUB_EVENT_NAME') in ('push', 'workflow_dispatch'):
-        require_listable(Path('_site'))
+    require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and
+                     os.environ.get('GITHUB_EVENT_NAME') in ('push', 'workflow_dispatch'))
