@@ -108,6 +108,50 @@ class Guard(TestCase):
                           b'stale' if url == spinner.SITE + urls[self.extra] else serve(url)):
             self.assertFalse(spinner.verify_view(self.expected, ''))
 
+    def test_ranking_fallback_requires_both_digests(self):
+        import publish
+        from types import SimpleNamespace
+        key = 'chameleonjp_lab/ranking.html'
+        raw = b'<head></head><main>fixture</main>'
+        public = raw.replace(b'</head>', b'<meta name="lab-public-statistics" content="1">\n</head>')
+        digest = lambda data: catalog.sha256(data).hexdigest()
+        for case in ('original', 'pinned', 'changed', 'unapproved'):
+            calls = []
+
+            def request(args, **kwargs):
+                calls.append(args[-1])
+                if case == 'original':
+                    data = public
+                elif args[-1] == publish.LAB_RANKING_URL:
+                    data = raw if case != 'changed' else raw + b'x'
+                else:
+                    return SimpleNamespace(returncode=22, stdout=b'404')
+                (self.root / key).write_bytes(data)
+                return SimpleNamespace(returncode=0, stdout=b'200')
+
+            with patch.object(publish, 'LAB_RANKING_RAW_SHA256', digest(raw)), \
+                    patch.object(publish.subprocess, 'run', side_effect=request):
+                expected = digest(public if case != 'unapproved' else b'other')
+                self.assertEqual(publish.fetch(key, self.root, expected), case in ('original', 'pinned'))
+                self.assertEqual(len(calls), 1 if case == 'original' else 3)
+                if case == 'pinned':
+                    self.assertEqual((self.root / key).read_bytes(), public)
+
+    def test_inventory_records_missing_image_on_older_editions(self):
+        import review_spinner as review
+        from urllib.error import HTTPError
+        from contextlib import redirect_stdout
+        from io import StringIO
+        def serve(url):
+            if 'share.jpg' in url:
+                raise HTTPError(url, 404, 'missing', {}, None)
+            return b'fixture'
+        log = StringIO()
+        with patch.object(review, 'read', side_effect=serve), redirect_stdout(log):
+            review.context('ordinary', '', {})
+        self.assertIn('assets/head-spinner-share.jpg 404', log.getvalue())
+        self.assertIn('chameleonjp_lab/play-start.js', log.getvalue())
+
     def test_image_guard(self):
         image=self.game/'assets/head-spinner-share.jpg'
         image.write_bytes(b'approved')
