@@ -7,8 +7,8 @@ import stat
 
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
-# Baseline from Pages artifact 16949908148. OUTSIDE also includes the reviewed Lab delta.
-OUTSIDE = '1d75125f1100c697a89eac0540a17b13733e042eddd4f5716c63d248a97b59bb'
+# Baseline from Pages artifact 16949908148. OUTSIDE includes the reviewed Lab delta through a2a95d8 (artifact 17129383603 + two Lab files).
+OUTSIDE = '781fb41a619c194fae124fcdbf309bb1bae57551ebcb1e7c2184a8a1748ff4c8'
 BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
 LIQUID = {
     'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',

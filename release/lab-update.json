@@ -1,5 +1,5 @@
 {
-  "revision": "bf28d5d74776249490a8dfe08cd803853bbb5b21",
+  "revision": "a2a95d86850f737444731bfc813794b7d0e21e8b",
   "files": {
     "chameleonjp_lab/index.html": {
       "before": "d71c50fdf88779b559d430ec63e2c4fbaacd39e44f39e54f2749411a9d2c802b",
@@ -8,8 +8,8 @@
     },
     "chameleonjp_lab/play-start.js": {
       "before": "eebd7aa435f377df12ea317b47f8bffae675ce818e7fa5cb60e9653aa3cdd3eb",
-      "source": "fc6ff7ed2cb63e328253e7bbc1ab7fd5d5b90e06828432787bde38b377d5b04c",
-      "served": "fc6ff7ed2cb63e328253e7bbc1ab7fd5d5b90e06828432787bde38b377d5b04c"
+      "source": "81a947b86ad46953be0b4889fb169930c01b4c46cfeecdc186349e481d997b7f",
+      "served": "81a947b86ad46953be0b4889fb169930c01b4c46cfeecdc186349e481d997b7f"
     },
     "chameleonjp_lab/play-start-backup.mjs": {
       "before": "33bc11e5ea939270e989b6e961da596c5caf64ec70effa67534c1b01d56b9f9f",
@@ -33,8 +33,8 @@
     },
     "chameleonjp_lab/release.json": {
       "before": "86f2fc1620218b15949c44737c6621cbfc46391e96f14321d4654cbb15beb433",
-      "source": "e8dfefedb42d82ed00bc2589c74081490b86d7868b8c08dfb3ed060a90e1ba77",
-      "served": "e8dfefedb42d82ed00bc2589c74081490b86d7868b8c08dfb3ed060a90e1ba77"
+      "source": "a909b2bbeb0514f395602604356511d8835d9971ae55e3588a996da9a5074967",
+      "served": "a909b2bbeb0514f395602604356511d8835d9971ae55e3588a996da9a5074967"
     },
     "chameleonjp_lab/i18n/runtime.js": {
       "before": "9fc71b02dbfdc99c28caf5dac8c5bd0e91639af12ed662bfd493aef1050d7742",
