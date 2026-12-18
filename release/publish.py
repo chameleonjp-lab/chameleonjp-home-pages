@@ -8,6 +8,9 @@ import subprocess, tempfile, sys
 # until its assets, gameplay and existing records are reviewed together.
 PORCH_REVISION = 'a79a73f0cd2d016e256f96c06d1f45e2f105edd2'
 LAB_REVISION = PINS['revision']
+# Lab #301: only the checked date and its two cache-key references.
+LAB_DATE_REVISION = '70892de0215291768522ca1c90a64775a88c925c'
+LAB_DATE_FILES = {LAB+'/index.html', LAB+'/lab-catalog.js'}
 RECORDS_REVISION = '185a72573d3747531e51f900d11c8f0f300a8701'
 LAB_RANKING_URL = ('https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'
                    '185a72573d3747531e51f900d11c8f0f300a8701/ranking.html')
@@ -102,7 +105,8 @@ def fetch(key,root,expected):
  if key == GUIDE:
   urls=[SITE+'/'+key]
  elif key in PINS['files'] and key != LAB+'/release.json':
-  urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1]]
+  revision=LAB_DATE_REVISION if key in LAB_DATE_FILES else LAB_REVISION
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+revision+'/'+key.split('/',1)[1]]
  elif key in LIQUID_BOARD_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_BOARD_REVISION+'/'+key.split('/',1)[1]]
  elif key in HANABIN_FILES:
