@@ -42,7 +42,12 @@ if __name__=='__main__':
  for origin in (OLD,SITE):
   assert 'カメレオンJPの実験場' in get(origin+'/chameleonjp_lab/').decode()
  assert 'カメレオンJP' in get(SITE+'/').decode()
- assert len(re.findall('<loc>',get(SITE+'/sitemap.xml').decode()))==63
+ sitemap=get(SITE+'/sitemap.xml').decode()
+ assert sitemap.count('<loc>')==63+int(LIST_HEAD_SPINNER)
+ assert sitemap.count('<loc>'+SITE+'/head_spinner/</loc>')==int(LIST_HEAD_SPINNER)
+ if LIST_HEAD_SPINNER:
+  assert get(SITE+'/'+LAB+'/games.html').count(b'id="title-head_spinner"')==1
+  assert b'const spinnerSince = 1797603900000;' in get(SITE+'/'+LAB+'/play-start.js')
  settings=get(SITE+'/settings/').decode()
  assert OLD+'/'+LAB+'/?legacy=1' in settings and OLD+'/'+LAB+'/records/' in settings
  assert '次回から選び直す' not in settings

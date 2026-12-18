@@ -10,7 +10,8 @@ from lab_update import digest
 from snapshot import include_snapshot
 
 KEY = 'chameleonjp_lab/public-stats.json'
-CURRENT = '01b087ea3bc9fc9ec3a194f9687c9a89bd4658b3d34d36980ea73bd5a29cadd2'
+PRE_LISTING = '01b087ea3bc9fc9ec3a194f9687c9a89bd4658b3d34d36980ea73bd5a29cadd2'
+CURRENT = 'e55a9c4802636688a6c20d6c2f019d5d63785519dcbd0c0ce0b5861eacc507e6'
 
 
 def proposed(outside, previous, candidate):

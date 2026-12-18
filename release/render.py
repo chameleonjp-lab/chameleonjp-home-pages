@@ -139,7 +139,7 @@ def render(src,out,home,manifest):
   if name=='index.html':s=home_with_ad(s,(out/LAB/'index.html').read_text())
   if name=='llms.txt':s+='\n## 作品と記録\n\n- [ゲームの作品一覧](https://chameleonjp.com/chameleonjp_lab/games.html)\n- [過去の記録を使う方法](https://chameleonjp.com/settings/)\n'
   f.write_text(s)
- links=['','chameleonjp_lab/','chameleonjp_lab/games.html','chameleonjp_lab/terms.html','chameleonjp_lab/inubo-ranking.html','settings/']+[slug+'/' for slug in sorted(names|support)]
+ links=['','chameleonjp_lab/','chameleonjp_lab/games.html','chameleonjp_lab/terms.html','chameleonjp_lab/inubo-ranking.html','settings/']+[slug+'/' for slug in sorted(names|support|({'head_spinner'} if LIST_HEAD_SPINNER else set()))]
  (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+SITE+'/'+x+'</loc></url>\n' for x in links)+'</urlset>\n')
  assert len(list(out.glob('*/play.html')))==55 and not (out/LAB/'public-stats.json').exists()
  assert not (out/LAB/'boards').exists() and not (out/LAB/'ranking-index.json').exists()
@@ -169,4 +169,4 @@ def render(src,out,home,manifest):
  assert 'data-phone-ad="https://adm.shinobi.jp/s/2478af3c29f73284c44952d795f0af96"' in sponsors
  assert 'data-pc-ad="https://adm.shinobi.jp/s/f0a4153772da8b08fd8afc796356afd5"' in sponsors
  assert sponsors.count('https://adm.shinobi.jp/s/')==2
- print('Ready:',len(manifest),'approved files, 55 games, independent URLs. No player data or ranking dumps.',flush=True)
+ print('Ready:',len(manifest),'approved files,',len(expected),'listed games. No player data or ranking dumps.',flush=True)
