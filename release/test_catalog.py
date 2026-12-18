@@ -248,6 +248,27 @@ class Guard(TestCase):
 
 
 class Listing(TestCase):
+    def test_listed_directory_guide_and_launch_fallback(self):
+        import lab_update as lab
+        from review_snapshot import CURRENT
+        from snapshot import include_snapshot
+        from tempfile import TemporaryDirectory
+        self.assertTrue(lab.LIST_HEAD_SPINNER)
+        self.assertEqual(lab.GUIDE_SERVED,lab.GUIDE_AFTER)
+        self.assertEqual(lab.CARD.count(b'id="title-head_spinner"'),1)
+        self.assertNotIn(b'rank-head_spinner',lab.CARD)
+        self.assertIn(b'https://chameleonjp.com/head_spinner/assets/head-spinner-share.jpg',lab.CARD)
+        raw=Path(__file__).with_name('lab-listing-stats.json').read_bytes()
+        self.assertEqual(lab.digest(raw),CURRENT)
+        with TemporaryDirectory() as folder:
+            (Path(folder)/'chameleonjp_lab').mkdir()
+            include_snapshot(raw,folder)
+        doc=json.loads(raw)
+        self.assertEqual(set(doc['stats']['head_spinner']),{'total_play_count'})
+        self.assertEqual(len([row for row in doc['monthly'] if row['game_slug']=='head_spinner']),1)
+        self.assertEqual([row['game_url'] for row in doc['games'] if row['game_slug']=='head_spinner'],
+                         ['https://chameleonjp.com/head_spinner/'])
+
     def test_directory_uses_exact_rendered_input_and_keeps_other_markup(self):
         import lab_update as lab
         before = b'i18n/runtime.js?v=20261128-directory\n' + lab.DIRECTORY_MATCH + b'\n<footer>Totals</footer>'

@@ -6,7 +6,7 @@ from pathlib import Path
 LAB = 'chameleonjp_lab/'
 GUIDE = LAB + 'games.html'
 DIRECTORY = LAB + 'index.html'
-LIST_HEAD_SPINNER = False
+LIST_HEAD_SPINNER = True
 PINS = json.loads(Path(__file__).with_name('lab-update.json').read_text())
 CARD = PINS['card'].encode()
 SLOT = b'<h2 id="action">' + 'アクション'.encode() + b'</h2>\n      <ul>\n'
@@ -30,6 +30,9 @@ def candidate(outside, guide):
             raise ValueError('Unexpected baseline: ' + key)
         result[key] = row['served']
     result[GUIDE] = digest(guide_for_render(guide_bytes(guide)))
+    from review_snapshot import KEY, CURRENT
+    result[KEY] = CURRENT
+    result['sitemap.xml'] = PINS['sitemap']
     return result
 
 GUIDE_AFTER = '3933f2b6789640e96cc7fcb47f9ac4ada1275dbc0511750cb8982d36d9500a86'
