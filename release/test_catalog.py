@@ -247,6 +247,47 @@ class Guard(TestCase):
             self.assertRaises(ValueError, spinner.verified_head)
 
 
+    def test_first_date_rollout_requires_the_reviewed_game_on_both_sides(self):
+        old_pair, new_pair = (b'old catalog', b'old index'), (b'date catalog', b'date index')
+        game, stats = self.manifest.read_bytes(), b'public statistics'
+        digest = lambda data: catalog.sha256(data).hexdigest()
+        with patch.multiple(catalog, DATE_PREVIOUS_CATALOG=digest(old_pair[0]),
+                            DATE_PREVIOUS_INDEX=digest(old_pair[1]),
+                            DATE_GAME_RECEIPT=digest(game), DATE_PUBLIC_STATS=digest(stats)):
+            for plain, refresh, staged, receipt, current_stats, allowed in (
+                (old_pair, old_pair, game, game, stats, True),
+                (old_pair, old_pair, b'changed', game, stats, False),
+                (old_pair, old_pair, game, b'changed', stats, False),
+                (old_pair, old_pair, game, game, b'old fallback', False),
+                (old_pair, new_pair, game, game, stats, False),
+                ((new_pair[0], old_pair[1]), new_pair, game, game, stats, False),
+                (new_pair, new_pair, b'later game', b'other game', b'later stats', True),
+            ):
+                with self.subTest(plain=plain, refresh=refresh, staged=staged, allowed=allowed):
+                    self.manifest.write_bytes(staged)
+                    requests = []
+                    def read(url):
+                        requests.append(url)
+                        pair = refresh if '?review=' in url else plain
+                        clean = url.split('?')[0]
+                        if clean == catalog.DATE_LAB + 'lab-catalog.js':
+                            return pair[0]
+                        if clean == catalog.DATE_LAB:
+                            return pair[1]
+                        if clean == catalog.DATE_GAME:
+                            return receipt
+                        if clean == catalog.DATE_LAB + 'public-stats.json':
+                            return current_stats
+                        self.fail('Unexpected URL: ' + url)
+                    args = (self.root, digest(new_pair[0]), digest(new_pair[1]), read)
+                    if allowed:
+                        catalog.verify_date_rollout(*args)
+                    else:
+                        self.assertRaises(ValueError, catalog.verify_date_rollout, *args)
+                    if plain == refresh == new_pair:
+                        self.assertEqual(len(requests), 4)
+
+
 class Listing(TestCase):
     def test_listed_directory_guide_and_launch_fallback(self):
         import lab_update as lab
@@ -295,6 +336,8 @@ class Listing(TestCase):
                 self.assertEqual(lab.guide_for_render(lab.guide_bytes(edition)), old)
             self.assertRaises(ValueError, lab.guide_bytes, old + b'x')
             self.assertRaises(ValueError, lab.guide_for_render, listed.replace(b'other work', b'different work'))
+
+
 
 
 if __name__ == '__main__':
