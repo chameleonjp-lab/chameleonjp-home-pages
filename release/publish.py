@@ -16,6 +16,13 @@ LAB_RANKING_URL = ('https://raw.githubusercontent.com/chameleonjp-lab/chameleonj
                    '185a72573d3747531e51f900d11c8f0f300a8701/ranking.html')
 LAB_RANKING_RAW_SHA256 = 'ea0f958dbc975b17dc409fb99ff6bf1f56b9722b1cd3cdf0311d29837415fd77'
 
+# Preserve the two license notices from Galaxy Shark's reviewed revision.
+GALAXY_LICENSE_REVISION = '09ff327cc2f9e871124a427febd89ca682ac76f6'
+GALAXY_LICENSE_FILES = {
+ 'galaxy_shark/vendor/fonts.LICENSE',
+ 'galaxy_shark/vendor/three.LICENSE',
+}
+
 # Hanabin #85: pin only its reviewed HTML and gameplay controller together.
 HANABIN_REVISION = '2d11d2fee5b9318f3c60c0237db36aa54ab7c744'
 HANABIN_TEMPLATE = 'b9fdf32d3bbbd3a36c99658b0321b540810a6a5b1e18284ea8e037bb1cbfdf71'
@@ -109,6 +116,8 @@ def fetch(key,root,expected):
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+revision+'/'+key.split('/',1)[1]]
  elif key in LIQUID_BOARD_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_BOARD_REVISION+'/'+key.split('/',1)[1]]
+ elif key in GALAXY_LICENSE_FILES:
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/galaxy_shark/'+GALAXY_LICENSE_REVISION+'/'+key.split('/',1)[1]]
  elif key in HANABIN_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
  elif key.startswith('porch_pirate/'):
@@ -137,7 +146,7 @@ def fetch(key,root,expected):
   urls.insert(0,'https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/'+path)
  recovery_url=None
  # The two reviewed Hanabin files cannot fall back to an older public revision.
- if key in RECOVERY and key not in (HANABIN_FILES | LIQUID_BOARD_FILES):
+ if key in RECOVERY and key not in (HANABIN_FILES | LIQUID_BOARD_FILES | GALAXY_LICENSE_FILES):
   candidate=RECOVERY[key].get('candidate',key)
   expected_candidate=key[:-len('index.html')]+'play.html' if key.endswith('/index.html') else key
   if candidate not in (key,expected_candidate):
