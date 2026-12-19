@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from urllib.error import HTTPError
 
-from catalog import BASELINE, OUTSIDE, catalog
+from catalog import BASELINE, HISTORICAL_LAB_OUTSIDE, catalog
 from head_spinner import PATH, REV, SITE, read
 
 
@@ -30,7 +30,7 @@ def inventory(archive):
     print('Guide', outside['chameleonjp_lab/games.html'])
     from lab_update import candidate, GUIDE
     updated = candidate(outside, guide)
-    if catalog(updated) != OUTSIDE:
+    if catalog(updated) != HISTORICAL_LAB_OUTSIDE:
         raise ValueError('Candidate differs from reviewed aggregate: ' + catalog(updated))
     print('Reviewed guide', updated[GUIDE], 'new inventory', catalog(updated))
     Path('outside.json').write_text(json.dumps(outside, sort_keys=True))

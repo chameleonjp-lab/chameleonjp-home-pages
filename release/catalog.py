@@ -7,8 +7,10 @@ import stat
 
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
-# Pages artifact 17266992554 plus only the Lab #301 date and matching index references.
-OUTSIDE = '5860c9bf63659cba3070cdc56a05da589aa2fa2a0e7f4d719c26f564fa196d27'
+# Pages artifact 17279039376 plus exactly two Galaxy Shark license notices.
+OUTSIDE = '582d2e6c500919348436cc09fce0c0f91f71619520d9de226293fba615b418c7'
+# Reviewed pre-notice output used only for the existing historical archive check.
+HISTORICAL_LAB_OUTSIDE = '5860c9bf63659cba3070cdc56a05da589aa2fa2a0e7f4d719c26f564fa196d27'
 BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
 LIQUID = {
     'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
