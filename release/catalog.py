@@ -7,8 +7,10 @@ import stat
 
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
-# Pages artifact 17266992554 plus only the Lab #301 date and matching index references.
-OUTSIDE = '5860c9bf63659cba3070cdc56a05da589aa2fa2a0e7f4d719c26f564fa196d27'
+# Verified deployed artifact 17279039376, changing only the Lab directory's count label.
+OUTSIDE = '740a6dcab07242417a050ca9a4c70f2352c1b5047b9836511116bef14f3b6bb4'
+COUNT_PREVIOUS_INDEX = '67bd2a072254fea73bf51d89e34199cdb596b993c04e1130f5886e192e5707d1'
+COUNT_GAME_RECEIPT = 'a1d29b1d3656de38b7860d73302b6c44fba51aaa8e2f43f40d8a1f788611567b'
 BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'
 LIQUID = {
     'liquid_reversi/src/render/board.js': 'cb42af17c4fd89f9b2763dccd86614056e5b5c1684faf7ba68ee06de29b7575d',
@@ -69,18 +71,20 @@ DATE_LAB = 'https://chameleonjp.com/chameleonjp_lab/'
 DATE_GAME = 'https://chameleonjp.com/head_spinner/release.json'
 
 
-def verify_date_rollout(root, wanted_catalog, wanted_index, read):
-    refresh = '?review=' + wanted_catalog[:12]
+def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=None, game_receipt=None):
+    previous = (DATE_PREVIOUS_CATALOG, DATE_PREVIOUS_INDEX) if previous is None else previous
+    game_receipt = DATE_GAME_RECEIPT if game_receipt is None else game_receipt
+    refresh = '?review=' + wanted_index[:12]
     pairs = [(sha256(read(DATE_LAB + 'lab-catalog.js' + suffix)).hexdigest(),
               sha256(read(DATE_LAB + suffix)).hexdigest())
              for suffix in ('', refresh)]
     if pairs == [(wanted_catalog, wanted_index)] * 2:
         return
-    if pairs != [(DATE_PREVIOUS_CATALOG, DATE_PREVIOUS_INDEX)] * 2:
+    if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
     staged = sha256((root / 'head_spinner/release.json').read_bytes()).hexdigest()
-    if (staged != DATE_GAME_RECEIPT or
-            sha256(read(DATE_GAME + refresh)).hexdigest() != DATE_GAME_RECEIPT):
+    if (staged != game_receipt or
+            sha256(read(DATE_GAME + refresh)).hexdigest() != game_receipt):
         raise ValueError('Head Spinner game revision changed; date release stopped')
     # Do not use the legacy pre-listing snapshot conversion for this release.
     if sha256(read(DATE_LAB + 'public-stats.json')).hexdigest() != DATE_PUBLIC_STATS:
@@ -105,15 +109,23 @@ def require_listable(root, *, listed=True):
 
 
 if __name__ == '__main__':
-    from lab_update import PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
+    from lab_update import COUNT_ONLY_SERVED, DIRECTORY, PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
     verify(Path('_site'), os.environ['EXPECTED'], verified_head())
-    for key, expected in {**{k:v['served'] for k,v in PINS['files'].items()},GUIDE:GUIDE_SERVED}.items():
+    served = {**{k:v['served'] for k,v in PINS['files'].items()},GUIDE:GUIDE_SERVED}
+    if LIST_HEAD_SPINNER:
+        served[DIRECTORY] = COUNT_ONLY_SERVED
+    for key, expected in served.items():
         if digest((Path('_site')/key).read_bytes()) != expected:
             raise ValueError('Unexpected rendered Lab file: ' + key)
     publishing = os.environ.get('GITHUB_EVENT_NAME') in ('push', 'workflow_dispatch')
     wanted_catalog = PINS['files']['chameleonjp_lab/lab-catalog.js']['served']
     if publishing and wanted_catalog == DATE_TARGET_CATALOG:
         from head_spinner import read
-        wanted_index = PINS['files']['chameleonjp_lab/index.html']['served']
-        verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read)
+        wanted_index = served[DIRECTORY]
+        if LIST_HEAD_SPINNER:
+            verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read,
+                                previous=(DATE_TARGET_CATALOG, COUNT_PREVIOUS_INDEX),
+                                game_receipt=COUNT_GAME_RECEIPT)
+        else:
+            verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read)
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)

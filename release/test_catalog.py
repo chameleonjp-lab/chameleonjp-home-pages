@@ -288,6 +288,38 @@ class Guard(TestCase):
                         self.assertEqual(len(requests), 4)
 
 
+    def test_count_rollout_only_accepts_the_current_date_and_game_as_predecessor(self):
+        digest = lambda data: catalog.sha256(data).hexdigest()
+        existing, old_index, new_index = b'date catalog', b'date index', b'count-only index'
+        game, stats = self.manifest.read_bytes(), b'public statistics'
+        with patch.object(catalog, 'DATE_PUBLIC_STATS', digest(stats)):
+            for plain, fresh, receipt, allowed in (
+                (old_index, old_index, game, True),
+                (old_index, old_index, b'other game', False),
+                (old_index, new_index, game, False),
+                (b'older', b'older', game, False),
+                (new_index, new_index, b'later game', True),
+            ):
+                with self.subTest(plain=plain, fresh=fresh, allowed=allowed):
+                    def read(url):
+                        clean = url.split('?')[0]
+                        if clean == catalog.DATE_LAB + 'lab-catalog.js':
+                            return existing
+                        if clean == catalog.DATE_LAB:
+                            return fresh if '?review=' in url else plain
+                        if clean == catalog.DATE_GAME:
+                            return receipt
+                        if clean == catalog.DATE_LAB + 'public-stats.json':
+                            return stats
+                        self.fail('Unexpected URL: ' + url)
+                    args = (self.root, digest(existing), digest(new_index), read)
+                    kwargs = dict(previous=(digest(existing), digest(old_index)), game_receipt=digest(game))
+                    if allowed:
+                        catalog.verify_date_rollout(*args, **kwargs)
+                    else:
+                        with self.assertRaises(ValueError):
+                            catalog.verify_date_rollout(*args, **kwargs)
+
 class Listing(TestCase):
     def test_listed_directory_guide_and_launch_fallback(self):
         import lab_update as lab
@@ -325,6 +357,24 @@ class Listing(TestCase):
             duplicate = before + b'\n' + lab.DIRECTORY_MATCH
             with patch.dict(pins, directory_before=lab.digest(duplicate)):
                 self.assertRaises(ValueError, lab.directory_bytes, duplicate)
+
+    def test_spinner_count_only_removes_one_approved_block(self):
+        import lab_update as lab
+        before = b'<header>Updated at 11:00 JST</header>\n' + lab.COUNT_WITH_STAMP + b'\n<footer>Footer</footer>'
+        after = before.replace(lab.COUNT_WITH_STAMP, lab.COUNT_ONLY_TEXT, 1)
+        with patch.object(lab, 'PINS', {'files': {lab.DIRECTORY: {'served': lab.digest(before)}}}), \
+                patch.object(lab, 'COUNT_ONLY_SERVED', lab.digest(after)):
+            self.assertEqual(lab.spinner_count_only(before), after)
+            self.assertIn(b'Updated at 11:00 JST', after)
+            self.assertNotIn(b'playsEl.textContent +=', after)
+            for invalid in (after, before + lab.COUNT_WITH_STAMP, before + b' '):
+                with self.assertRaises(ValueError):
+                    lab.spinner_count_only(invalid)
+        duplicate = before + lab.COUNT_WITH_STAMP
+        with patch.object(lab, 'PINS', {'files': {lab.DIRECTORY: {'served': lab.digest(duplicate)}}}), \
+                patch.object(lab, 'COUNT_ONLY_SERVED', lab.digest(after)):
+            with self.assertRaises(ValueError):
+                lab.spinner_count_only(duplicate)
 
     def test_guide_keeps_every_other_card_and_accepts_the_future_served_version(self):
         import lab_update as lab
