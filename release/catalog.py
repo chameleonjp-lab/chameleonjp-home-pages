@@ -7,8 +7,12 @@ import stat
 
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
-# Verified deployed artifact 17279039376, changing only the Lab directory's count label.
-OUTSIDE = '740a6dcab07242417a050ca9a4c70f2352c1b5047b9836511116bef14f3b6bb4'
+# Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
+OUTSIDE = '80a0447701123a37eb6869b50f1889bca554d4cdb519909b5e7ccdaa23551b17'
+# Older reviewed rendering of the Lab listing, for the historical archive check only.
+HISTORICAL_LAB_OUTSIDE = '5860c9bf63659cba3070cdc56a05da589aa2fa2a0e7f4d719c26f564fa196d27'
+# Current listing as deployed before the two notices.
+CURRENT_PRE_NOTICE_OUTSIDE = '740a6dcab07242417a050ca9a4c70f2352c1b5047b9836511116bef14f3b6bb4'
 COUNT_PREVIOUS_INDEX = '67bd2a072254fea73bf51d89e34199cdb596b993c04e1130f5886e192e5707d1'
 COUNT_GAME_RECEIPT = 'a1d29b1d3656de38b7860d73302b6c44fba51aaa8e2f43f40d8a1f788611567b'
 BASELINE = '9f415b28b87391e548dc06e4c452a859ab1ce5b09f58b329f3708ad153777c47'

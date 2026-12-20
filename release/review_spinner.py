@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from urllib.error import HTTPError
 
-from catalog import BASELINE, OUTSIDE, catalog
+from catalog import BASELINE, CURRENT_PRE_NOTICE_OUTSIDE, HISTORICAL_LAB_OUTSIDE, catalog
 from head_spinner import PATH, REV, SITE, read
 
 
@@ -28,10 +28,14 @@ def inventory(archive):
         raise ValueError('Wrong baseline')
     print('Approved outside', len(outside), catalog(outside))
     print('Guide', outside['chameleonjp_lab/games.html'])
-    from lab_update import candidate, GUIDE
+    from lab_update import candidate, COUNT_ONLY_SERVED, DIRECTORY, GUIDE, PINS
     updated = candidate(outside, guide)
-    if catalog(updated) != OUTSIDE:
-        raise ValueError('Candidate differs from reviewed aggregate: ' + catalog(updated))
+    if updated.get(DIRECTORY) != COUNT_ONLY_SERVED or catalog(updated) != CURRENT_PRE_NOTICE_OUTSIDE:
+        raise ValueError('Candidate differs from the current pre-notice archive: ' + catalog(updated))
+    # Restore only the old count label in a separate inventory for the historical check.
+    historical = {**updated, DIRECTORY: PINS['files'][DIRECTORY]['served']}
+    if catalog(historical) != HISTORICAL_LAB_OUTSIDE:
+        raise ValueError('Candidate differs from the historical archive: ' + catalog(historical))
     print('Reviewed guide', updated[GUIDE], 'new inventory', catalog(updated))
     Path('outside.json').write_text(json.dumps(outside, sort_keys=True))
     return outside
