@@ -390,6 +390,51 @@ class Listing(TestCase):
 
 
 
+class PreviousBundles(TestCase):
+    def test_restoration_requires_reviewed_bytes(self):
+        import publish as p
+        from lab_update import digest
+        for slug in ('inubo', 'sabasaba'):
+            index = slug + '/index.html'
+            script = slug + '/assets/bundle-v1.js'
+            self.assertEqual(p.previous_bundle(index), p.SITE+'/'+slug+'/play.html')
+            self.assertEqual(p.previous_bundle(script), p.SITE+'/'+script)
+            original = b'<head></head>' + (p.OLD+'/'+slug+'/').encode()
+            history = ('<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>').encode()
+            page = original.replace(p.OLD.encode(), p.SITE.encode()).replace(b'</head>', history+b'</head>')
+            self.assertEqual(p.restore_bundle(index, page, digest(original)), original)
+            for other in (page + b'x', page.replace(history,b''), page.replace(history,history*2)):
+                self.assertIsNone(p.restore_bundle(index, other, digest(original)))
+            self.assertEqual(p.restore_bundle(script, b'code', digest(b'code')), b'code')
+            self.assertIsNone(p.restore_bundle(script, b'changed', digest(b'code')))
+        for path in ('other/index.html', 'inubo/assets/../app.js', 'sabasaba/assets/app.css', 'inubo/assets/..a.js'):
+            self.assertIsNone(p.previous_bundle(path))
+
+
+    def test_old_origin_has_priority_and_both_sources_require_exact_hash(self):
+        import publish as p
+        from lab_update import digest
+        from types import SimpleNamespace
+        key = 'sabasaba/assets/example.js'
+        original = ('let url="' + p.OLD + '/sabasaba/"').encode()
+        live = original.replace(p.OLD.encode(), p.SITE.encode())
+        for old, current, count, success in ((original, b'wrong', 1, True),
+                                              (b'new', live, 3, True),
+                                              (b'new', live + b'x', 3, False)):
+            calls = []
+            def get(args, **kwargs):
+                url = args[-1]
+                calls.append(url)
+                data = current if url == p.SITE + '/' + key else old
+                Path(args[args.index('-o') + 1]).write_bytes(data)
+                return SimpleNamespace(stdout=b'200', returncode=0)
+            with TemporaryDirectory() as root, patch.object(p.subprocess, 'run', get):
+                self.assertEqual(p.fetch(key, Path(root), digest(original)), success)
+                self.assertEqual(len(calls), count)
+                if success:
+                    self.assertEqual((Path(root) / key).read_bytes(), original)
+
+
 class RunningFarmer(TestCase):
     def test_allowlist_and_exact_upload(self):
         import kubitori as k
