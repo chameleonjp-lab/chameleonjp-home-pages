@@ -78,3 +78,48 @@ def check_additions(outside):
     if actual != files or outside.get(DIRECTORY) != SERVED:
         raise ValueError('Unexpected Running Farmer upload or Lab thumbnail registration')
     outside[DIRECTORY] = COUNT_ONLY_SERVED
+
+
+def public_file(url):
+    """No cookies, redirects, player interaction or requests to third-party hosts."""
+    output = subprocess.check_output([
+        'curl', '-q', '--proto', '=https', '-fsS', '--max-filesize', '4000000',
+        '--max-time', '12', '-w', '\n%{http_code} %{content_type}', url
+    ], timeout=15)
+    body, status = output.rsplit(b'\n', 1)
+    code, _, mime = status.partition(b' ')
+    if code != b'200':
+        raise ValueError('Unexpected HTTP response for ' + url)
+    return body, mime.split(b';', 1)[0].strip().lower()
+
+
+def check_live(fetch=public_file):
+    revision, files = manifest()
+    types = {'.mjs': {b'application/javascript', b'text/javascript'},
+             '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
+    checks = [(SITE, 'index.html', files['index.html']),
+              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, SERVED)]
+    checks += [(SITE + key, key, expected) for key, expected in files.items()]
+
+    def match(item):
+        url, key, expected = item
+        data, mime = fetch(url)
+        required = types.get(Path(key).suffix)
+        if digest(data) != expected or (required and mime not in required):
+            raise ValueError('Public content or type mismatch for ' + url)
+
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(match, checks))
+    print('Verified public Running Farmer', SITE, revision, len(files),
+          'files, root, module types, share image and Lab directory')
+
+
+def verify_live():
+    import time
+    for delay in (0, 6, 15, 30):
+        time.sleep(delay)
+        try:
+            return check_live()
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            print('Waiting for Running Farmer on Pages:', exc, flush=True)
+    raise ValueError('Public Running Farmer release does not match the approved build')
