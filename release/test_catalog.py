@@ -526,5 +526,52 @@ class RunningFarmer(TestCase):
             self.assertRaises(ValueError, check, iter([new, new + b' ']))
 
 
+class RunningFarmerCard(TestCase):
+    def test_guide_round_trip_only_accepts_exact_addition(self):
+        import kubitori_card as card
+        import lab_update as lab
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + b'other works'
+        with patch.object(card, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
+            new = card.guide(old)
+            self.assertEqual(lab.guide_bytes(new), old)
+            self.assertEqual(new.count(card.ENTRY), 1)
+            self.assertEqual(new.count(card.WORDS), 1)
+            self.assertIn(card.ENTRY + lab.CARD, new)
+            self.assertIn((card.kubitori.SITE + card.kubitori.IMAGE).encode(), card.ENTRY)
+            self.assertEqual([len(row) for row in card.ROWS], [15, 15])
+            for wrong in (new + b' ', new + card.ENTRY, new.replace(card.WORDS, b''),
+                          new.replace(card.ENTRY, b'') + card.ENTRY, new.replace(lab.CARD, b'')):
+                self.assertRaises(ValueError, lab.guide_bytes, wrong)
+            self.assertRaises(ValueError, card.guide, new)
+
+    def test_reject_unapproved_listing_and_mixed_rollout(self):
+        import kubitori_card as card
+        k = card.kubitori
+        self.assertRaises(ValueError, card.directory, b'wrong input')
+        def read_pair(a, b):
+            pages = iter([a, b])
+            def read(url):
+                return b'catalog' if 'lab-catalog.js' in url else next(pages)
+            catalog.verify_date_rollout(None, k.digest(b'catalog'), k.COUNT_ONLY_SERVED, read)
+        with patch.object(card, 'LISTED', k.digest(b'listed')):
+            read_pair(b'listed', b'listed')
+            self.assertRaises(ValueError, read_pair, b'listed', b'prior')
+
+    def test_public_listing_and_guide_are_both_required(self):
+        import kubitori_card as card
+        k = card.kubitori
+        old = b'<title>Lab</title>' + card.SLOT + card.CARD
+        with patch.object(card, 'GUIDE_SERVED', k.digest(old)), patch.object(card, 'LISTED', k.digest(b'listed')), \
+                patch.object(k, 'manifest', return_value=('1'*40, {'index.html': k.digest(b'game')})):
+            public = {catalog.DATE_LAB: b'listed', catalog.DATE_LAB+'games.html': card.guide(old),
+                      k.SITE: b'game', k.SITE+'index.html': b'game'}
+            def fetch(url):
+                return public[url], b'text/html'
+            k.check_live(fetch, listed=True)
+            for url in (catalog.DATE_LAB, catalog.DATE_LAB+'games.html'):
+                with patch.dict(public, {url: b'previous'}):
+                    self.assertRaises(ValueError, k.check_live, fetch, listed=True)
+
+
 if __name__ == '__main__':
     main()
