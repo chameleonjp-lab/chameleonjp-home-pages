@@ -107,9 +107,9 @@ def restore_bundle(key,raw,expected):
  if hashlib.sha256(raw).hexdigest()==expected:return raw
  source=raw.replace((SITE+'/').encode(),(OLD+'/').encode())
  # Keep the canonical branches in the reviewed dual-origin builds.
- # Inubo uses a canonical share URL and the first arm of its ranking
- # selector (#58). Sabasaba keeps the first arm of its Lab selector (#78).
- keep={'inubo/assets/legacy-main-2wGLD250.js':(0,1),
+ # Inubo uses its Pages base URL for both share links and keeps the first
+ # ranking arm (#58). Sabasaba keeps the first arm of its Lab selector (#78).
+ keep={'inubo/assets/legacy-main-2wGLD250.js':(1,),
        'sabasaba/assets/index-DSc7leux.js':(2,)}
  if key in keep:
   parts=raw.split((SITE+'/').encode())
