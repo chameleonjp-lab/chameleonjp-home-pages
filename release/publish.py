@@ -106,18 +106,16 @@ def restore_bundle(key,raw,expected):
   raw=raw.replace(history,b'',1)
  if hashlib.sha256(raw).hexdigest()==expected:return raw
  source=raw.replace((SITE+'/').encode(),(OLD+'/').encode())
- # Inubo #58 and Sabasaba #78 deliberately used a pair of origins.
- # render() rewrote only the legacy arm of each URL conditional.
- endpoints={'inubo/assets/legacy-main-2wGLD250.js':'inubo-ranking.html',
-            'sabasaba/assets/index-DSc7leux.js':''}
- if key in endpoints:
-  path='/chameleonjp_lab/'+endpoints[key]
-  for quote in ('"',"'"):
-   legacy=(quote+OLD+path+quote).encode()
-   canonical=(quote+SITE+path+quote).encode()
-   pair=b'?'+legacy+b':'+legacy
-   if source.count(pair)==1:
-    source=source.replace(pair,b'?'+canonical+b':'+legacy,1)
+ # Keep the canonical branches in the reviewed dual-origin builds.
+ # Inubo uses a canonical share URL and the first arm of its ranking
+ # selector (#58). Sabasaba keeps the first arm of its Lab selector (#78).
+ keep={'inubo/assets/legacy-main-2wGLD250.js':(0,1),
+       'sabasaba/assets/index-DSc7leux.js':(2,)}
+ if key in keep:
+  parts=raw.split((SITE+'/').encode())
+  if len(parts)!=5:return None
+  source=parts[0]+b''.join(((SITE if i in keep[key] else OLD)+'/').encode()+tail
+                           for i,tail in enumerate(parts[1:]))
  if (source.replace((OLD+'/').encode(),(SITE+'/').encode())==raw and
      hashlib.sha256(source).hexdigest()==expected):
   return source
@@ -227,14 +225,6 @@ def fetch(key,root,expected):
    data=restore_bundle(key,raw,expected)
    if data is None:
     print('Published bundle did not match the original manifest:',key,flush=True)
-    # Report only public chameleonjp.com paths, without query strings or script contents.
-    for i,m in enumerate(re.finditer(rb'https://chameleonjp[.]com/[A-Za-z0-9_.@/-]*', raw)):
-     # Distinguish static paths from the two arms of domain selectors.
-     prefix=raw[max(m.start()-80,0):m.start()]
-     arm=prefix[-2:-1]
-     print('Published path',key,i,m[0][:100].decode(),
-           {b'?':'then',b':':'else'}.get(arm,'literal'),
-           'new origin' if b'https://chameleonjp.com' in prefix else 'other',flush=True)
     continue
   elif recovery_url and url==recovery_url:
    data=recover_published(key,data)
