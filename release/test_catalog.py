@@ -390,5 +390,59 @@ class Listing(TestCase):
 
 
 
+class RunningFarmer(TestCase):
+    def test_allowlist_and_exact_upload(self):
+        import kubitori as k
+        revision, files = k.manifest()
+        for bad in ('../index.html', 'src/../index.html', 'assets/.hidden.jpg',
+                    'tests/game.mjs', 'src/file.mjs?url', 'src/game.html', 'assets//img.jpg'):
+            self.assertIsNone(k.PATH.fullmatch(bad))
+        batch = {k.PREFIX + key: value for key, value in files.items()}
+        batch[k.DIRECTORY] = k.SERVED
+        batch['other/index.html'] = 'unrelated'
+        for key in (k.PREFIX + k.IMAGE, k.PREFIX + 'unexpected.mjs', k.DIRECTORY):
+            self.assertRaises(ValueError, k.check_additions, {**batch, key: '0' * 64})
+        missing = batch.copy()
+        del missing[k.PREFIX + 'src/app.mjs']
+        self.assertRaises(ValueError, k.check_additions, missing)
+        k.check_additions(batch)
+        self.assertEqual(batch, {k.DIRECTORY: k.COUNT_ONLY_SERVED, 'other/index.html': 'unrelated'})
+
+    def test_stage_only_verified_bytes(self):
+        import kubitori as k
+        directory = b'Before\n' + k.SLOT + b'After\n'
+        updated = directory.replace(k.SLOT, k.SLOT + k.ROW)
+        html = (f'rel="canonical" href="{k.SITE}" property="og:image" content="{k.SITE}{k.IMAGE}" '
+                f'name="twitter:image" content="{k.SITE}{k.IMAGE}"').encode()
+        blobs = {'index.html': html, k.IMAGE: b'jpeg'}
+        files = {key: k.digest(data) for key, data in blobs.items()}
+        with TemporaryDirectory() as folder, patch.object(k, 'manifest', return_value=('1'*40, files)), \
+                patch.object(k, 'COUNT_ONLY_SERVED', k.digest(directory)), patch.object(k, 'SERVED', k.digest(updated)):
+            root = Path(folder)
+            page = root / k.DIRECTORY
+            page.parent.mkdir()
+            page.write_bytes(directory)
+            self.assertRaises(ValueError, k.install, root, lambda url: b'changed')
+            self.assertFalse((root / k.PREFIX).exists())
+            self.assertEqual(page.read_bytes(), directory)
+            k.install(root, lambda url: blobs[url.split('1'*40 + '/')[1]])
+            self.assertEqual(page.read_bytes(), updated)
+            self.assertEqual((root / k.PREFIX / k.IMAGE).read_bytes(), b'jpeg')
+            self.assertRaises(ValueError, k.install, root, lambda url: b'changed')
+
+    def test_live_directory_must_be_consistent(self):
+        import kubitori as k
+        new = b'with thumbnail'
+        prior = b'prior page'
+        def check(pages):
+            def read(url):
+                return b'catalog' if 'lab-catalog.js' in url else next(pages)
+            catalog.verify_date_rollout(None, k.digest(b'catalog'), k.digest(prior), read)
+        with patch.object(k, 'SERVED', k.digest(new)), patch.object(k, 'COUNT_ONLY_SERVED', k.digest(prior)):
+            check(iter([new, new]))
+            self.assertRaises(ValueError, check, iter([new, prior]))
+            self.assertRaises(ValueError, check, iter([new, new + b' ']))
+
+
 if __name__ == '__main__':
     main()
