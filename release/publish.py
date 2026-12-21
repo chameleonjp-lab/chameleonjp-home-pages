@@ -86,6 +86,41 @@ def before_render(key,raw):
  restored=PREVIOUS_GAME[key][1]
  return parts[0]+b''.join(((OLD if i in restored else SITE)+'/').encode()+tail for i,tail in enumerate(parts[1:]))
 
+def previous_bundle(key):
+ # These Vite assets disappeared from their source Pages sites. Only the
+ # old manifest's keys are requested. The deployed play page has no JSON-LD
+ # inserted by direct_game(), so its original template is recoverable.
+ if not re.fullmatch(r'(?:sabasaba|inubo)/(?:index\.html|assets/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.js)',key):
+  return None
+ path=key.replace('/index.html','/play.html')
+ return SITE+'/'+path
+
+def restore_bundle(key,raw,expected):
+ # The only rendering operations for these bundles are the history script
+ # and domain rewrite. Keep existing custom-domain links when no rewrite
+ # was needed. The original manifest and final catalog are both mandatory.
+ if key.endswith('/index.html'):
+  slug=key.split('/')[0]
+  history=('<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>').encode()
+  if raw.count(history)!=1:return None
+  raw=raw.replace(history,b'',1)
+ if hashlib.sha256(raw).hexdigest()==expected:return raw
+ source=raw.replace((SITE+'/').encode(),(OLD+'/').encode())
+ # Keep the canonical branches in the reviewed dual-origin builds.
+ # Inubo uses its Pages base URL for both share links and keeps the first
+ # ranking arm (#58). Sabasaba keeps the first arm of its Lab selector (#78).
+ keep={'inubo/assets/legacy-main-2wGLD250.js':(1,),
+       'sabasaba/assets/index-DSc7leux.js':(2,)}
+ if key in keep:
+  parts=raw.split((SITE+'/').encode())
+  if len(parts)!=5:return None
+  source=parts[0]+b''.join(((SITE if i in keep[key] else OLD)+'/').encode()+tail
+                           for i,tail in enumerate(parts[1:]))
+ if (source.replace((OLD+'/').encode(),(SITE+'/').encode())==raw and
+     hashlib.sha256(source).hexdigest()==expected):
+  return source
+ return None
+
 def readlist():
  manifest={}
  for part in sorted(HERE.glob('files-*.json')):
@@ -165,6 +200,8 @@ def fetch(key,root,expected):
  if key == LAB+'/ranking.html':
   # Keep both existing Pages attempts ahead of the reviewed Git fallback.
   urls.append(LAB_RANKING_URL)
+ bundle=previous_bundle(key)
+ if bundle:urls.append(bundle)
  for url in urls:
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
@@ -184,7 +221,12 @@ def fetch(key,root,expected):
    if hashlib.sha256(raw).hexdigest()!=HANABIN_TEMPLATE or not raw.startswith(prefix):continue
    stamp=f'    <meta name="release-revision" content="{HANABIN_REVISION}" />\n'.encode()
    data=prefix+stamp+raw[len(prefix):]
-  if recovery_url and url==recovery_url:
+  if bundle and url==bundle:
+   data=restore_bundle(key,raw,expected)
+   if data is None:
+    print('Published bundle did not match the original manifest:',key,flush=True)
+    continue
+  elif recovery_url and url==recovery_url:
    data=recover_published(key,data)
    if data is None:continue
   elif url==previous:data=before_render(key,data)

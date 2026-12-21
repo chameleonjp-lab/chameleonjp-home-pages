@@ -390,5 +390,141 @@ class Listing(TestCase):
 
 
 
+class PreviousBundles(TestCase):
+    def test_restoration_requires_reviewed_bytes(self):
+        import publish as p
+        from lab_update import digest
+        for slug in ('inubo', 'sabasaba'):
+            index = slug + '/index.html'
+            script = slug + '/assets/bundle-v1.js'
+            self.assertEqual(p.previous_bundle(index), p.SITE+'/'+slug+'/play.html')
+            self.assertEqual(p.previous_bundle(script), p.SITE+'/'+script)
+            original = b'<head></head>' + (p.OLD+'/'+slug+'/').encode()
+            history = ('<script>history.replaceState(history.state,"","/'+slug+'/"+location.search+location.hash)</script>').encode()
+            page = original.replace(p.OLD.encode(), p.SITE.encode()).replace(b'</head>', history+b'</head>')
+            self.assertEqual(p.restore_bundle(index, page, digest(original)), original)
+            for other in (page + b'x', page.replace(history,b''), page.replace(history,history*2)):
+                self.assertIsNone(p.restore_bundle(index, other, digest(original)))
+            self.assertEqual(p.restore_bundle(script, b'code', digest(b'code')), b'code')
+            self.assertIsNone(p.restore_bundle(script, b'changed', digest(b'code')))
+        for path in ('other/index.html', 'inubo/assets/../app.js', 'sabasaba/assets/app.css', 'inubo/assets/..a.js'):
+            self.assertIsNone(p.previous_bundle(path))
+
+
+    def test_dual_origin_recovery_preserves_the_canonical_arm(self):
+        import publish as p
+        from lab_update import digest
+        samples = {
+            'inubo/assets/legacy-main-2wGLD250.js': (
+                f'let share="{p.OLD}/inubo/",u=origin==="{p.SITE}"'
+                f'?"{p.SITE}/chameleonjp_lab/inubo-ranking.html":"{p.OLD}/chameleonjp_lab/inubo-ranking.html",'
+                f'result="{p.OLD}/inubo/"'),
+            'sabasaba/assets/index-DSc7leux.js': (
+                f'let game="{p.OLD}/sabasaba/",link="{p.OLD}/sabasaba/",'
+                f'lab=origin==="{p.SITE}"?"{p.SITE}/chameleonjp_lab/":"{p.OLD}/chameleonjp_lab/"'),
+        }
+        for key, sample in samples.items():
+            source = sample.encode()
+            current = source.replace((p.OLD + '/').encode(), (p.SITE + '/').encode())
+            self.assertEqual(p.restore_bundle(key, current, digest(source)), source)
+            self.assertIsNone(p.restore_bundle(key, current + b'x', digest(source)))
+            self.assertIsNone(p.restore_bundle('inubo/assets/other.js', current, digest(source)))
+
+    def test_old_origin_has_priority_and_both_sources_require_exact_hash(self):
+        import publish as p
+        from lab_update import digest
+        from types import SimpleNamespace
+        key = 'sabasaba/assets/example.js'
+        original = ('let url="' + p.OLD + '/sabasaba/"').encode()
+        live = original.replace(p.OLD.encode(), p.SITE.encode())
+        for old, current, count, success in ((original, b'wrong', 1, True),
+                                              (b'new', live, 3, True),
+                                              (b'new', live + b'x', 3, False)):
+            calls = []
+            def get(args, **kwargs):
+                url = args[-1]
+                calls.append(url)
+                data = current if url == p.SITE + '/' + key else old
+                Path(args[args.index('-o') + 1]).write_bytes(data)
+                return SimpleNamespace(stdout=b'200', returncode=0)
+            with TemporaryDirectory() as root, patch.object(p.subprocess, 'run', get):
+                self.assertEqual(p.fetch(key, Path(root), digest(original)), success)
+                self.assertEqual(len(calls), count)
+                if success:
+                    self.assertEqual((Path(root) / key).read_bytes(), original)
+
+
+class RunningFarmer(TestCase):
+    def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
+        import kubitori as k
+        files = {'index.html': (b'html', b'text/html'),
+                 'src/app.mjs': (b'code', b'text/javascript'),
+                 k.IMAGE: (b'card', b'image/jpeg')}
+        pins = {name: k.digest(data) for name, (data, _) in files.items()}
+        public = {k.SITE + key: pair for key, pair in files.items()}
+        public[k.SITE] = files['index.html']
+        lab = 'https://chameleonjp.com/chameleonjp_lab/'
+        public[lab] = (b'lab', b'text/html')
+        with patch.object(k, 'manifest', return_value=('1'*40, pins)), patch.object(k, 'SERVED', k.digest(b'lab')):
+            k.check_live(public.__getitem__)
+            for url in public:
+                old = {**public, url: (b'old', public[url][1])}
+                self.assertRaises(ValueError, k.check_live, old.__getitem__)
+            public[k.SITE + 'src/app.mjs'] = (b'code', b'text/plain')
+            self.assertRaises(ValueError, k.check_live, public.__getitem__)
+
+    def test_allowlist_and_exact_upload(self):
+        import kubitori as k
+        revision, files = k.manifest()
+        for bad in ('../index.html', 'src/../index.html', 'assets/.hidden.jpg',
+                    'tests/game.mjs', 'src/file.mjs?url', 'src/game.html', 'assets//img.jpg'):
+            self.assertIsNone(k.PATH.fullmatch(bad))
+        batch = {k.PREFIX + key: value for key, value in files.items()}
+        batch[k.DIRECTORY] = k.SERVED
+        batch['other/index.html'] = 'unrelated'
+        for key in (k.PREFIX + k.IMAGE, k.PREFIX + 'unexpected.mjs', k.DIRECTORY):
+            self.assertRaises(ValueError, k.check_additions, {**batch, key: '0' * 64})
+        missing = batch.copy()
+        del missing[k.PREFIX + 'src/app.mjs']
+        self.assertRaises(ValueError, k.check_additions, missing)
+        k.check_additions(batch)
+        self.assertEqual(batch, {k.DIRECTORY: k.COUNT_ONLY_SERVED, 'other/index.html': 'unrelated'})
+
+    def test_stage_only_verified_bytes(self):
+        import kubitori as k
+        directory = b'Before\n' + k.SLOT + b'After\n'
+        updated = directory.replace(k.SLOT, k.SLOT + k.ROW)
+        html = (f'rel="canonical" href="{k.SITE}" property="og:image" content="{k.SITE}{k.IMAGE}" '
+                f'name="twitter:image" content="{k.SITE}{k.IMAGE}"').encode()
+        blobs = {'index.html': html, k.IMAGE: b'jpeg'}
+        files = {key: k.digest(data) for key, data in blobs.items()}
+        with TemporaryDirectory() as folder, patch.object(k, 'manifest', return_value=('1'*40, files)), \
+                patch.object(k, 'COUNT_ONLY_SERVED', k.digest(directory)), patch.object(k, 'SERVED', k.digest(updated)):
+            root = Path(folder)
+            page = root / k.DIRECTORY
+            page.parent.mkdir()
+            page.write_bytes(directory)
+            self.assertRaises(ValueError, k.install, root, lambda url: b'changed')
+            self.assertFalse((root / k.PREFIX).exists())
+            self.assertEqual(page.read_bytes(), directory)
+            k.install(root, lambda url: blobs[url.split('1'*40 + '/')[1]])
+            self.assertEqual(page.read_bytes(), updated)
+            self.assertEqual((root / k.PREFIX / k.IMAGE).read_bytes(), b'jpeg')
+            self.assertRaises(ValueError, k.install, root, lambda url: b'changed')
+
+    def test_live_directory_must_be_consistent(self):
+        import kubitori as k
+        new = b'with thumbnail'
+        prior = b'prior page'
+        def check(pages):
+            def read(url):
+                return b'catalog' if 'lab-catalog.js' in url else next(pages)
+            catalog.verify_date_rollout(None, k.digest(b'catalog'), k.digest(prior), read)
+        with patch.object(k, 'SERVED', k.digest(new)), patch.object(k, 'COUNT_ONLY_SERVED', k.digest(prior)):
+            check(iter([new, new]))
+            self.assertRaises(ValueError, check, iter([new, prior]))
+            self.assertRaises(ValueError, check, iter([new, new + b' ']))
+
+
 if __name__ == '__main__':
     main()

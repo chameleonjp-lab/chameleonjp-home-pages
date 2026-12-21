@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import stat
 
+import kubitori
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
@@ -27,7 +28,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head):
+def verify(root, expected, head, *, farmer=False):
     def fail(error):
         raise error
 
@@ -53,6 +54,8 @@ def verify(root, expected, head):
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if farmer:
+        kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
         raise ValueError('Unapproved change outside Head Spinner: ' + catalog(outside))
     if game.pop('release.json', None) != expected:
@@ -83,6 +86,9 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
               sha256(read(DATE_LAB + suffix)).hexdigest())
              for suffix in ('', refresh)]
     if pairs == [(wanted_catalog, wanted_index)] * 2:
+        return
+    # On subsequent releases both live reads must match the pinned #303 edition.
+    if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori.SERVED)] * 2:
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
@@ -133,3 +139,6 @@ if __name__ == '__main__':
         else:
             verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read)
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
+    # Only after verifying the base tree, install the game and verify the entire upload.
+    kubitori.install(Path('_site'))
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True)

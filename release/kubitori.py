@@ -1,0 +1,125 @@
+"""Stage a pinned, static Running Farmer release. Do not run upstream code."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from lab_update import COUNT_ONLY_SERVED, DIRECTORY, digest
+
+PREFIX = 'kubitori_hyakushou/'
+SITE = 'https://chameleonjp.com/' + PREFIX
+IMAGE = 'assets/images/share.jpg'
+# Only the thumbnail path from Lab #303, on top of its approved rendering.
+SERVED = 'b4f19741a0791cc2ac6d952717ccb4ae0cdfc8ba64c72d0d8e34bb4331b00169'
+SLOT = b'    const GAME_THUMBNAILS = new Map([\n'
+ROW = f'      ["{PREFIX}", "{IMAGE}"],\n'.encode()
+REQUIRED = {'index.html', IMAGE, 'src/app.mjs', 'src/ui/share.mjs',
+            'src/i18n/catalog.mjs', 'styles/style.css', 'vendor/three/three.mjs',
+            'licenses/three-license.txt', 'licenses/yuji-license.txt'}
+PATH = re.compile(r'index\.html|(?:assets|src|styles|vendor|licenses)/(?:[\w-]+/)*[\w-]+\.(?:mjs|webp|jpg|woff|mp3|txt|css)', re.ASCII)
+
+
+def manifest():
+    doc = json.loads(Path(__file__).with_name('kubitori.json').read_bytes())
+    files = doc['files']
+    if (not re.fullmatch('[a-f0-9]{40}', doc['commit']) or not REQUIRED <= files.keys()
+            or any(not PATH.fullmatch(k) or not re.fullmatch('[a-f0-9]{64}', v)
+                   for k, v in files.items())):
+        raise ValueError('Invalid Running Farmer revision or file list')
+    return doc['commit'], files
+
+
+def download(url):
+    return subprocess.check_output([
+        'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
+        '--max-filesize', '4000000', '--max-time', '35', url
+    ], timeout=115)
+
+
+def install(root, fetch=download):
+    revision, files = manifest()
+    base = f'https://raw.githubusercontent.com/chameleonjp-lab/{PREFIX}{revision}/'
+    directory = root / DIRECTORY
+    prior = directory.read_bytes()
+    if digest(prior) != COUNT_ONLY_SERVED or prior.count(SLOT) != 1:
+        raise ValueError('Unexpected Lab before thumbnail registration')
+    updated = prior.replace(SLOT, SLOT + ROW, 1)
+    if digest(updated) != SERVED:
+        raise ValueError('Unexpected Lab after thumbnail registration')
+
+    def load(key):
+        data = fetch(base + key)
+        if digest(data) != files[key]:
+            raise ValueError('Unexpected Running Farmer file: ' + key)
+        return data
+
+    # Verify the complete set before creating any paths in the upload.
+    with ThreadPoolExecutor(6) as pool:
+        data = dict(zip(files, pool.map(load, files)))
+    if any(s.encode() not in data['index.html'] for s in (
+            f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{IMAGE}"',
+            f'name="twitter:image" content="{SITE}{IMAGE}"')):
+        raise ValueError('Incorrect Running Farmer sharing URL')
+    game = root / PREFIX
+    game.mkdir()
+    for key, content in data.items():
+        output = game / key
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(content)
+    directory.write_bytes(updated)
+    print('Staged Running Farmer', revision, len(files), 'files')
+
+
+def check_additions(outside):
+    """Verify both additions independently, then compare the original site inventory."""
+    _, files = manifest()
+    actual = {key[len(PREFIX):]: outside.pop(key) for key in list(outside) if key.startswith(PREFIX)}
+    if actual != files or outside.get(DIRECTORY) != SERVED:
+        raise ValueError('Unexpected Running Farmer upload or Lab thumbnail registration')
+    outside[DIRECTORY] = COUNT_ONLY_SERVED
+
+
+def public_file(url):
+    """No cookies, redirects, player interaction or requests to third-party hosts."""
+    output = subprocess.check_output([
+        'curl', '-q', '--proto', '=https', '-fsS', '--max-filesize', '4000000',
+        '--max-time', '12', '-w', '\n%{http_code} %{content_type}', url
+    ], timeout=15)
+    body, status = output.rsplit(b'\n', 1)
+    code, _, mime = status.partition(b' ')
+    if code != b'200':
+        raise ValueError('Unexpected HTTP response for ' + url)
+    return body, mime.split(b';', 1)[0].strip().lower()
+
+
+def check_live(fetch=public_file):
+    revision, files = manifest()
+    types = {'.mjs': {b'application/javascript', b'text/javascript'},
+             '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
+    checks = [(SITE, 'index.html', files['index.html']),
+              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, SERVED)]
+    checks += [(SITE + key, key, expected) for key, expected in files.items()]
+
+    def match(item):
+        url, key, expected = item
+        data, mime = fetch(url)
+        required = types.get(Path(key).suffix)
+        if digest(data) != expected or (required and mime not in required):
+            raise ValueError('Public content or type mismatch for ' + url)
+
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(match, checks))
+    print('Verified public Running Farmer', SITE, revision, len(files),
+          'files, root, module types, share image and Lab directory')
+
+
+def verify_live():
+    import time
+    for delay in (0, 6, 15, 30):
+        time.sleep(delay)
+        try:
+            return check_live()
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            print('Waiting for Running Farmer on Pages:', exc, flush=True)
+    raise ValueError('Public Running Farmer release does not match the approved build')

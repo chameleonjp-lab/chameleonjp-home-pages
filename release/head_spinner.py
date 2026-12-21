@@ -199,6 +199,11 @@ def verify(digest):
 if __name__ == '__main__':
     if sys.argv[1] == 'verify':
         verify(sys.argv[2])
+        # The Pages post-deployment step also covers direct site pushes.
+        # Keep independent scheduled spinner updates on their existing path.
+        if os.environ.get('GITHUB_EVENT_NAME') == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
+            from kubitori import verify_live
+            verify_live()
     else:
         sha, previous = target()
         if sys.argv[1] == 'package':
