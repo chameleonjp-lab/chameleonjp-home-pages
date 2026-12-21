@@ -414,12 +414,18 @@ class PreviousBundles(TestCase):
     def test_dual_origin_recovery_preserves_the_canonical_arm(self):
         import publish as p
         from lab_update import digest
-        for key, target in [('inubo/assets/legacy-main-2wGLD250.js', 'inubo-ranking.html'),
-                            ('sabasaba/assets/index-DSc7leux.js', '')]:
-            path = '/chameleonjp_lab/' + target
-            source = (f'let lab="{p.OLD}/chameleonjp_lab/",url=globalThis.location?.origin==="{p.SITE}"'
-                      f'?"{p.SITE}{path}":"{p.OLD}{path}"').encode()
-            current = source.replace(p.OLD.encode(), p.SITE.encode())
+        samples = {
+            'inubo/assets/legacy-main-2wGLD250.js': (
+                f'let share="{p.SITE}/inubo/",u=origin==="{p.SITE}"'
+                f'?"{p.SITE}/chameleonjp_lab/inubo-ranking.html":"{p.OLD}/chameleonjp_lab/inubo-ranking.html",'
+                f'result="{p.OLD}/inubo/"'),
+            'sabasaba/assets/index-DSc7leux.js': (
+                f'let game="{p.OLD}/sabasaba/",link="{p.OLD}/sabasaba/",'
+                f'lab=origin==="{p.SITE}"?"{p.SITE}/chameleonjp_lab/":"{p.OLD}/chameleonjp_lab/"'),
+        }
+        for key, sample in samples.items():
+            source = sample.encode()
+            current = source.replace((p.OLD + '/').encode(), (p.SITE + '/').encode())
             self.assertEqual(p.restore_bundle(key, current, digest(source)), source)
             self.assertIsNone(p.restore_bundle(key, current + b'x', digest(source)))
             self.assertIsNone(p.restore_bundle('inubo/assets/other.js', current, digest(source)))
