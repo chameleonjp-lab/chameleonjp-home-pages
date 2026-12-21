@@ -415,7 +415,7 @@ class PreviousBundles(TestCase):
         import publish as p
         from lab_update import digest
         for key, target in [('inubo/assets/legacy-main-2wGLD250.js', 'inubo-ranking.html'),
-                            ('sabasaba/assets/index-DSc7leux.js', 'play-start.js')]:
+                            ('sabasaba/assets/index-DSc7leux.js', '')]:
             path = '/chameleonjp_lab/' + target
             source = (f'let lab="{p.OLD}/chameleonjp_lab/",url=globalThis.location?.origin==="{p.SITE}"'
                       f'?"{p.SITE}{path}":"{p.OLD}{path}"').encode()
@@ -449,6 +449,24 @@ class PreviousBundles(TestCase):
 
 
 class RunningFarmer(TestCase):
+    def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
+        import kubitori as k
+        files = {'index.html': (b'html', b'text/html'),
+                 'src/app.mjs': (b'code', b'text/javascript'),
+                 k.IMAGE: (b'card', b'image/jpeg')}
+        pins = {name: k.digest(data) for name, (data, _) in files.items()}
+        public = {k.SITE + key: pair for key, pair in files.items()}
+        public[k.SITE] = files['index.html']
+        lab = 'https://chameleonjp.com/chameleonjp_lab/'
+        public[lab] = (b'lab', b'text/html')
+        with patch.object(k, 'manifest', return_value=('1'*40, pins)), patch.object(k, 'SERVED', k.digest(b'lab')):
+            k.check_live(public.__getitem__)
+            for url in public:
+                old = {**public, url: (b'old', public[url][1])}
+                self.assertRaises(ValueError, k.check_live, old.__getitem__)
+            public[k.SITE + 'src/app.mjs'] = (b'code', b'text/plain')
+            self.assertRaises(ValueError, k.check_live, public.__getitem__)
+
     def test_allowlist_and_exact_upload(self):
         import kubitori as k
         revision, files = k.manifest()
