@@ -416,7 +416,7 @@ class PreviousBundles(TestCase):
         from lab_update import digest
         samples = {
             'inubo/assets/legacy-main-2wGLD250.js': (
-                f'let share="{p.SITE}/inubo/",u=origin==="{p.SITE}"'
+                f'let share="{p.OLD}/inubo/",u=origin==="{p.SITE}"'
                 f'?"{p.SITE}/chameleonjp_lab/inubo-ranking.html":"{p.OLD}/chameleonjp_lab/inubo-ranking.html",'
                 f'result="{p.OLD}/inubo/"'),
             'sabasaba/assets/index-DSc7leux.js': (
