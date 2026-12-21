@@ -6,6 +6,7 @@ from pathlib import Path
 import stat
 
 import kubitori
+import kubitori_card
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
@@ -55,6 +56,7 @@ def verify(root, expected, head, *, farmer=False):
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
     if farmer:
+        kubitori_card.check(root, outside)
         kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
         raise ValueError('Unapproved change outside Head Spinner: ' + catalog(outside))
@@ -89,6 +91,8 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
         return
     # On subsequent releases both live reads must match the pinned #303 edition.
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori.SERVED)] * 2:
+        return
+    if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_card.LISTED)] * 2:
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
@@ -141,4 +145,5 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     kubitori.install(Path('_site'))
+    kubitori_card.install(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True)

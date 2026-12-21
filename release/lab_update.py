@@ -83,6 +83,9 @@ def guide_for_render(data):
 
 
 def guide_bytes(data):
+    if b'id="title-kubitori_hyakushou"' in data:
+        from kubitori_card import original_guide
+        data = original_guide(data)
     # The existing rendered guide includes works missing from the Git fallback.
     # Accept the previous edition or this exact edition for repeatable builds.
     if digest(data) != GUIDE_AFTER:
