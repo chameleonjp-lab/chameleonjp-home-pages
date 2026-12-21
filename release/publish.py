@@ -106,6 +106,18 @@ def restore_bundle(key,raw,expected):
   raw=raw.replace(history,b'',1)
  if hashlib.sha256(raw).hexdigest()==expected:return raw
  source=raw.replace((SITE+'/').encode(),(OLD+'/').encode())
+ # Inubo #58 and Sabasaba #78 deliberately used a pair of origins.
+ # render() rewrote only the legacy arm of each URL conditional.
+ endpoints={'inubo/assets/legacy-main-2wGLD250.js':'inubo-ranking.html',
+            'sabasaba/assets/index-DSc7leux.js':'play-start.js'}
+ if key in endpoints:
+  path='/chameleonjp_lab/'+endpoints[key]
+  for quote in ('"',"'"):
+   legacy=(quote+OLD+path+quote).encode()
+   canonical=(quote+SITE+path+quote).encode()
+   pair=b'?'+legacy+b':'+legacy
+   if source.count(pair)==1:
+    source=source.replace(pair,b'?'+canonical+b':'+legacy,1)
  if (source.replace((OLD+'/').encode(),(SITE+'/').encode())==raw and
      hashlib.sha256(source).hexdigest()==expected):
   return source
