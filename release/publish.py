@@ -227,6 +227,9 @@ def fetch(key,root,expected):
    data=restore_bundle(key,raw,expected)
    if data is None:
     print('Published bundle did not match the original manifest:',key,flush=True)
+    # Report only public chameleonjp.com paths, without query strings or script contents.
+    for i,m in enumerate(re.finditer(rb'https://chameleonjp[.]com/[A-Za-z0-9_.@/-]*', raw)):
+     print('Published path',key,i,m[0][:100].decode(),flush=True)
     continue
   elif recovery_url and url==recovery_url:
    data=recover_published(key,data)
