@@ -93,12 +93,13 @@ def public_file(url):
     return body, mime.split(b';', 1)[0].strip().lower()
 
 
-def check_live(fetch=public_file):
+def check_live(fetch=public_file, *, listed=False):
+    import kubitori_card
     revision, files = manifest()
     types = {'.mjs': {b'application/javascript', b'text/javascript'},
              '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
     checks = [(SITE, 'index.html', files['index.html']),
-              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, SERVED)]
+              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, kubitori_card.LISTED if listed else SERVED)]
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     def match(item):
@@ -110,6 +111,12 @@ def check_live(fetch=public_file):
 
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(match, checks))
+    if listed:
+        guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
+        if mime != b'text/html':
+            raise ValueError('Expected a public HTML guide')
+        kubitori_card.original_guide(guide)
+        print('Verified public Running Farmer card in Lab directory and games.html')
     print('Verified public Running Farmer', SITE, revision, len(files),
           'files, root, module types, share image and Lab directory')
 
@@ -119,7 +126,7 @@ def verify_live():
     for delay in (0, 6, 15, 30):
         time.sleep(delay)
         try:
-            return check_live()
+            return check_live(listed=True)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print('Waiting for Running Farmer on Pages:', exc, flush=True)
     raise ValueError('Public Running Farmer release does not match the approved build')
