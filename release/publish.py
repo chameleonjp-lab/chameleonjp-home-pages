@@ -109,7 +109,7 @@ def restore_bundle(key,raw,expected):
  # Inubo #58 and Sabasaba #78 deliberately used a pair of origins.
  # render() rewrote only the legacy arm of each URL conditional.
  endpoints={'inubo/assets/legacy-main-2wGLD250.js':'inubo-ranking.html',
-            'sabasaba/assets/index-DSc7leux.js':'play-start.js'}
+            'sabasaba/assets/index-DSc7leux.js':''}
  if key in endpoints:
   path='/chameleonjp_lab/'+endpoints[key]
   for quote in ('"',"'"):
@@ -229,7 +229,12 @@ def fetch(key,root,expected):
     print('Published bundle did not match the original manifest:',key,flush=True)
     # Report only public chameleonjp.com paths, without query strings or script contents.
     for i,m in enumerate(re.finditer(rb'https://chameleonjp[.]com/[A-Za-z0-9_.@/-]*', raw)):
-     print('Published path',key,i,m[0][:100].decode(),flush=True)
+     # Distinguish static paths from the two arms of domain selectors.
+     prefix=raw[max(m.start()-80,0):m.start()]
+     arm=prefix[-2:-1]
+     print('Published path',key,i,m[0][:100].decode(),
+           {b'?':'then',b':':'else'}.get(arm,'literal'),
+           'new origin' if b'https://chameleonjp.com' in prefix else 'other',flush=True)
     continue
   elif recovery_url and url==recovery_url:
    data=recover_published(key,data)
