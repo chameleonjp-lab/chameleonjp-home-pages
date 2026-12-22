@@ -54,6 +54,17 @@ LABEL_FILES = {
 }
 
 
+# Keep the score artwork and its inventory pinned to the reviewed #6 data.
+DIRECT_REV = '4f9dca3d1de6eb123dedfd26c5730e659dc92564'
+DIRECT_FILES = {
+    'index.html': '553c351b9d8c7cfa4915b1901749f0da361d8ecc2dacb827ef4f696b4ea93e4d',
+    'styles/language.css': '776e925ae7c5c81c4901772e2d391230d0b7688b780d9cdc99f6bd1688edac81',
+    'src/app.mjs': 'df8d19ac04d93e784a43acb7e1761eb7590a7341941d776e2de754e630d02380',
+    'src/ui/share.mjs': '7b6ab49f37ef204d06f44e7f390960c8e1e5ec35cd36041c75e15df3c0332ce1',
+    'src/i18n/share.mjs': '41aa9eb7de441e60ff832095e209f2c1b35453a95fb2aa40c1fedbfff2258fc1',
+}
+
+
 def manifest():
     parent, files = counter_manifest()
     if parent != 'fee2eb4d849471f1adfab87f5597307edff3b216' or not SHARE_FILES.keys() <= files.keys():
@@ -62,7 +73,9 @@ def manifest():
         raise ValueError('Unexpected Running Farmer label paths')
     if not all(PATH.fullmatch(path) for path in scores.FILES):
         raise ValueError('Unexpected Running Farmer score path')
-    return scores.REV, {**files, **SHARE_FILES, **LABEL_FILES, **scores.FILES}
+    if not DIRECT_FILES.keys() <= scores.FILES.keys():
+        raise ValueError('Unexpected Running Farmer X composer paths')
+    return DIRECT_REV, {**files, **SHARE_FILES, **LABEL_FILES, **scores.FILES, **DIRECT_FILES}
 
 
 def download(url):
@@ -144,9 +157,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision == scores.REV:
-        checks += [(SITE + key + '?v=score1', key, files[key])
-                   for key in SHARE_FILES if key != 'index.html']
+    if revision == DIRECT_REV:
+        checks += [(SITE + key + '?v=direct1', key, files[key])
+                   for key in DIRECT_FILES if key != 'index.html']
         checks.extend(scores.public_checks())
 
     def match(item):
@@ -161,8 +174,8 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         verified = list(pool.map(match, checks))
     if story and fetch is public_file:
         counts.probe_public_count(verified[1])
-    if revision == scores.REV:
-        print('Verified Running Farmer X sharing including ?v=score1 and score HTML/JPEG pairs for',
+    if revision == DIRECT_REV:
+        print('Verified Running Farmer X sharing including ?v=direct1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
