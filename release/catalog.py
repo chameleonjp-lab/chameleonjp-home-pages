@@ -6,6 +6,7 @@ from pathlib import Path
 import stat
 
 import kubitori
+import amayadori
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
@@ -28,7 +29,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False):
+def verify(root, expected, head, *, farmer=False, story=False):
     def fail(error):
         raise error
 
@@ -54,6 +55,8 @@ def verify(root, expected, head, *, farmer=False):
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if story:
+        amayadori.check_additions(outside)
     if farmer:
         kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
@@ -141,4 +144,5 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     kubitori.install(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True)
+    amayadori.install(Path('_site'))
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True)
