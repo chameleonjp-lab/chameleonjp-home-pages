@@ -1,5 +1,5 @@
 {
-  "commit": "226b31b26d34df04571b953c8192f38d1960467a",
+  "commit": "55c44184a317b8cc9f9a2b8b1eb8cdc664c222d3",
   "files": {
     "assets/art/and.webp": "507fbc859c60d0c244e293d9706f8977a3e03e5bf3312569932a764072f2ed61",
     "assets/art/ant.webp": "f1b06ef4fe40271e9170c2a3d23e852a01b55e5b841d97fabccec26f9a173b53",
@@ -213,7 +213,7 @@
     "src/audio/story.js": "0839612b379533309217cf071ee29f7950b8b69f3c111a3a31edc07a30565c33",
     "src/core/input.js": "8530219b31d1495e207558e27f7c15798b834bb59bc17aa7dc9919f4392104c8",
     "src/core/nights.js": "eb2afed4be5a6b539206576ad21e04d6e7a3659347deba6ce4887c6d7e1aee4d",
-    "src/core/save.js": "f1463352b30cd34055ab649201f2be9c3aec28bb89a0fed0e28834eab2ba0d6e",
+    "src/core/save.js": "18387f986c7aa14eca2cab944e772bdeefa82c5dad307dc31a234fc3fb3be3fe",
     "src/core/sim.js": "6e1f7a560a862c6c6d04295d78636a1141dfdac60c4667b65d962c0f2e8704eb",
     "src/core/stars.js": "4667fcf44cf5a44e7b495788216e0dc9524a4ab1a87614eb6cb490b2d244c598",
     "src/core/wardrobe.js": "e350710e159eb97f14c66967f5e92f8d173f9949ed940d6a94d9a5726022e5bd",
@@ -248,7 +248,7 @@
     "src/i18n/lang/vi.js": "da05518dadf59fa5b344f15d16e9c33a7646ffad998a4af89beb74e5197e214e",
     "src/i18n/lang/zh-Hans.js": "446b74ed439114d737541453d8e470f5f3cab2b38df889db19ff02a0259ab17b",
     "src/i18n/lang/zh-Hant.js": "ef9beda8fa24bf79c3f105879ddbb6527e0f372f10291331cf93d55a03470fda",
-    "src/main.js": "c58931ad4217dadb50ee9c3c93b3130d1a1a4d09c0c4018e9e9142dcef5d8674",
+    "src/main.js": "f0b09cad44f363ac1fe3d32f72ec488b56d6cd7b78ea1fced4985f00af751687",
     "src/models/load.js": "42dc37597c27afc28fe25260d706949032a2b6f015579af29735f13199626bf0",
     "src/render/cast.js": "2ab5a253942e0fba371ed1318399917b3fc121a29697fa58a1deb754eb3d549c",
     "src/render/chart.js": "a1f60b16a529d1774d2858d8087bc81fc264172f0ba78e0a7ecc8d2e9f2ce73b",
