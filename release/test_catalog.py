@@ -743,5 +743,53 @@ class StoryListing(TestCase):
             self.assertRaises(ValueError, verify, [key+b'x', idx, key, idx])
 
 
+
+class UsagiRelease(TestCase):
+    def test_inventory(self):
+        import usagi
+        _, files = usagi.manifest()
+        self.assertEqual(sum(k.startswith('assets/art/') for k in files), 88)
+        self.assertEqual(sum(k.startswith('src/i18n/lang/') for k in files), 30)
+        self.assertTrue(all(not usagi.PATH.fullmatch(k) for k in (
+            'src/../test.js', 'tests/models.html', 'tools/check.js', '.git/config')))
+        inventory = {usagi.PREFIX + k: v for k, v in files.items()}
+        other = {'another/index.html': '0' * 64}
+        actual = {**inventory, **other}
+        usagi.check_additions(actual)
+        self.assertEqual(actual, other)
+        for key in ('index.html', 'tests/check.cjs', usagi.IMAGE):
+            self.assertRaises(ValueError, usagi.check_additions,
+                              {**inventory, usagi.PREFIX + key: '0' * 64})
+
+    def test_only_reviewed_runtime_is_installed(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile
+        import usagi
+        html = (f'rel="canonical" href="{usagi.SITE}" property="og:url" content="{usagi.SITE}" '
+                f'property="og:image" content="{usagi.SITE}{usagi.IMAGE}" '
+                f'name="twitter:image" content="{usagi.SITE}{usagi.IMAGE}" '
+                'name="twitter:card" content="summary_large_image"').encode()
+        def archive(rev, body):
+            out = BytesIO()
+            with ZipFile(out, 'w') as bundle:
+                base = f'{usagi.NAME}-{rev}/'
+                bundle.writestr(base + 'index.html', body)
+                bundle.writestr(base + 'tests/check.cjs', b'private test')
+            return out.getvalue()
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def install(expected, actual):
+                pin = ('1' * 40, {'index.html': sha256(expected).hexdigest()})
+                with patch.object(usagi, 'manifest', return_value=pin):
+                    usagi.install(root, lambda rev: archive(rev, actual))
+            self.assertRaises(ValueError, install, html, html+b' ')
+            self.assertRaises(ValueError, install, b'no card', b'no card')
+            self.assertFalse((root / usagi.NAME).exists())
+            install(html, html)
+            self.assertEqual(list((root / usagi.NAME).iterdir()), [root / usagi.NAME / 'index.html'])
+
+
 if __name__ == '__main__':
     main()

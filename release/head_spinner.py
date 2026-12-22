@@ -203,11 +203,13 @@ if __name__ == '__main__':
         # Keep independent scheduled spinner updates on their existing path.
         if os.environ.get('GITHUB_EVENT_NAME') == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
             import amayadori
+            import usagi
             import kubitori
             import amayadori_lab
             kubitori.verify_live(story=True)
             amayadori_lab.verify_live()
             amayadori.verify_live()
+            usagi.verify_live()
     else:
         sha, previous = target()
         if sys.argv[1] == 'package':
