@@ -33,6 +33,7 @@ ACTUAL_LIVE_RECEIPT = gate.live_receipt
 class Gate(TestCase):
     def setUp(self):
         stack = self.enterContext(ExitStack())
+        self.counts = stack.enter_context(patch.object(gate, 'counts_due', return_value=False))
         self.game = stack.enter_context(patch.object(gate, 'game_head', return_value=GAME))
         self.home = stack.enter_context(patch.object(gate, 'home_head', return_value=HOME))
         self.runs = stack.enter_context(patch.object(gate.spinner, 'verification_runs', return_value=[BASE_RUN]))
@@ -135,6 +136,18 @@ class Gate(TestCase):
                 self.receipts([{**RUN, 'event': 'workflow_dispatch'}], [[JOB]])
                 self.assertEqual(self.plan(event=event), ('already-verified', GAME, HOME))
         self.package.assert_not_called()
+
+    def test_verified_pair_can_publish_new_counts_without_a_game_change(self):
+        self.counts.return_value = True
+        for event in ('watch','workflow_dispatch'):
+            self.receipts([RUN], [[JOB]])
+            self.assertEqual(self.plan(event=event), ('ready', GAME, HOME))
+        self.receipts([RUN], [[JOB]])
+        self.assertEqual(self.plan(event='push'), ('already-verified', GAME, HOME))
+        self.assertEqual(self.counts.call_count, 2)
+        self.runs.return_value = [PENDING]
+        self.assertEqual(self.plan(event='watch'), ('pending', GAME, HOME))
+        self.assertEqual(self.counts.call_count, 2)
 
     def test_deferred_home_only_push_resumes_even_if_game_remains_live(self):
         self.runs.return_value = [PENDING]
