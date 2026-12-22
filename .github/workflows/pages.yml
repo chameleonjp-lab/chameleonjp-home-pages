@@ -79,6 +79,7 @@ jobs:
           python3 release/test_spinner_schedule.py
           python3 release/test_catalog.py
           python3 release/test_refresh_counts.py
+          python3 release/test_counts_browser_origin.py
           OFFLINE
       - name: Bind production build to its triggering revision
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
@@ -122,6 +123,9 @@ jobs:
       - name: Refresh only the verified Lab public counts
         if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
         run: python3 release/refresh_counts.py _site
+      - name: Bind the Lab statistics reader to the same origin
+        if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
+        run: python3 release/counts_browser_origin.py _site
       - name: Reconfirm the pending upload uses the same verified pair
         id: upload-pair
         if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
