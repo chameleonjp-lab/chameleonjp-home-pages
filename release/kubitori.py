@@ -109,7 +109,8 @@ def check_live(fetch=public_file, *, listed=False, story=False):
               ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
     if story:
         import kubitori_counts as counts
-        checks[1] = (checks[1][0], DIRECTORY, counts.COUNTED)
+        from story_hidden import PUBLIC
+        checks[1] = (checks[1][0], DIRECTORY, PUBLIC[DIRECTORY])
         types['.js'] = types['.mjs']
         checks.append(('https://chameleonjp.com/' + counts.SENDER + '?v=kubitori1', counts.SENDER, counts.BATCHED))
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
