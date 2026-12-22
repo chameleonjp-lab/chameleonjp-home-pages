@@ -130,6 +130,14 @@ def require_listable(root, *, listed=True):
             raise ValueError('Release the reviewed game and image before listing')
 
 
+def stage_games(root):
+    # The second directory patch is pinned to the result of the first one.
+    kubitori.install(root)
+    kubitori_card.install(root)
+    amayadori.install(root)
+    amayadori_lab.install(root)
+
+
 if __name__ == '__main__':
     from lab_update import COUNT_ONLY_SERVED, DIRECTORY, PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
     verify(Path('_site'), os.environ['EXPECTED'], verified_head())
@@ -152,8 +160,5 @@ if __name__ == '__main__':
             verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read)
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
-    kubitori.install(Path('_site'))
-    amayadori.install(Path('_site'))
-    amayadori_lab.install(Path('_site'))
-    kubitori_card.install(Path('_site'))
+    stage_games(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True)
