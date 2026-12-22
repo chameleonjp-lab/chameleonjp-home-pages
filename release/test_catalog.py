@@ -527,6 +527,18 @@ class RunningFarmer(TestCase):
 
 
 class RunningFarmerCard(TestCase):
+    def test_batch_sender_and_card_are_one_release(self):
+        import kubitori_counts as counts
+        self.assertRaises(ValueError, counts.sender, b'unapproved sender')
+        self.assertRaises(ValueError, counts.with_count, b'unapproved directory')
+        pins = {counts.SENDER: counts.BATCHED, counts.DIRECTORY: counts.COUNTED}
+        for key in pins:
+            self.assertRaises(ValueError, counts.check, {**pins, key: 'old'})
+        counts.check(pins)
+        self.assertEqual(pins[counts.SENDER], counts.PINS['files'][counts.SENDER]['served'])
+        self.assertEqual(pins[counts.DIRECTORY], counts.LISTED)
+        self.assertIn('src/core/starts.mjs', catalog.kubitori.manifest()[1])
+
     def test_guide_round_trip_only_accepts_exact_addition(self):
         import kubitori_card as card
         import lab_update as lab
