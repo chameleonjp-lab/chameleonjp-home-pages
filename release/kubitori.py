@@ -20,7 +20,7 @@ REQUIRED = {'index.html', IMAGE, 'src/app.mjs', 'src/ui/share.mjs',
 PATH = re.compile(r'index\.html|(?:assets|src|styles|vendor|licenses)/(?:[\w-]+/)*[\w-]+\.(?:mjs|webp|jpg|woff|mp3|txt|css)', re.ASCII)
 
 
-def manifest():
+def counter_manifest():
     doc = json.loads(Path(__file__).with_name('kubitori.json').read_bytes())
     files = doc['files']
     if (not re.fullmatch('[a-f0-9]{40}', doc['commit']) or not REQUIRED <= files.keys()
@@ -34,6 +34,23 @@ def manifest():
     files['src/app.mjs'] = 'e8ee2e483d17b08fbd0976678d62f86224660e19988fae4f3e02b591e9ada166'
     files['src/core/starts.mjs'] = '2966fec3e21d9dbc60bc5a6a3f3c5d21cb65934e0d483b54b32fdf4b1fec584a'
     return 'fee2eb4d849471f1adfab87f5597307edff3b216', files
+
+
+# The X WebView fix changes only these four files from the counted release.
+SHARE_REV = '0e56806dee4052e106f188261fcbfc79c9512515'
+SHARE_FILES = {
+    'index.html': '09e90cb2d5850be03e21d2e65ea4f5785fef2224c301e0186e588d0da6f71002',
+    'src/app.mjs': '52df446016fa6f3855297d1939434e98a21281f130b3509ed95dd8c7cc8cf4e5',
+    'src/ui/share.mjs': '92f327dff91489404ca756803d04e03dd749fb0849a449a14c2d3ac79abab0c6',
+    'styles/language.css': '85c1e95eeae260be5d118e3b27c8e41154c28bf6deaa31410a7766a2af860a02',
+}
+
+
+def manifest():
+    parent, files = counter_manifest()
+    if parent != 'fee2eb4d849471f1adfab87f5597307edff3b216' or not SHARE_FILES.keys() <= files.keys():
+        raise ValueError('Unexpected base for the Running Farmer share update')
+    return SHARE_REV, {**files, **SHARE_FILES}
 
 
 def download(url):
@@ -115,6 +132,11 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         checks.append(('https://chameleonjp.com/' + counts.SENDER + '?v=kubitori1', counts.SENDER, counts.BATCHED))
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
+    # Check the actual cache keys referenced by the page and its module graph.
+    if revision == SHARE_REV:
+        checks += [(SITE + key + '?v=x1', key, expected)
+                   for key, expected in SHARE_FILES.items() if key != 'index.html']
+
     def match(item):
         url, key, expected = item
         data, mime = fetch(url)
@@ -124,6 +146,8 @@ def check_live(fetch=public_file, *, listed=False, story=False):
 
     with ThreadPoolExecutor(5) as pool:
         list(pool.map(match, checks))
+    if revision == SHARE_REV:
+        print('Verified Running Farmer X share page, modules and stylesheet including ?v=x1')
     if listed:
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
         if mime != b'text/html':
