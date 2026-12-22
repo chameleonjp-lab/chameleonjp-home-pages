@@ -27,7 +27,13 @@ def manifest():
             or any(not PATH.fullmatch(k) or not re.fullmatch('[a-f0-9]{64}', v)
                    for k, v in files.items())):
         raise ValueError('Invalid Running Farmer revision or file list')
-    return doc['commit'], files
+    # Keep the reviewed game manifest intact. The counter only changes
+    # the start hook and introduces its small browser-side adapter.
+    if digest(Path(__file__).with_name('kubitori.json').read_bytes()) != '44f79a97bedb2960ee4e299efbddc6e79eacb07631984adeb344fc2a3e6735ad':
+        raise ValueError('Unexpected Running Farmer base manifest')
+    files['src/app.mjs'] = 'e8ee2e483d17b08fbd0976678d62f86224660e19988fae4f3e02b591e9ada166'
+    files['src/core/starts.mjs'] = '2966fec3e21d9dbc60bc5a6a3f3c5d21cb65934e0d483b54b32fdf4b1fec584a'
+    return 'fee2eb4d849471f1adfab87f5597307edff3b216', files
 
 
 def download(url):
@@ -101,6 +107,11 @@ def check_live(fetch=public_file, *, listed=False, story=False):
              '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
     checks = [(SITE, 'index.html', files['index.html']),
               ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
+    if story:
+        import kubitori_counts as counts
+        checks[1] = (checks[1][0], DIRECTORY, counts.COUNTED)
+        types['.js'] = types['.mjs']
+        checks.append(('https://chameleonjp.com/' + counts.SENDER + '?v=kubitori1', counts.SENDER, counts.BATCHED))
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     def match(item):
@@ -118,6 +129,8 @@ def check_live(fetch=public_file, *, listed=False, story=False):
             raise ValueError('Expected a public HTML guide')
         kubitori_card.original_guide(amayadori_lab.unlisted_guide(guide) if story else guide)
         print('Verified public Running Farmer card in Lab directory and games.html')
+        if story:
+            print('Verified public Running Farmer counter and browser batch sender')
     print('Verified public Running Farmer', SITE, revision, len(files),
           'files, root, module types, share image and Lab directory')
 

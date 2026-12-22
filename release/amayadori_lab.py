@@ -56,7 +56,11 @@ def pair():
 
 def verify_live(fetch=public_file):
     required = {'https://chameleonjp.com/' + k: meta['served'] for k, meta in manifest().items()}
-    required['https://chameleonjp.com/' + BASE] = pair()[1]
+    # Two shared paths now include the verified Running Farmer counter.
+    from kubitori_counts import SENDER, BATCHED, COUNTED
+    required['https://chameleonjp.com/' + SENDER] = BATCHED
+    required['https://chameleonjp.com/' + DIRECTORY] = COUNTED
+    required['https://chameleonjp.com/' + BASE] = COUNTED
     for wait in (0, 5, 15, 30):
         time.sleep(wait)
         try:
