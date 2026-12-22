@@ -61,6 +61,7 @@ def verify(root, expected, head, *, farmer=False, story=False):
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
     if story:
+        kubitori_card.check_title(root, outside)
         kubitori_counts.check_fresh(outside)
         story_hidden.check(outside)
         kubitori_counts.check(outside)
@@ -119,6 +120,9 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
             and pairs == [(current[story_hidden.CATALOG], kubitori_counts.FRESH)] * 2):
         return
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [(current[story_hidden.CATALOG], kubitori_card.TITLED)] * 2):
+        return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
     staged = sha256((root / 'head_spinner/release.json').read_bytes()).hexdigest()
@@ -157,6 +161,7 @@ def stage_games(root):
     kubitori_counts.install(root)
     story_hidden.install(root)
     kubitori_counts.install_fresh(root)
+    kubitori_card.install_title(root)
 
 
 if __name__ == '__main__':

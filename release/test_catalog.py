@@ -460,9 +460,11 @@ class RunningFarmer(TestCase):
         for key in scores.SAMPLES:
             page = scores.page(key).decode()
             url = scores.BASE + key
-            self.assertIn(f'property="og:url" content="{url}.html"', page)
+            self.assertIn('首獲り百姓', page)
+            self.assertNotIn('首取り百姓', page)
+            self.assertIn(f'property="og:url" content="{url}.html?v=title1"', page)
             for tag in ('property="og:image"', 'name="twitter:image"'):
-                self.assertIn(f'{tag} content="{url}.jpg"', page)
+                self.assertIn(f'{tag} content="{url}.jpg?v=title1"', page)
             self.assertIn('location.replace("../")', page)
             self.assertNotIn('share.jpg', page)
         self.assertIn('617 m · 回避 37 回', scores.page('617-37').decode())
@@ -553,6 +555,26 @@ class RunningFarmer(TestCase):
 
 
 class RunningFarmerCard(TestCase):
+    def test_title_correction_is_exact_and_reversible(self):
+        import kubitori_card as card
+        import lab_update as lab
+        k = card.kubitori
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + b'other works'
+        with patch.object(card, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
+            guide = card.guide(old)
+            updated = card.title_edit(card.GUIDE, guide)
+            self.assertEqual(lab.guide_bytes(updated), old)
+            self.assertEqual(card.title_edit(card.GUIDE, updated, reverse=True), guide)
+            self.assertRaises(ValueError, card.title_edit, card.GUIDE, updated)
+            self.assertIn('首獲り百姓'.encode(), updated)
+            self.assertIn(b'share.jpg?v=title1', updated)
+            self.assertNotIn('首取り百姓'.encode(), updated)
+        directory = k.ROW + card.WORDS + '"title": "首取り百姓" "#首取り百姓"'.encode()
+        corrected = card.title_edit(card.DIRECTORY, directory)
+        self.assertIn('"#首獲り百姓"'.encode(), corrected)
+        self.assertEqual(card.title_edit(card.DIRECTORY, corrected, reverse=True), directory)
+        self.assertRaises(ValueError, card.title_edit, card.DIRECTORY, directory + k.ROW)
+
     def test_public_farmer_probe_is_read_only_and_checks_cors(self):
         import kubitori_counts as counts
         page = b'const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fixture"'
