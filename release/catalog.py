@@ -8,6 +8,7 @@ import stat
 import kubitori
 import amayadori
 import kubitori_card
+import kubitori_counts
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
@@ -59,6 +60,7 @@ def verify(root, expected, head, *, farmer=False, story=False):
     if story:
         amayadori.check_additions(outside)
     if farmer:
+        kubitori_counts.check(outside)
         kubitori_card.check(root, outside)
         kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
@@ -96,6 +98,8 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori.SERVED)] * 2:
         return
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_card.LISTED)] * 2:
+        return
+    if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_counts.COUNTED)] * 2:
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
@@ -150,4 +154,5 @@ if __name__ == '__main__':
     kubitori.install(Path('_site'))
     amayadori.install(Path('_site'))
     kubitori_card.install(Path('_site'))
+    kubitori_counts.install(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True)
