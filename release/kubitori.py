@@ -99,14 +99,15 @@ def public_file(url):
     return body, mime.split(b';', 1)[0].strip().lower()
 
 
-def check_live(fetch=public_file, *, listed=False, counted=False):
+def check_live(fetch=public_file, *, listed=False, story=False):
     import kubitori_card
+    import amayadori_lab
     revision, files = manifest()
     types = {'.mjs': {b'application/javascript', b'text/javascript'},
              '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
     checks = [(SITE, 'index.html', files['index.html']),
-              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, kubitori_card.LISTED if listed else SERVED)]
-    if counted:
+              ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
+    if story:
         import kubitori_counts as counts
         checks[1] = (checks[1][0], DIRECTORY, counts.COUNTED)
         types['.js'] = types['.mjs']
@@ -126,20 +127,20 @@ def check_live(fetch=public_file, *, listed=False, counted=False):
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
         if mime != b'text/html':
             raise ValueError('Expected a public HTML guide')
-        kubitori_card.original_guide(guide)
+        kubitori_card.original_guide(amayadori_lab.unlisted_guide(guide) if story else guide)
         print('Verified public Running Farmer card in Lab directory and games.html')
-        if counted:
+        if story:
             print('Verified public Running Farmer counter and browser batch sender')
     print('Verified public Running Farmer', SITE, revision, len(files),
           'files, root, module types, share image and Lab directory')
 
 
-def verify_live():
+def verify_live(*, story=False):
     import time
     for delay in (0, 6, 15, 30):
         time.sleep(delay)
         try:
-            return check_live(listed=True, counted=True)
+            return check_live(listed=True, story=story)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print('Waiting for Running Farmer on Pages:', exc, flush=True)
     raise ValueError('Public Running Farmer release does not match the approved build')

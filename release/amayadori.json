@@ -1,5 +1,5 @@
 {
-  "commit": "4e831d4811f2dc5f946addeb86eb3dd5298f14b5",
+  "commit": "57c3a3e64b81f351271b4f5ed583a78d921ed86e",
   "files": {
     "art/OFL.txt": "fd738cf8e55cd5fb92194aff17e5774b16812d8f2f4cf566bd32389d4bb7e39d",
     "art/aBoot.webp": "3053bd76baa1655fff7e0354fa1668969b10168351420827d16b1e6de3a9eaa6",
@@ -413,7 +413,7 @@
     "edition18/stage.js": "1747453074cc37250a5ebc40b55912c4a277379adf54452ca70b7f00c2e64bdf",
     "edition22/actor.css": "14d23d745809a0232851dd7924eadc69eaeabd32151247a794de7ca8be9ec0be",
     "edition22/actor.js": "1295c8949658cef53e4232357ddb5b935a9a3882f12762244d0b68110aaf4b53",
-    "edition22/boot.js": "938c9ba3f63ba9711b83b57ccee9e14c7cdabb8244f9a56725acde0971586a6f",
+    "edition22/boot.js": "71716fd29cc2ab1d39f5c71f70c70cc6378477032f5221a23cff9afe03ab3a72",
     "edition22/cinema.css": "6940f9b9bdef1b5078586877121f31bda9dc02561df67542ab8c520aeae7f4e6",
     "edition22/cinema.js": "ff6137d3bb1b6f5bf089c6f5ccde85d8d4302accd04d9e90fcc572f500974d9b",
     "edition22/direction.js": "e84ba474ac5deb05a3700cd31e4843ed2a7ca4e7bc187ff68ab01826243ca6b3",
@@ -432,8 +432,8 @@
     "edition22/night.css": "f0dbacd8bbd68ed784f36f61b89e3ad6cffcc294c7397a6514935f383ed8ccb5",
     "edition22/night.js": "d7d3fda5129f2c0b01b5256837543d8591e9e586a92d07a030b450ac7a36b795",
     "edition22/play.css": "1a8b88b7e6f7f47384f16926fcbb65971c88e5b1adaf1ffd94dfd0a47417605e",
-    "edition22/play.js": "4433178d0cf3f3cf2893e87adbc74b4695666d4b8684f9750b1f56135eb21f46",
-    "edition22/reading.js": "ffd0935c050c1c72adcda99f93a83676a16c1d938afddb59206358f04aaed13f",
+    "edition22/play.js": "a6b118c0bbd2976cbf6ed501f08a4782790e7a608c6fa2740797b8ce10fb1cd8",
+    "edition22/reading.js": "41e60602aa9863beff85a7b7c415df86c63c17eb3acaa89af9bb2f069509e418",
     "edition22/return.css": "dc1225524416a2c70bd839e51d296a4ac53548f0add5c17a603d9b51dc7ed155",
     "edition22/return.js": "c72840d40d39f9bc998e52fb3f3741edcc62366a2b3793f374bc4ef45d2b2d68",
     "edition22/routes.js": "4cf355a216c23cb9aeb9247efa6ff4ac59e4601c3790eda61248411f56437798",
@@ -441,7 +441,7 @@
     "edition22/sound.js": "dd599b4e6f27340d1c7108c9aa1c11c4b84247f1ba7471fbfebe673cfa90d78a",
     "edition22/stage.css": "33d053db35bffef92b74a6ad067d5e4e0ed8a1668eee5acaef8eed1fa1777360",
     "edition22/stage.js": "a4f17ce3e287a647f7b2eca1baffbd22fa0bc5d2b167e2f75959a2588051d43f",
-    "index.html": "1b0f2268428b59b1ad6a2c2efa1bd8dfe8ad79414f2a4a4cdc89d968134df24f",
+    "index.html": "bd043b295feab22ab62768d115231111cf58ad0728d2595c11a4301e40ec7aef",
     "integration/starts.js": "c162924ff36c41ff688edd29de86c4401d28ad5986c1d0fa0a6dfc7820353f09"
   }
 }

@@ -535,7 +535,7 @@ class RunningFarmerCard(TestCase):
         for key in pins:
             self.assertRaises(ValueError, counts.check, {**pins, key: 'old'})
         counts.check(pins)
-        self.assertEqual(pins[counts.SENDER], counts.PINS['files'][counts.SENDER]['served'])
+        self.assertEqual(pins[counts.SENDER], counts.PINS[counts.SENDER]['served'])
         self.assertEqual(pins[counts.DIRECTORY], counts.LISTED)
         self.assertIn('src/core/starts.mjs', catalog.kubitori.manifest()[1])
 
@@ -619,6 +619,39 @@ class StoryRelease(TestCase):
         for bad in ({}, {'index.html': html+b'x'}, {**approved, '../index.html': b'x'},
                     {**approved, 'verify22.html': b'no'}):
             self.assertRaises(ValueError, story.verified_files, archive(bad), rev, files)
+
+
+class StoryListing(TestCase):
+    def test_exact_list_scope_and_anchors(self):
+        import amayadori_lab as card
+        import kubitori_card as prior
+        files = card.manifest()
+        self.assertEqual(files[card.DIRECTORY]['before'], prior.LISTED)
+        self.assertEqual(files[card.CATALOG]['before'], catalog.DATE_TARGET_CATALOG)
+        inventory = {k: m['served'] for k, m in files.items()}
+        self.assertRaises(ValueError, card.check_additions, {**inventory, card.GUIDE: 'wrong'})
+        card.check_additions(inventory)
+        self.assertEqual(inventory, {k: m['before'] for k, m in files.items()})
+        example = dict(before=card.digest(b'old'), served=card.digest(b'new'), edits=[['old', 'new']])
+        self.assertEqual(card.render(b'old', example), b'new')
+        self.assertRaises(ValueError, card.render, b'old ', example)
+        self.assertRaises(ValueError, card.unlisted_guide, b'id="title-inu_to_amayadori"')
+        self.assertRaises(ValueError, card.render, b'old', {**example, 'served': 'other'})
+
+    def test_only_the_exact_public_pair_can_repeat(self):
+        from unittest.mock import patch
+        import amayadori_lab as card
+        import kubitori
+        key, idx = b'updated catalog', b'updated directory'
+        pair = tuple(card.digest(value) for value in (key, idx))
+        def verify(data):
+            it = iter(data)
+            catalog.verify_date_rollout(None, catalog.DATE_TARGET_CATALOG,
+                                        kubitori.COUNT_ONLY_SERVED, lambda url: next(it))
+        with patch.object(card, 'pair', return_value=pair):
+            verify([key, idx, key, idx])
+            self.assertRaises(ValueError, verify, [key, idx, key, idx+b' '])
+            self.assertRaises(ValueError, verify, [key+b'x', idx, key, idx])
 
 
 if __name__ == '__main__':

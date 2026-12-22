@@ -7,6 +7,7 @@ import stat
 
 import kubitori
 import amayadori
+import amayadori_lab
 import kubitori_card
 import kubitori_counts
 from head_spinner import REQUIRED, REV, PATH, verified_head
@@ -58,9 +59,10 @@ def verify(root, expected, head, *, farmer=False, story=False):
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
     if story:
+        kubitori_counts.check(outside)
+        amayadori_lab.check_additions(outside)
         amayadori.check_additions(outside)
     if farmer:
-        kubitori_counts.check(outside)
         kubitori_card.check(root, outside)
         kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
@@ -99,7 +101,11 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
         return
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_card.LISTED)] * 2:
         return
-    if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_counts.COUNTED)] * 2:
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [amayadori_lab.pair()] * 2):
+        return
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [(amayadori_lab.pair()[0], kubitori_counts.COUNTED)] * 2):
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
@@ -129,6 +135,15 @@ def require_listable(root, *, listed=True):
             raise ValueError('Release the reviewed game and image before listing')
 
 
+def stage_games(root):
+    # The second directory patch is pinned to the result of the first one.
+    kubitori.install(root)
+    kubitori_card.install(root)
+    amayadori.install(root)
+    amayadori_lab.install(root)
+    kubitori_counts.install(root)
+
+
 if __name__ == '__main__':
     from lab_update import COUNT_ONLY_SERVED, DIRECTORY, PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
     verify(Path('_site'), os.environ['EXPECTED'], verified_head())
@@ -151,8 +166,5 @@ if __name__ == '__main__':
             verify_date_rollout(Path('_site'), wanted_catalog, wanted_index, read)
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
-    kubitori.install(Path('_site'))
-    amayadori.install(Path('_site'))
-    kubitori_card.install(Path('_site'))
-    kubitori_counts.install(Path('_site'))
+    stage_games(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True)

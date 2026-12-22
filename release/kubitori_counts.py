@@ -1,14 +1,17 @@
-"""The Running Farmer counter on top of the approved #61 directory and sender."""
-from lab_update import DIRECTORY, PINS, digest
-from kubitori_card import LISTED
+"""The Running Farmer counter on top of the approved #63 directory and sender."""
+from lab_update import DIRECTORY, digest
+import amayadori_lab
 
-COUNTED = 'd5f55bee853dea1747643616eaa90d0d724e6a6524ef8d781d7ee175013b7a66'
+PINS = amayadori_lab.manifest()
+LISTED = PINS[DIRECTORY]['served']
+
+COUNTED = '6fa257f92b285ba6a162a2aa751ae5a1a09f7138adda0d376b50f3bd94a3be12'
 SENDER = 'chameleonjp_lab/play-start.js'
-BATCHED = '1c6ce44e79807e212fb9c50d30a268c64d43d60f010c1df3ff8f7682c8a198f1'
+BATCHED = 'e152007c6d0460cc1111fe3c78bfac9b7fa402e25aef4c58e099641e08f030ee'
 
 
 def sender(data):
-    if digest(data) != PINS['files'][SENDER]['served']:
+    if digest(data) != PINS[SENDER]['served']:
         raise ValueError('Unexpected start sender')
     # Same two edits as Lab #305, without changing any other title's policy.
     data = data.replace(b'const optionalListModes = new Set([', b"const optionalListModes = new Set([\n  'kubitori_hyakushou',")
@@ -22,19 +25,11 @@ def sender(data):
 def with_count(data):
     if digest(data) != LISTED:
         raise ValueError('Unexpected directory before Running Farmer counting')
-    # Reuse the existing count-only UI, including the unmeasured state when
-    # an older snapshot lacks this key. Other games retain their handlers.
-    s = data.decode()
-    s = s.replace('if (game?.slug === "head_spinner") {',
-                  'if (game?.slug === "head_spinner" || game?.slug === "kubitori_hyakushou") {')
-    s = s.replace('Object.hasOwn(doc.stats, "head_spinner")', 'Object.hasOwn(doc.stats, game.slug)')
-    s = s.replace('normalizeStats(doc?.stats?.head_spinner, true)', 'normalizeStats(doc?.stats?.[game.slug], true)')
-    s = s.replace('if (game.slug === "head_spinner")',
-                  'if (game.slug === "head_spinner" || game.slug === "kubitori_hyakushou")')
-    s = s.replace('game.slug !== "head_spinner"', 'game.slug !== "head_spinner" && game.slug !== "kubitori_hyakushou"')
-    for prefix in ('plays-box-', 'plays-'):
-        s = s.replace('id="' + prefix + 'head_spinner"', 'id="' + prefix + '${escapeHtml(game.slug)}"')
-    return s.encode()
+    # The existing count-only UI also handles a stale snapshot without this key.
+    marker = b'game?.slug === "inu_to_amayadori";'
+    if data.count(marker) != 1:
+        raise ValueError('Missing unique count-only selector')
+    return data.replace(marker, b'game?.slug === "inu_to_amayadori" || game?.slug === "kubitori_hyakushou";', 1)
 
 
 def install(root):
@@ -49,5 +44,5 @@ def install(root):
 def check(outside):
     if outside.get(SENDER) != BATCHED or outside.get(DIRECTORY) != COUNTED:
         raise ValueError('Incomplete Running Farmer counter')
-    outside[SENDER] = PINS['files'][SENDER]['served']
+    outside[SENDER] = PINS[SENDER]['served']
     outside[DIRECTORY] = LISTED

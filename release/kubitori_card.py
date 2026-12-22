@@ -105,7 +105,8 @@ def install(root):
 
 
 def check(root, outside):
-    page = (root / GUIDE).read_bytes()
+    from amayadori_lab import unlisted_guide
+    page = unlisted_guide((root / GUIDE).read_bytes())
     if outside.get(DIRECTORY) != LISTED or outside.get(GUIDE) != digest(page):
         raise ValueError('Unexpected Lab upload')
     outside[GUIDE] = digest(original_guide(page))
