@@ -1,5 +1,5 @@
 {
-  "commit": "bcfb70c243580b2ba4c5f98d792c8dd9bb99e2e3",
+  "commit": "b26baa2020526b444f4b9d6cbff6255dd10b3c9f",
   "files": {
     "assets/art/and.webp": "507fbc859c60d0c244e293d9706f8977a3e03e5bf3312569932a764072f2ed61",
     "assets/art/ant.webp": "f1b06ef4fe40271e9170c2a3d23e852a01b55e5b841d97fabccec26f9a173b53",
@@ -262,7 +262,7 @@
     "src/render/rocket.js": "86940f5ae2a28e85a315b4155ea9a7ffd4cb1220ad3093bbee81c022d251849b",
     "src/render/spikes.js": "2aacfe3ae21373a3cc290098af2512c1467e4e2dcbfacdd2d70dd6bbf5e32e09",
     "src/render/world.js": "416c4626aed1729499b456216f539164136f3592f74fbea2833617d19bd039ab",
-    "src/ui/book.js": "7686ef480bfba3757e918eef2cd145b51da6fc5586e8d421ea580893423db52e",
+    "src/ui/book.js": "03005a59abcb4ffcb152935a0c8dd72ccb71033aa278dbd219b0f04d5d1f9470",
     "src/ui/closet.js": "7c2516131a4b632dd53fa5cd91dd7232444795a048beedc93cd5142af20f6890",
     "src/ui/fonts.js": "3601d0b869a9537a52b2b425a0423a41d8f2efe6c74dcabedae93a8bea8397b7",
     "src/ui/ruby.js": "f0a064e516cd6b31a2a729489e5ec374be8732c0552567ef76b8399fac2731e9",
