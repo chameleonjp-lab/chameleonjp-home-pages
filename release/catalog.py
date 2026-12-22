@@ -7,6 +7,7 @@ import stat
 
 import kubitori
 import amayadori
+import amayadori_lab
 import kubitori_card
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
@@ -57,6 +58,7 @@ def verify(root, expected, head, *, farmer=False, story=False):
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
     if story:
+        amayadori_lab.check_additions(outside)
         amayadori.check_additions(outside)
     if farmer:
         kubitori_card.check(root, outside)
@@ -96,6 +98,9 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori.SERVED)] * 2:
         return
     if wanted_index == kubitori.COUNT_ONLY_SERVED and pairs == [(wanted_catalog, kubitori_card.LISTED)] * 2:
+        return
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [amayadori_lab.pair()] * 2):
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
@@ -149,5 +154,6 @@ if __name__ == '__main__':
     # Only after verifying the base tree, install the game and verify the entire upload.
     kubitori.install(Path('_site'))
     amayadori.install(Path('_site'))
+    amayadori_lab.install(Path('_site'))
     kubitori_card.install(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True)

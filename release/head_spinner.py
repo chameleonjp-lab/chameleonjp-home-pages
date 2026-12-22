@@ -204,7 +204,9 @@ if __name__ == '__main__':
         if os.environ.get('GITHUB_EVENT_NAME') == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
             import amayadori
             import kubitori
-            kubitori.verify_live()
+            import amayadori_lab
+            kubitori.verify_live(story=True)
+            amayadori_lab.verify_live()
             amayadori.verify_live()
     else:
         sha, previous = target()
