@@ -74,7 +74,16 @@ TITLE_FILES = {
 }
 
 
-def manifest():
+# Model study 62: retain the title/score release and all other reviewed files.
+MODEL_REV = 'd93053e7ae5c32c5e1e8c83a04becc3f34e86cbb'
+MODEL_FILES = {
+    'src/models/farmer.mjs': '614162ca3cb34335a133e8fae3fc30c25fbea00fae469d149d1372b0848d8ce2',
+    'src/models/horse.mjs': 'baa0515f323084411ee61ed87af076aa13066f08794d5865dbc44adb3d733d1c',
+    'src/render/lighting.mjs': '7828ee55036673dd38b8742140009f3f0b7f25058dca321dd968514125789817',
+}
+
+
+def title_manifest():
     parent, files = counter_manifest()
     if parent != 'fee2eb4d849471f1adfab87f5597307edff3b216' or not SHARE_FILES.keys() <= files.keys():
         raise ValueError('Unexpected base for the Running Farmer share update')
@@ -88,6 +97,13 @@ def manifest():
     if not TITLE_FILES.keys() <= previous.keys():
         raise ValueError('Unexpected Running Farmer title paths')
     return scores.TITLE_REV, {**previous, **TITLE_FILES}
+
+
+def manifest():
+    parent, files = title_manifest()
+    if parent != '0888f68b9b902dd2156d207e162ef0f04925078f' or not MODEL_FILES.keys() <= files.keys():
+        raise ValueError('Unexpected base for the Running Farmer model update')
+    return MODEL_REV, {**files, **MODEL_FILES}
 
 
 def download(url):
@@ -117,7 +133,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision == scores.TITLE_REV else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -170,7 +186,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision == scores.TITLE_REV:
+    if revision in (scores.TITLE_REV, MODEL_REV):
         for suffix, keys in [('direct1', ['styles/language.css', 'src/i18n/share.mjs']),
                              ('title1', ['src/app.mjs', 'src/ui/share.mjs', IMAGE])]:
             checks += [(SITE + key + '?v=' + suffix, key, files[key]) for key in keys]
@@ -196,7 +212,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         page = kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True)
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
-    if revision == scores.TITLE_REV:
+    if revision in (scores.TITLE_REV, MODEL_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
