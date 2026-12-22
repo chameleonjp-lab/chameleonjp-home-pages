@@ -762,6 +762,67 @@ class StoryListing(TestCase):
 
 
 class UsagiRelease(TestCase):
+    def test_plain_count_anchors_exactly_reversible(self):
+        import usagi_lab as u
+        sample = b'\n'.join(a.encode() for a, _ in u.PLAY_COUNT_DISPLAY_EDITS)
+        current = u.play_count_display(sample)
+        self.assertEqual(u.play_count_display(current, reverse=True), sample)
+        self.assertIn('プレー回数'.encode(), current)
+        for wording in ('実験場集計（累計）','作品速報（累計）','aggregate-time','displayFarmerAggregate'):
+            self.assertNotIn(wording.encode(), current)
+        self.assertIn(b'liveCounters.has(game.slug)', current)
+        for bad in (sample+sample, sample.replace(b'lastPublishedSummary = snapshot;', b'lastPublishedSummary = unknown;')):
+            self.assertRaises(ValueError, u.play_count_display, bad)
+
+    def test_only_matching_previous_or_current_usagi_pair_may_repeat(self):
+        from hashlib import sha256
+        import usagi_lab as u
+        import kubitori
+        import story_hidden
+        key, prev, new = b'approved catalog', b'previous directory', b'current directory'
+        h = lambda value: sha256(value).hexdigest()
+        def verify(data):
+            it = iter(data)
+            catalog.verify_date_rollout(None, catalog.DATE_TARGET_CATALOG,
+                                        kubitori.COUNT_ONLY_SERVED, lambda url: next(it))
+        with patch.dict(story_hidden.PUBLIC, {story_hidden.CATALOG: h(key)}), \
+             patch.object(u, 'INDEX_HASH_PREVIOUS', h(prev)), patch.object(u, 'INDEX_HASH', h(new)):
+            verify([key, prev, key, prev])
+            verify([key, new, key, new])
+            for data in ([key, prev, key, new], [key, new, key, prev], [key, new, key+b'x', new]):
+                self.assertRaises(ValueError, verify, data)
+
+    def test_public_read_never_follows_redirect(self):
+        from email.message import Message
+        from io import BytesIO
+        from urllib.error import HTTPError
+        from urllib.request import HTTPSHandler, build_opener
+        from urllib.response import addinfourl
+        import head_spinner as h
+        canonical='https://chameleonjp.com/head_spinner/release.json'
+        fixture_redirect='https://chameleonjp-lab.github.io/example/release.json'
+        class FixtureHTTPS(HTTPSHandler):
+            def __init__(self,redirect):
+                super().__init__(); self.redirect=redirect; self.hits=[]
+            def https_open(self, request):
+                url=request.full_url; self.hits.append(url)
+                headers=Message()
+                status=302 if self.redirect and url==canonical else 200
+                if status==302:headers['Location']=fixture_redirect
+                response=addinfourl(BytesIO(b'fixture'),headers,url,status)
+                response.msg='Found' if status==302 else 'OK'
+                return response
+        for redirect in (True,False):
+            fixture=FixtureHTTPS(redirect)
+            # Actual urllib redirect handling, with no network.
+            with patch.object(h,'urlopen',build_opener(fixture).open,create=True), \
+                 patch.object(h,'build_opener',side_effect=lambda *handlers: build_opener(*handlers,fixture)):
+                if redirect:
+                    self.assertRaises(HTTPError,h.read,canonical)
+                else:
+                    self.assertEqual(h.read(canonical),b'fixture')
+            self.assertEqual(fixture.hits,[canonical])
+
     def test_lab_guide_round_trip_and_tampering(self):
         import usagi_lab as u
         import lab_update as lab

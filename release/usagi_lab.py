@@ -14,7 +14,8 @@ import usagi
 
 SENDER = kubitori_counts.SENDER
 SENDER_HASH = 'adcb85af67f9a413fe1f450e5c341b55ae9615b7f6d01c0023df1766a4518425'
-INDEX_HASH = '9b277063c3e75677b85a3ba183a3b370d44423a9d326173e787ca46b1a4699aa'
+INDEX_HASH_PREVIOUS = '9b277063c3e75677b85a3ba183a3b370d44423a9d326173e787ca46b1a4699aa'
+INDEX_HASH = '1f60421e7143140700994972f34c030bbb3d89ea9bbad57f85b00f69eb56f380'
 TITLES, DESCRIPTIONS = json.loads(Path(__file__).with_name('usagi_lab_i18n.json').read_bytes())
 
 
@@ -102,7 +103,74 @@ COUNT_EDITS = [
 EDITS = {DIRECTORY: CARD_EDITS + COUNT_EDITS, GUIDE: GUIDE_EDITS, SENDER: SENDER_EDITS}
 
 
-def rewrite(key, body, reverse=False):
+# The public detail of each live-counter game uses just one player-facing count.
+PLAY_COUNT_DISPLAY_EDITS = [('            lastPublishedSummary = snapshot;\n            displayFarmerAggregate();',
+  '            lastPublishedSummary = snapshot;'),
+ ('if (publishedStats) { displayFarmerAggregate(); return true; }', 'if (publishedStats) return true;'),
+ ('      if (publishedStats && liveCounters.has(game.slug)) return `<div class="stats"><div class="stat-box" '
+  'id="plays-box-${game.slug}"><span class="stat-label">実験場集計（累計）</span><span class="stat-value" '
+  'id="plays-${game.slug}">確認中</span><small '
+  'id="${liveCounters.get(game.slug).id}-aggregate-time"></small></div><div class="stat-box"><span '
+  'class="stat-label">作品速報（累計）</span><span class="stat-value" '
+  'id="${liveCounters.get(game.slug).id}-flash">確認中</span></div></div>`;',
+  '      if (publishedStats && liveCounters.has(game.slug)) return `<div class="stats"><div '
+  'class="stat-box"><span class="stat-label">プレー回数</span><span class="stat-value" '
+  'id="${liveCounters.get(game.slug).id}-flash">確認中</span></div></div>`;'),
+ ('    function displayFarmerAggregate() {\n'
+  '      for (const [slug, {id}] of liveCounters) displayGameAggregate(slug, id);\n'
+  '    }\n'
+  '\n'
+  '    function displayGameAggregate(slug, id) {\n'
+  '      const counter = document.getElementById(`plays-${slug}`);\n'
+  '      if (!publishedStats || !counter) return;\n'
+  '      const basis = lastPublishedSummary;\n'
+  '      counter.textContent = Number.isSafeInteger(basis?.[id]) ? formatNumber(basis[id]) + "回" : "未確認";\n'
+  '      const when = document.getElementById(id + "-aggregate-time");\n'
+  '      if (when) when.textContent = basis?.asOf ? new Date(basis.asOf).toLocaleString("ja-JP", '
+  '{timeZone:"Asia/Tokyo", hourCycle:"h23"}) + " JST時点" : "";\n'
+  '    }\n'
+  '\n'
+  '    async function loadStats(game) {\n'
+  '      if (publishedStats && liveCounters.has(game.slug)) {\n'
+  '        const flash = document.getElementById(liveCounters.get(game.slug).id + "-flash");\n'
+  '        displayFarmerAggregate();\n'
+  '        const live = await liveCounters.get(game.slug).read(game);\n'
+  '        if (!flash?.isConnected) return null;\n'
+  '        flash.textContent = Number.isSafeInteger(live?.totalPlayCount) ? '
+  'formatNumber(live.totalPlayCount) + "回" : "未確認";\n'
+  '        return live;\n'
+  '      }\n',
+  '    async function loadStats(game) {\n'
+  '      if (publishedStats && liveCounters.has(game.slug)) {\n'
+  '        const counter = liveCounters.get(game.slug);\n'
+  '        const flashId = counter.id + "-flash";\n'
+  '        const flash = document.getElementById(flashId);\n'
+  '        const live = await counter.read(game);\n'
+  '        if (!flash?.isConnected || document.getElementById(flashId) !== flash) return null;\n'
+  '        const count = live?.totalPlayCount;\n'
+  '        flash.textContent = Number.isSafeInteger(count) && count >= 0 ? formatNumber(count) + "回" : '
+  '"未確認";\n'
+  '        return live;\n'
+  '      }\n')]
+
+def play_count_display(body, reverse=False):
+    edits = reversed(PLAY_COUNT_DISPLAY_EDITS) if reverse else PLAY_COUNT_DISPLAY_EDITS
+    for old, new in edits:
+        if reverse:
+            old, new = new, old
+        if body.count(old.encode()) != 1:
+            raise ValueError('Unexpected public play-count display anchor')
+        body = body.replace(old.encode(), new.encode(), 1)
+    return body
+
+
+def rewrite(key, body, reverse=False, *, single_count=True):
+    if key == DIRECTORY and reverse and single_count:
+        if digest(body) != INDEX_HASH:
+            raise ValueError('Unexpected current Lab directory')
+        body = play_count_display(body, reverse=True)
+        if digest(body) != INDEX_HASH_PREVIOUS:
+            raise ValueError('Unexpected restored Lab directory')
     edits = EDITS[key]
     for old, new in (reversed(edits) if reverse else edits):
         if reverse:
@@ -110,6 +178,13 @@ def rewrite(key, body, reverse=False):
         if old.encode() not in body:
             raise ValueError('Missing Usagi anchor in ' + key + ' ' + old[:45])
         body = body.replace(old.encode(), new.encode())
+    if key == DIRECTORY and not reverse:
+        if digest(body) != INDEX_HASH_PREVIOUS:
+            raise ValueError('Unexpected previous Lab directory')
+        if single_count:
+            body = play_count_display(body)
+            if digest(body) != INDEX_HASH:
+                raise ValueError('Unexpected current Lab directory')
     return body
 
 
@@ -124,11 +199,13 @@ def validate_base(key, body):
 def original(key, body):
     if usagi.NAME.encode() not in body:
         return body
-    if key != GUIDE and digest(body) != {DIRECTORY: INDEX_HASH, SENDER: SENDER_HASH}[key]:
+    valid = {DIRECTORY: {INDEX_HASH, INDEX_HASH_PREVIOUS}, SENDER: {SENDER_HASH}}
+    if key != GUIDE and digest(body) not in valid[key]:
         raise ValueError('Unexpected Usagi release ' + key)
-    prior = rewrite(key, body, reverse=True)
+    single_count = key != DIRECTORY or digest(body) == INDEX_HASH
+    prior = rewrite(key, body, reverse=True, single_count=single_count)
     validate_base(key, prior)
-    if rewrite(key, prior) != body:
+    if rewrite(key, prior, single_count=single_count) != body:
         raise ValueError('Cannot reproduce Usagi listing ' + key)
     return prior
 
@@ -164,7 +241,7 @@ def verify_live():
             try:
                 data, mime = usagi.public_file('https://chameleonjp.com/' + path)
                 types = (b'application/javascript', b'text/javascript') if key == SENDER else (b'text/html',)
-                if mime in types and original(key, data) != data:
+                if mime in types and (key != DIRECTORY or digest(data) == INDEX_HASH) and original(key, data) != data:
                     del pending[path]
             except (ValueError, OSError, subprocess.SubprocessError):
                 pass

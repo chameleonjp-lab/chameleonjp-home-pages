@@ -130,9 +130,10 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
             and pairs == [(current[story_hidden.CATALOG], STATS_DIRECTORY)] * 2):
         return
-    from usagi_lab import INDEX_HASH
+    from usagi_lab import INDEX_HASH, INDEX_HASH_PREVIOUS
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
-            and pairs == [(current[story_hidden.CATALOG], INDEX_HASH)] * 2):
+            and pairs in ([(current[story_hidden.CATALOG], INDEX_HASH_PREVIOUS)] * 2,
+                          [(current[story_hidden.CATALOG], INDEX_HASH)] * 2)):
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
