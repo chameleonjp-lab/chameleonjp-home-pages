@@ -57,11 +57,12 @@ def pair():
 def verify_live(fetch=public_file):
     required = {'https://chameleonjp.com/' + k: meta['served'] for k, meta in manifest().items()}
     # Two shared paths now include the verified Running Farmer counter.
-    from kubitori_counts import SENDER, BATCHED
+    from kubitori_counts import SENDER, BATCHED, FRESH
     from story_hidden import PUBLIC
     required['https://chameleonjp.com/' + SENDER] = BATCHED
     required.update({'https://chameleonjp.com/' + k: value for k, value in PUBLIC.items()})
-    required['https://chameleonjp.com/' + BASE] = PUBLIC[DIRECTORY]
+    required['https://chameleonjp.com/' + DIRECTORY] = FRESH
+    required['https://chameleonjp.com/' + BASE] = FRESH
     required['https://chameleonjp.com/' + CATALOG + '?v=' + PUBLIC[CATALOG][:12]] = PUBLIC[CATALOG]
     for wait in (0, 5, 15, 30):
         time.sleep(wait)

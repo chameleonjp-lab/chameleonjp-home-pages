@@ -46,11 +46,20 @@ SHARE_FILES = {
 }
 
 
+LABEL_REV = '271cb7a8f6a6cb44d7fae5f40cbd05e1fe5f2b6f'
+LABEL_FILES = {
+    'index.html': '39a2c3317c01a2ab68a68d3895b36abacf0fee2b302c8bce300ba5ad30da0d0e',
+    'src/i18n/ja.mjs': '06208ec438663176b6dc551ec32f8ea7e59af6679c55457f967fab4f5a68aaa8',
+}
+
+
 def manifest():
     parent, files = counter_manifest()
     if parent != 'fee2eb4d849471f1adfab87f5597307edff3b216' or not SHARE_FILES.keys() <= files.keys():
         raise ValueError('Unexpected base for the Running Farmer share update')
-    return SHARE_REV, {**files, **SHARE_FILES}
+    if not LABEL_FILES.keys() <= files.keys():
+        raise ValueError('Unexpected Running Farmer label paths')
+    return LABEL_REV, {**files, **SHARE_FILES, **LABEL_FILES}
 
 
 def download(url):
@@ -126,14 +135,13 @@ def check_live(fetch=public_file, *, listed=False, story=False):
               ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
     if story:
         import kubitori_counts as counts
-        from story_hidden import PUBLIC
-        checks[1] = (checks[1][0], DIRECTORY, PUBLIC[DIRECTORY])
+        checks[1] = (checks[1][0], DIRECTORY, counts.FRESH)
         types['.js'] = types['.mjs']
         checks.append(('https://chameleonjp.com/' + counts.SENDER + '?v=kubitori1', counts.SENDER, counts.BATCHED))
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision == SHARE_REV:
+    if revision == LABEL_REV:
         checks += [(SITE + key + '?v=x1', key, expected)
                    for key, expected in SHARE_FILES.items() if key != 'index.html']
 
@@ -143,10 +151,13 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         required = types.get(Path(key).suffix)
         if digest(data) != expected or (required and mime not in required):
             raise ValueError('Public content or type mismatch for ' + url)
+        return data if key == DIRECTORY else None
 
     with ThreadPoolExecutor(5) as pool:
-        list(pool.map(match, checks))
-    if revision == SHARE_REV:
+        verified = list(pool.map(match, checks))
+    if story and fetch is public_file:
+        counts.probe_public_count(verified[1])
+    if revision == LABEL_REV:
         print('Verified Running Farmer X share page, modules and stylesheet including ?v=x1')
     if listed:
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
@@ -155,7 +166,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         kubitori_card.original_guide(amayadori_lab.unlisted_guide(guide) if story else guide)
         print('Verified public Running Farmer card in Lab directory and games.html')
         if story:
-            print('Verified public Running Farmer counter and browser batch sender')
+            print('Verified public Running Farmer live detail count and browser batch sender')
     print('Verified public Running Farmer', SITE, revision, len(files),
           'files, root, module types, share image and Lab directory')
 

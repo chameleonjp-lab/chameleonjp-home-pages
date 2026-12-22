@@ -527,6 +527,35 @@ class RunningFarmer(TestCase):
 
 
 class RunningFarmerCard(TestCase):
+    def test_public_farmer_probe_is_read_only_and_checks_cors(self):
+        import kubitori_counts as counts
+        page = b'const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fixture"'
+        body = b'[{"total_play_count":37,"player_count":0}]'
+        with patch.object(counts, 'FRESH', counts.digest(page)), patch('subprocess.check_output') as fetch, \
+                patch('builtins.print') as log:
+            fetch.return_value = b'HTTP/2 200\r\naccess-control-allow-origin: *\r\n\r\n' + body
+            counts.probe_public_count(page)
+            request = fetch.call_args.args[0]
+            self.assertTrue(request[-1].endswith('/rpc/get_game_play_stats'))
+            self.assertEqual(json.loads(request[-2]), {'p_game_slug': 'kubitori_hyakushou'})
+            log.assert_called_once_with('Verified Running Farmer public count API:', 37, 'plays')
+            fetch.return_value = b'HTTP/2 200\r\n\r\n' + body
+            counts.probe_public_count(page)
+            self.assertTrue(log.call_args.args[0].startswith('::warning::'))
+
+    def test_detail_count_requires_approved_directory_and_preserves_batching(self):
+        import story_hidden as hidden
+        import kubitori_counts as counts
+        self.assertRaises(ValueError, counts.fresh_directory, b'unexpected directory')
+        pins = {**hidden.PUBLIC, counts.SENDER: counts.BATCHED}
+        self.assertRaises(ValueError, counts.check_fresh, pins.copy())
+        fresh = {**pins, hidden.DIRECTORY: counts.FRESH}
+        counts.check_fresh(fresh)
+        self.assertEqual(fresh, pins)
+        hidden.check(fresh)
+        counts.check(fresh)
+        self.assertEqual(fresh[counts.SENDER], counts.PINS[counts.SENDER]['served'])
+
     def test_unlisted_story_keeps_the_other_cards_and_counter(self):
         import story_hidden as hidden
         import kubitori_counts as counts
