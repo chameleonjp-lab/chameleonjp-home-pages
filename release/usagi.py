@@ -17,6 +17,7 @@ PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 IMAGE = 'assets/images/share.jpg'
 REQUIRED = {'index.html', 'src/main.js', 'src/ui/share.js', 'styles/style.css',
+            'src/core/save.js', 'src/render/spikes.js', 'src/audio/spiked.js',
             'assets/models/rabbit.bin', 'src/i18n/lang/ja.js', IMAGE,
             'vendor/three/three.module.js', 'vendor/meshopt/meshopt_decoder.mjs'}
 PATH = re.compile(r'index\.html|styles/style\.css|src/(?:[\w-]+/){0,2}[\w-]+\.js|'
