@@ -133,7 +133,7 @@ class Guard(TestCase):
                     patch.object(publish.subprocess, 'run', side_effect=request):
                 expected = digest(public if case != 'unapproved' else b'other')
                 self.assertEqual(publish.fetch(key, self.root, expected), case in ('original', 'pinned'))
-                self.assertEqual(len(calls), 1 if case == 'original' else 3)
+                self.assertEqual(len(calls), 1 if case == 'original' else 2)
                 if case == 'pinned':
                     self.assertEqual((self.root / key).read_bytes(), public)
 
@@ -430,26 +430,43 @@ class PreviousBundles(TestCase):
             self.assertIsNone(p.restore_bundle(key, current + b'x', digest(source)))
             self.assertIsNone(p.restore_bundle('inubo/assets/other.js', current, digest(source)))
 
-    def test_old_origin_has_priority_and_both_sources_require_exact_hash(self):
+    def test_no_legacy_network_request_even_when_every_source_is_unavailable(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from types import SimpleNamespace
+        from urllib.parse import urlsplit
+        import publish as p
+        hosts = set()
+        def offline(args, **kwargs):
+            url = urlsplit(args[-1])
+            self.assertEqual(url.scheme, 'https')
+            self.assertIn(url.netloc, {'chameleonjp.com', 'raw.githubusercontent.com'})
+            hosts.add(url.netloc)
+            return SimpleNamespace(returncode=22, stdout=b'404')
+        with TemporaryDirectory() as root, redirect_stdout(StringIO()), patch.object(p.subprocess, 'run', offline):
+            for key, expected in p.readlist().items():
+                p.fetch(key, Path(root), expected)
+        self.assertEqual(hosts, {'chameleonjp.com', 'raw.githubusercontent.com'})
+
+    def test_recover_only_from_canonical_origin_with_exact_hash(self):
         import publish as p
         from lab_update import digest
         from types import SimpleNamespace
         key = 'sabasaba/assets/example.js'
         original = ('let url="' + p.OLD + '/sabasaba/"').encode()
         live = original.replace(p.OLD.encode(), p.SITE.encode())
-        for old, current, count, success in ((original, b'wrong', 1, True),
-                                              (b'new', live, 3, True),
-                                              (b'new', live + b'x', 3, False)):
+        for current, success in ((original,True), (live,True), (live+b'x',False)):
             calls = []
             def get(args, **kwargs):
                 url = args[-1]
                 calls.append(url)
-                data = current if url == p.SITE + '/' + key else old
+                self.assertEqual(url, p.SITE + '/' + key)
+                data = current
                 Path(args[args.index('-o') + 1]).write_bytes(data)
                 return SimpleNamespace(stdout=b'200', returncode=0)
             with TemporaryDirectory() as root, patch.object(p.subprocess, 'run', get):
                 self.assertEqual(p.fetch(key, Path(root), digest(original)), success)
-                self.assertEqual(len(calls), count)
+                self.assertEqual(len(calls), 1)
                 if success:
                     self.assertEqual((Path(root) / key).read_bytes(), original)
 

@@ -95,6 +95,34 @@ def previous_bundle(key):
  path=key.replace('/index.html','/play.html')
  return SITE+'/'+path
 
+# Pre-migration source templates sometimes include both domains. Retain
+# these original canonical positions, checked against the pinned input hashes.
+CANONICAL_POSITIONS = {
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/ranking.js': (2, (0,)),
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/time-attack-result.js': (2, (0,)),
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/share.js': (2, (0,)),
+ 'goriragouu/src/play-start-handoff.js': (2, (0,)),
+ 'ikagetto/src/ranking/share.js': (3, (1,)),
+ 'iroate/js/lab-start-capture.js': (2, (0,)),
+ 'johba/index.html': (13, (9,)),
+ 'koroshine/index.html': (13, (9,)),
+ 'kanijan/index.html': (14, (10,)),
+ 'kuma_no_fpsagashi/index.html': (12, (7, 9)),
+ 'matigaimikke/common.js': (3, (0,)),
+ 'matigaimikke/index.html': (10, (7,)),
+ 'meoshi_wo_seisu/index.html': (16, (9, 12)),
+ 'mojisu_mahou/js/lab.js': (4, (1, 3)),
+ 'paripari/src/js/play-start-handoff.js': (2, (0,)),
+ 'saisupi/js/saisupi-config.js': (4, (1,)),
+ 'sandoicchi/index.html': (15, (9, 11)),
+ 'shiwakezaru/play-start-handoff.js': (2, (0,)),
+ 'songen_wo_kakeyouka2/index.html': (19, (13, 15, 17)),
+ 'tomatooku/src/main.js': (3, (1,)),
+ 'toremeshi/play-start-handoff.mjs': (2, (0,)),
+ 'uchikaeru/index.html': (13, (8,)),
+}
+
+
 def restore_bundle(key,raw,expected):
  # The only rendering operations for these bundles are the history script
  # and domain rewrite. Keep existing custom-domain links when no rewrite
@@ -116,6 +144,18 @@ def restore_bundle(key,raw,expected):
   if len(parts)!=5:return None
   source=parts[0]+b''.join(((SITE if i in keep[key] else OLD)+'/').encode()+tail
                            for i,tail in enumerate(parts[1:]))
+ elif key in CANONICAL_POSITIONS:
+  size, positions=CANONICAL_POSITIONS[key]
+  parts=raw.split((SITE+'/').encode())
+  if len(parts)!=size+1:return None
+  source=parts[0]+b''.join(((SITE if i in positions else OLD)+'/').encode()+tail
+                           for i,tail in enumerate(parts[1:]))
+ elif key.startswith(('elevator_jump/assets/index-', 'haken_no_santaclaus/assets/index-',
+                      'kakomare/assets/index-', 'tsunawataru/assets/index-')):
+  # The canonical arm of the origin selector precedes the fallback.
+  parts=raw.split((SITE+'/').encode())
+  source=parts[0]+b''.join(((SITE if re.search(rb"""[?]\s*['"`]$""",prefix) else OLD)+'/').encode()+tail
+                           for prefix,tail in zip(parts,parts[1:]))
  if (source.replace((OLD+'/').encode(),(SITE+'/').encode())==raw and
      hashlib.sha256(source).hexdigest()==expected):
   return source
@@ -137,11 +177,33 @@ def readlist():
  if manifest.get('hanabin/src/game/controller.js')!=HANABIN_CONTROLLER:
   raise ValueError('Review the Hanabin controller and revision together')
  return manifest
+def canonical_url(key):
+ # The normal game page includes an extra JSON-LD block. The compatibility
+ # document retains the approved game template and one history script.
+ slug=key.split('/',1)[0]
+ if slug in names and key==slug+'/index.html':
+  return SITE+'/'+slug+'/play.html'
+ return SITE+'/'+key
+
+
+def canonical_source(key,raw,expected):
+ # Preserve the input manifest, including its pre-migration URL spelling.
+ # The previous hostname is a string in verified source files only.
+ if hashlib.sha256(raw).hexdigest()==expected:
+  return raw
+ slug=key.split('/',1)[0]
+ if slug in names:
+  return restore_bundle(key,raw,expected)
+ if slug in support:
+  return raw.replace((SITE+'/').encode(),(OLD+'/').encode())
+ return raw
+
+
 def fetch(key,root,expected):
  out=root/key
  out.parent.mkdir(parents=True,exist_ok=True)
- source=key[:-10] if key.endswith('/index.html') else key
- urls=[OLD+'/'+source,OLD+'/'+source+'?release='+expected[:16]]
+ canonical=canonical_url(key)
+ urls=[canonical]
  # These two inputs changed upstream. Use the same pinned Git sources as
  # the rest of their releases, retaining the original manifest checksums.
  if key == GUIDE:
@@ -149,6 +211,10 @@ def fetch(key,root,expected):
  elif key in PINS['files'] and key != LAB+'/release.json':
   revision=LAB_DATE_REVISION if key in LAB_DATE_FILES else LAB_REVISION
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+revision+'/'+key.split('/',1)[1]]
+ elif key in {LAB+'/ranking-files.mjs',LAB+'/sitemap.xml',LAB+'/terms.html',LAB+'/inubo-ranking.html'}:
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1]]
+ elif key=='aruku_kyou/index.html':
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/aruku_kyou/c360030603e7ddaac4abfe8c067c6a764a4f8abc/index.html']
  elif key in LIQUID_BOARD_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_BOARD_REVISION+'/'+key.split('/',1)[1]]
  elif key in GALAXY_LICENSE_FILES:
@@ -198,15 +264,19 @@ def fetch(key,root,expected):
        expected == '0f9827fb0dc9ab6d8cc635949b0d84d5464d13a2508fa70a6aab88f667e3010d'):
   urls.append('https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_REVISION+'/src/ui/hud.js')
  if key == LAB+'/ranking.html':
-  # Keep both existing Pages attempts ahead of the reviewed Git fallback.
+  # The pinned source still has to reproduce both reviewed digests.
   urls.append(LAB_RANKING_URL)
  bundle=previous_bundle(key)
  if bundle:urls.append(bundle)
- for url in urls:
+ for url in dict.fromkeys(urls):
+  if not url.startswith((SITE+'/', 'https://raw.githubusercontent.com/chameleonjp-lab/')):
+   raise ValueError('Unapproved release origin for '+key)
   r=subprocess.run(['curl','-q','--proto','=https','-fsS','--retry','2','--retry-delay','2','--max-time','45','--max-filesize','30000000','-o',str(out),'-w','%{http_code}',url],capture_output=True)
   if r.returncode or r.stdout!=b'200':continue
   raw=out.read_bytes()
   data=guide_bytes(raw) if key==GUIDE else raw
+  if key==LAB+'/inubo-ranking.html':
+   data=raw.replace(b'</head>',b'<meta name="lab-public-statistics" content="1">\n</head>',1)
   if key==LAB+'/ranking.html' and url==LAB_RANKING_URL:
    # Reproduce exactly the public statistics build, then check the manifest below.
    meta=b'<meta name="lab-public-statistics" content="1">\n'
@@ -230,6 +300,9 @@ def fetch(key,root,expected):
    data=recover_published(key,data)
    if data is None:continue
   elif url==previous:data=before_render(key,data)
+  elif url==canonical and key!=GUIDE:
+   data=canonical_source(key,data,expected)
+   if data is None:continue
   if key==LAB+'/index.html' and url.startswith('https://raw.githubusercontent.com/'):
    # Match Lab's statistics build. Never serve a live database client here.
    data=raw.replace(b'<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',b'',1)

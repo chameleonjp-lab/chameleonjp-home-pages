@@ -57,7 +57,7 @@ class Refresh(TestCase):
         self.assertRaises(ValueError, select, first, bytes_of(d), now=when)
 
     def test_lab_source_requires_a_matching_publication_receipt(self):
-        import refresh_counts as counts
+        import lab_source as counts
         from unittest.mock import patch
         data = bytes_of(fresh())
         receipt = dict(schema=1, repository=counts.REPOSITORY, run="12", attempt="1", head="a"*40,
@@ -70,6 +70,23 @@ class Refresh(TestCase):
                              ("generated_at", "other"), ("run", "invalid")]:
                 with patch.dict(receipt, {key:bad}):
                     self.assertRaises(ValueError, counts.read_public, UPSTREAM)
+
+    def test_count_only_refresh_and_public_confirmation(self):
+        from hashlib import sha256
+        from lab_source import counts_due
+        from refresh_counts import verify_live
+        new = bytes_of(fresh())
+        self.assertTrue(counts_due(fetch=lambda url: BASE if url==PUBLISHED else new, now=NOW))
+        self.assertFalse(counts_due(fetch=lambda url:new, now=NOW))
+        self.assertFalse(counts_due(fetch=lambda url:new if url==PUBLISHED else BASE, now=NOW))
+        bad = fresh()
+        bad["stats"]["usagi_no_hoshihiroi"] = {"total_play_count":-1}
+        with self.assertRaises(ValueError):
+            counts_due(fetch=lambda url:BASE if url==PUBLISHED else bytes_of(bad), now=NOW)
+        digest = sha256(new).hexdigest()
+        replies = iter([BASE, new])
+        verify_live(digest, fetch=lambda url:next(replies), delays=(0,0))
+        self.assertRaises(ValueError, verify_live, digest, fetch=lambda url:BASE, delays=(0,))
 
     def test_old_and_future_unusable(self):
         for t in (NOW-timedelta(hours=4),NOW+timedelta(minutes=2)):

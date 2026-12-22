@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       spinner: ${{ steps.spinner.outputs.digest }}
+      counts: ${{ steps.counts.outputs.counts }}
       uploaded: ${{ steps.upload.outcome == 'success' }}
       game: ${{ steps.plan.outputs.game }}
       home: ${{ steps.plan.outputs.home }}
@@ -121,6 +122,7 @@ jobs:
           python3 release/test_catalog.py
           python3 release/catalog.py
       - name: Refresh only the verified Lab public counts
+        id: counts
         if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
         run: python3 release/refresh_counts.py _site
       - name: Bind the Lab statistics reader to the same origin
@@ -189,3 +191,7 @@ jobs:
         env:
           EXPECTED: ${{ needs.check.outputs.spinner }}
         run: python3 release/head_spinner.py verify "$EXPECTED"
+      - name: Confirm the deployed Lab snapshot matches the verified package
+        env:
+          COUNTS: ${{ needs.check.outputs.counts }}
+        run: python3 release/refresh_counts.py verify "$COUNTS"
