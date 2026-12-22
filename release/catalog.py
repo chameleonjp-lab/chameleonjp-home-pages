@@ -123,6 +123,10 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
             and pairs == [(current[story_hidden.CATALOG], kubitori_card.TITLED)] * 2):
         return
+    from counts_browser_origin import AFTER as STATS_DIRECTORY
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [(current[story_hidden.CATALOG], STATS_DIRECTORY)] * 2):
+        return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
     staged = sha256((root / 'head_spinner/release.json').read_bytes()).hexdigest()
