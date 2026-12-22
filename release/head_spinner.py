@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 REPO = 'chameleonjp-lab/head_spinner'
 SITE = 'https://chameleonjp.com/head_spinner/'
@@ -22,7 +22,7 @@ PATH = re.compile(r'(?:index\.html|style\.css|(?:assets|src)/(?:[a-zA-Z0-9_@-][a
 
 
 def read(url):
-    with urlopen(url, timeout=20) as response:
+    with build_opener(NoRedirect()).open(url, timeout=20) as response:
         if response.geturl() != url:
             raise ValueError('Unexpected redirect for ' + url)
         return response.read()
