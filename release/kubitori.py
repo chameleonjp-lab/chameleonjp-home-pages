@@ -179,6 +179,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     def match(item):
         url, key, expected = item
         data, mime = fetch(url)
+        if story and key == DIRECTORY:
+            from counts_browser_origin import restore_title_version
+            data = restore_title_version(data)
         required = types.get(Path(key).suffix)
         if digest(data) != expected or (required and mime not in required):
             raise ValueError('Public content or type mismatch for ' + url)
