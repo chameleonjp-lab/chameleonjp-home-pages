@@ -573,5 +573,41 @@ class RunningFarmerCard(TestCase):
                     self.assertRaises(ValueError, k.check_live, fetch, listed=True)
 
 
+class StoryRelease(TestCase):
+    def test_approved_manifest_and_exact_scope(self):
+        import amayadori as story
+        rev, files = story.manifest()
+        inventory = {story.PREFIX + k: v for k, v in files.items()}
+        inventory['other/a'] = 'unchanged'
+        for bad in ({'index.html': 'changed'}, {'sample22.html': 'extra'}):
+            invalid = {**inventory, **{story.PREFIX + k: v for k, v in bad.items()}}
+            self.assertRaises(ValueError, story.check_additions, invalid)
+        story.check_additions(inventory)
+        self.assertEqual(inventory, {'other/a': 'unchanged'})
+
+    def test_archive_is_verified_before_writing(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        import amayadori as story
+        rev = 'a' * 40
+        base = story.NAME + '-' + rev + '/dist/'
+        html = ('rel="canonical" href="{0}" property="og:url" content="{0}" '
+                'property="og:image" content="{0}art/share.jpg" '
+                'name="twitter:image" content="{0}art/share.jpg" class="warm"').format(story.SITE).encode()
+        def archive(rows):
+            buf = BytesIO()
+            with ZipFile(buf, 'w') as f:
+                f.writestr('other/docs/private.txt', b'never published')
+                for k, body in rows.items():
+                    f.writestr(base + k, body)
+            return buf.getvalue()
+        approved = {'index.html': html}
+        files = {k: story.digest(v) for k, v in approved.items()}
+        self.assertEqual(story.verified_files(archive(approved), rev, files), approved)
+        for bad in ({}, {'index.html': html+b'x'}, {**approved, '../index.html': b'x'},
+                    {**approved, 'verify22.html': b'no'}):
+            self.assertRaises(ValueError, story.verified_files, archive(bad), rev, files)
+
+
 if __name__ == '__main__':
     main()

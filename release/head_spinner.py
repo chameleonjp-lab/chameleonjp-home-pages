@@ -202,8 +202,10 @@ if __name__ == '__main__':
         # The Pages post-deployment step also covers direct site pushes.
         # Keep independent scheduled spinner updates on their existing path.
         if os.environ.get('GITHUB_EVENT_NAME') == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
-            from kubitori import verify_live
-            verify_live()
+            import amayadori
+            import kubitori
+            kubitori.verify_live()
+            amayadori.verify_live()
     else:
         sha, previous = target()
         if sys.argv[1] == 'package':
