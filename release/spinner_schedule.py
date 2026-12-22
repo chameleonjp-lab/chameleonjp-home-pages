@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
 import head_spinner as spinner
+from lab_source import counts_due
 
 HOME_URL = 'https://github.com/chameleonjp-lab/chameleonjp-home-pages.git'
 HOME_BRANCH = 'refs/heads/gh-pages'
@@ -166,6 +167,8 @@ def plan(event, ref, checkout, wanted_game='', wanted_home='', delays=(0, 5, 10,
         return outcome, game, home
     manifest = live_receipt(game)
     published = manifest is not None and has_public_receipt(game, home, manifest)
+    if published and event in {'watch', 'workflow_dispatch'} and counts_due():
+        published = False
     if not current(game, home):
         return 'stale', game, home
     return ('already-verified' if published else 'ready'), game, home

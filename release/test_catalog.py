@@ -430,6 +430,24 @@ class PreviousBundles(TestCase):
             self.assertIsNone(p.restore_bundle(key, current + b'x', digest(source)))
             self.assertIsNone(p.restore_bundle('inubo/assets/other.js', current, digest(source)))
 
+    def test_no_legacy_network_request_even_when_every_source_is_unavailable(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from types import SimpleNamespace
+        from urllib.parse import urlsplit
+        import publish as p
+        hosts = set()
+        def offline(args, **kwargs):
+            url = urlsplit(args[-1])
+            self.assertEqual(url.scheme, 'https')
+            self.assertIn(url.netloc, {'chameleonjp.com', 'raw.githubusercontent.com'})
+            hosts.add(url.netloc)
+            return SimpleNamespace(returncode=22, stdout=b'404')
+        with TemporaryDirectory() as root, redirect_stdout(StringIO()), patch.object(p.subprocess, 'run', offline):
+            for key, expected in p.readlist().items():
+                p.fetch(key, Path(root), expected)
+        self.assertEqual(hosts, {'chameleonjp.com', 'raw.githubusercontent.com'})
+
     def test_recover_only_from_canonical_origin_with_exact_hash(self):
         import publish as p
         from lab_update import digest
