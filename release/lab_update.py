@@ -83,6 +83,8 @@ def guide_for_render(data):
 
 
 def guide_bytes(data):
+    from amayadori_lab import unlisted_guide
+    data = unlisted_guide(data)
     if b'id="title-kubitori_hyakushou"' in data:
         from kubitori_card import original_guide
         data = original_guide(data)
