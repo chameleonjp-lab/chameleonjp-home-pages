@@ -1,0 +1,56 @@
+{
+  "chameleonjp_lab/lab-catalog.js": {
+    "before": "911af2b3b715c679f36db8e7d00af82549fdbd9a7bcc180be779eaaf426903af",
+    "served": "5341c76375bbc9084b3a8e183b410e0d2bcf1d34e6509e74baec7fb317b31430",
+    "edits": [
+      [
+        "    \"songen_wo_kakeyouka3\"\n",
+        "    \"songen_wo_kakeyouka3\",\n    \"inu_to_amayadori\"\n"
+      ],
+      [
+        "    slug: \"inu_to_amayadori\",\n    title: \"とある村で犬を雨宿りさせる事になった\",\n    url: \"https://chameleonjp.com/inu_to_amayadori/\",\n    description: \"雨の日、うちの玄関に黒い犬が1匹。小さな山の村で、犬と過ごす3日間。\",\n    releaseDate: \"2026-12-22\",\n    displayOrder: 79,\n    isActive: true,\n    playOnly: true\n  }, {\n",
+        ""
+      ],
+      [
+        "    story: { label: \"物語\", symbol: \"☂\", games: [\"inu_to_amayadori\"] },\n",
+        ""
+      ]
+    ]
+  },
+  "chameleonjp_lab/index.html": {
+    "before": "6fa257f92b285ba6a162a2aa751ae5a1a09f7138adda0d376b50f3bd94a3be12",
+    "served": "0374938608da36e8e4063381fabd962d8d1619a53ef81878f3b59ce0b33f8f88",
+    "edits": [
+      [
+        "  <link rel=\"preload\" href=\"./lab-catalog.js?v=911af2b3b715\" as=\"script\" />\n",
+        "  <link rel=\"preload\" href=\"./lab-catalog.js?v=5341c76375bb\" as=\"script\" />\n"
+      ],
+      [
+        "  <script src=\"./lab-catalog.js?v=911af2b3b715\"></script>\n",
+        "  <script src=\"./lab-catalog.js?v=5341c76375bb\"></script>\n"
+      ],
+      [
+        "      [\"inu_to_amayadori/\", \"art/share.jpg\"],\n",
+        ""
+      ]
+    ]
+  },
+  "chameleonjp_lab/games.html": {
+    "before": "60a75e14ad97270a60184b6225ccd426189d363aac5831fde8a3729ed1bcc242",
+    "served": "6be2c0f5fee8f5161c1291389145fd18a24220f6d7894cab9ad23a0107a79dbd",
+    "edits": [
+      [
+        "  <script defer src=\"./i18n/games-3.js?v=8035cf2f3e3b\"></script>\n",
+        "  <script defer src=\"./i18n/games-3.js?v=20261202-mojisu\"></script>\n"
+      ],
+      [
+        "      <a href=\"#story\">物語</a>\n",
+        ""
+      ],
+      [
+        "    <section aria-labelledby=\"story\">\n      <h2 id=\"story\">物語</h2>\n      <ul>\n        <li itemprop=\"mentions\" itemscope itemtype=\"https://schema.org/VideoGame\">\n          <h3 id=\"title-inu_to_amayadori\"><a itemprop=\"url\" href=\"https://chameleonjp.com/inu_to_amayadori/\"><img class=\"guide-cover\" itemprop=\"image\" src=\"https://chameleonjp.com/inu_to_amayadori/art/share.jpg\" width=\"1200\" height=\"630\" alt=\"\" loading=\"lazy\" decoding=\"async\" /><span itemprop=\"name\">とある村で犬を雨宿りさせる事になった</span></a></h3>\n          <p itemprop=\"description\">雨の日、うちの玄関に黒い犬が1匹。小さな山の村で、犬と過ごす3日間。</p>\n        </li>\n      </ul>\n    </section>\n",
+        ""
+      ]
+    ]
+  }
+}

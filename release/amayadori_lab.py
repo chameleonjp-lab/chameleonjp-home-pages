@@ -57,15 +57,17 @@ def pair():
 def verify_live(fetch=public_file):
     required = {'https://chameleonjp.com/' + k: meta['served'] for k, meta in manifest().items()}
     # Two shared paths now include the verified Running Farmer counter.
-    from kubitori_counts import SENDER, BATCHED, COUNTED
+    from kubitori_counts import SENDER, BATCHED
+    from story_hidden import PUBLIC
     required['https://chameleonjp.com/' + SENDER] = BATCHED
-    required['https://chameleonjp.com/' + DIRECTORY] = COUNTED
-    required['https://chameleonjp.com/' + BASE] = COUNTED
+    required.update({'https://chameleonjp.com/' + k: value for k, value in PUBLIC.items()})
+    required['https://chameleonjp.com/' + BASE] = PUBLIC[DIRECTORY]
+    required['https://chameleonjp.com/' + CATALOG + '?v=' + PUBLIC[CATALOG][:12]] = PUBLIC[CATALOG]
     for wait in (0, 5, 15, 30):
         time.sleep(wait)
         try:
             if all(digest(fetch(url)[0]) == value for url, value in required.items()):
-                print('Verified Amayadori listing, translations and play receiver')
+                print('Verified story withdrawal, translations and play receiver')
                 return
         except (ValueError, OSError, subprocess.SubprocessError):
             pass

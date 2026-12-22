@@ -527,6 +527,18 @@ class RunningFarmer(TestCase):
 
 
 class RunningFarmerCard(TestCase):
+    def test_unlisted_story_keeps_the_other_cards_and_counter(self):
+        import story_hidden as hidden
+        import kubitori_counts as counts
+        self.assertEqual(hidden.PUBLIC[hidden.GUIDE], counts.PINS[hidden.GUIDE]['before'])
+        pins = {**hidden.PUBLIC, counts.SENDER: counts.BATCHED}
+        for key in hidden.PUBLIC:
+            self.assertRaises(ValueError, hidden.check, {**pins, key: hidden.BEFORE[key]})
+        hidden.check(pins)
+        counts.check(pins)
+        self.assertEqual(pins[counts.SENDER], counts.PINS[counts.SENDER]['served'])
+        self.assertEqual(pins[hidden.DIRECTORY], counts.LISTED)
+
     def test_batch_sender_and_card_are_one_release(self):
         import kubitori_counts as counts
         self.assertRaises(ValueError, counts.sender, b'unapproved sender')
