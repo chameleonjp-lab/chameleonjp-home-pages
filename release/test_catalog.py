@@ -500,6 +500,21 @@ class RunningFarmer(TestCase):
             scores.check(table)
             self.assertEqual(table, keep)
 
+    def test_farmer_models_keep_the_title_release_and_reject_stale_modules(self):
+        import kubitori as k
+        _, before = k.title_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.MODEL_REV)
+        self.assertEqual(set(before), set(after))
+        changed = {key for key in before if before[key] != after[key]}
+        self.assertEqual(changed, {'src/models/farmer.mjs', 'src/models/horse.mjs',
+                                   'src/render/lighting.mjs'})
+        for key in changed:
+            pins = {k.PREFIX + name: value for name, value in after.items()}
+            pins[k.DIRECTORY] = k.SERVED
+            pins[k.PREFIX + key] = before[key]
+            self.assertRaises(ValueError, k.check_additions, pins)
+
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
         import kubitori as k
         files = {'index.html': (b'html', b'text/html'),
