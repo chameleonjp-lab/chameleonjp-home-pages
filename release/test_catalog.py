@@ -455,6 +455,32 @@ class PreviousBundles(TestCase):
 
 
 class RunningFarmer(TestCase):
+    def test_score_links_keep_metadata_separate_and_lead_to_the_game(self):
+        import kubitori_scores as scores
+        for key in scores.SAMPLES:
+            page = scores.page(key).decode()
+            url = scores.BASE + key
+            self.assertIn(f'property="og:url" content="{url}.html"', page)
+            for tag in ('property="og:image"', 'name="twitter:image"'):
+                self.assertIn(f'{tag} content="{url}.jpg"', page)
+            self.assertIn('location.replace("../")', page)
+            self.assertNotIn('share.jpg', page)
+        self.assertIn('617 m · 回避 37 回', scores.page('617-37').decode())
+        self.assertIn('1,000 m · 回避 66 回', scores.page('clear').decode())
+        for key in ('../index', '2-1.html', '13/0', '0-0"'):
+            self.assertRaises(ValueError, scores.page, key)
+
+    def test_score_assets_require_both_input_and_output_pins(self):
+        import kubitori_scores as scores
+        self.assertRaises(ValueError, list, scores.cards(b'unverified'))
+        self.assertRaises(ValueError, scores.check, {scores.PREFIX + 'clear.jpg': '0' * 64})
+        keep = {'other/index.html': 'unrelated'}
+        part = {scores.PREFIX + '13-0.jpg': scores.SAMPLES['13-0']}
+        with patch.object(scores, 'INVENTORY', catalog.catalog(part)):
+            table = {**part, **keep}
+            scores.check(table)
+            self.assertEqual(table, keep)
+
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
         import kubitori as k
         files = {'index.html': (b'html', b'text/html'),

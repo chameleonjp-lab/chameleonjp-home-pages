@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 
+import kubitori_scores as scores
 from lab_update import COUNT_ONLY_SERVED, DIRECTORY, digest
 
 PREFIX = 'kubitori_hyakushou/'
@@ -59,7 +60,9 @@ def manifest():
         raise ValueError('Unexpected base for the Running Farmer share update')
     if not LABEL_FILES.keys() <= files.keys():
         raise ValueError('Unexpected Running Farmer label paths')
-    return LABEL_REV, {**files, **SHARE_FILES, **LABEL_FILES}
+    if not all(PATH.fullmatch(path) for path in scores.FILES):
+        raise ValueError('Unexpected Running Farmer score path')
+    return scores.REV, {**files, **SHARE_FILES, **LABEL_FILES, **scores.FILES}
 
 
 def download(url):
@@ -141,9 +144,10 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision == LABEL_REV:
-        checks += [(SITE + key + '?v=x1', key, expected)
-                   for key, expected in SHARE_FILES.items() if key != 'index.html']
+    if revision == scores.REV:
+        checks += [(SITE + key + '?v=score1', key, files[key])
+                   for key in SHARE_FILES if key != 'index.html']
+        checks.extend(scores.public_checks())
 
     def match(item):
         url, key, expected = item
@@ -157,8 +161,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         verified = list(pool.map(match, checks))
     if story and fetch is public_file:
         counts.probe_public_count(verified[1])
-    if revision == LABEL_REV:
-        print('Verified Running Farmer X share page, modules and stylesheet including ?v=x1')
+    if revision == scores.REV:
+        print('Verified Running Farmer X sharing including ?v=score1 and score HTML/JPEG pairs for',
+              ', '.join(scores.SAMPLES))
     if listed:
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')
         if mime != b'text/html':

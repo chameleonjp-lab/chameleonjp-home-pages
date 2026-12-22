@@ -10,6 +10,7 @@ import amayadori
 import amayadori_lab
 import kubitori_card
 import kubitori_counts
+import kubitori_scores
 import story_hidden
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
@@ -67,6 +68,7 @@ def verify(root, expected, head, *, farmer=False, story=False):
         amayadori.check_additions(outside)
     if farmer:
         kubitori_card.check(root, outside)
+        kubitori_scores.check(outside)
         kubitori.check_additions(outside)
     if catalog(outside) != OUTSIDE:
         raise ValueError('Unapproved change outside Head Spinner: ' + catalog(outside))
@@ -148,6 +150,7 @@ def require_listable(root, *, listed=True):
 def stage_games(root):
     # The second directory patch is pinned to the result of the first one.
     kubitori.install(root)
+    kubitori_scores.install(root, kubitori.download)
     kubitori_card.install(root)
     amayadori.install(root)
     amayadori_lab.install(root)
