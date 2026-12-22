@@ -65,6 +65,15 @@ DIRECT_FILES = {
 }
 
 
+TITLE_FILES = {
+    'index.html': '4a7ec9a52c9dcb0aa3892712bd39446b370b95662dacb0fa21b4b532d0efe809',
+    'src/app.mjs': '82aedd16ae50880495547b4a2e5899a7b5ccc7004e25c9ff72f7d9c61646d62f',
+    'src/i18n/index.mjs': 'c285d93e93c54b772eaed05af35d6c3e85e94f14ec91b20cb147e1584bedfcf4',
+    'src/ui/share.mjs': '2554a27baf691947a76111be1bab26aa05aeb28787cc18f1c97e5f5f87c27040',
+    'assets/images/share.jpg': '790390fefd49296d989bfcd701778675ff39c0d5e676f7daa82c8f43de73b167',
+}
+
+
 def manifest():
     parent, files = counter_manifest()
     if parent != 'fee2eb4d849471f1adfab87f5597307edff3b216' or not SHARE_FILES.keys() <= files.keys():
@@ -75,7 +84,10 @@ def manifest():
         raise ValueError('Unexpected Running Farmer score path')
     if not DIRECT_FILES.keys() <= scores.FILES.keys():
         raise ValueError('Unexpected Running Farmer X composer paths')
-    return DIRECT_REV, {**files, **SHARE_FILES, **LABEL_FILES, **scores.FILES, **DIRECT_FILES}
+    previous = {**files, **SHARE_FILES, **LABEL_FILES, **scores.FILES, **DIRECT_FILES}
+    if not TITLE_FILES.keys() <= previous.keys():
+        raise ValueError('Unexpected Running Farmer title paths')
+    return scores.TITLE_REV, {**previous, **TITLE_FILES}
 
 
 def download(url):
@@ -105,9 +117,10 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
+    preview = IMAGE + ('?v=title1' if revision == scores.TITLE_REV else '')
     if any(s.encode() not in data['index.html'] for s in (
-            f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{IMAGE}"',
-            f'name="twitter:image" content="{SITE}{IMAGE}"')):
+            f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
+            f'name="twitter:image" content="{SITE}{preview}"')):
         raise ValueError('Incorrect Running Farmer sharing URL')
     game = root / PREFIX
     game.mkdir()
@@ -151,15 +164,16 @@ def check_live(fetch=public_file, *, listed=False, story=False):
               ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
     if story:
         import kubitori_counts as counts
-        checks[1] = (checks[1][0], DIRECTORY, counts.FRESH)
+        checks[1] = (checks[1][0], DIRECTORY, kubitori_card.TITLED)
         types['.js'] = types['.mjs']
         checks.append(('https://chameleonjp.com/' + counts.SENDER + '?v=kubitori1', counts.SENDER, counts.BATCHED))
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision == DIRECT_REV:
-        checks += [(SITE + key + '?v=direct1', key, files[key])
-                   for key in DIRECT_FILES if key != 'index.html']
+    if revision == scores.TITLE_REV:
+        for suffix, keys in [('direct1', ['styles/language.css', 'src/i18n/share.mjs']),
+                             ('title1', ['src/app.mjs', 'src/ui/share.mjs', IMAGE])]:
+            checks += [(SITE + key + '?v=' + suffix, key, files[key]) for key in keys]
         checks.extend(scores.public_checks())
 
     def match(item):
@@ -173,9 +187,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     with ThreadPoolExecutor(5) as pool:
         verified = list(pool.map(match, checks))
     if story and fetch is public_file:
-        counts.probe_public_count(verified[1])
-    if revision == DIRECT_REV:
-        print('Verified Running Farmer X sharing including ?v=direct1 and score HTML/JPEG pairs for',
+        counts.probe_public_count(kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True))
+    if revision == scores.TITLE_REV:
+        print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
         guide, mime = fetch('https://chameleonjp.com/chameleonjp_lab/games.html')

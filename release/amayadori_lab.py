@@ -64,10 +64,18 @@ def verify_live(fetch=public_file):
     required['https://chameleonjp.com/' + DIRECTORY] = FRESH
     required['https://chameleonjp.com/' + BASE] = FRESH
     required['https://chameleonjp.com/' + CATALOG + '?v=' + PUBLIC[CATALOG][:12]] = PUBLIC[CATALOG]
+    def matches(url, value):
+        from kubitori_card import title_edit
+        data = fetch(url)[0]
+        key = url.removeprefix('https://chameleonjp.com/')
+        if key in (BASE, DIRECTORY, GUIDE):
+            data = title_edit(GUIDE if key == GUIDE else DIRECTORY, data, reverse=True)
+        return digest(data) == value
+
     for wait in (0, 5, 15, 30):
         time.sleep(wait)
         try:
-            if all(digest(fetch(url)[0]) == value for url, value in required.items()):
+            if all(matches(url, value) for url, value in required.items()):
                 print('Verified story withdrawal, translations and play receiver')
                 return
         except (ValueError, OSError, subprocess.SubprocessError):

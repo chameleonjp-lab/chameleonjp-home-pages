@@ -6,7 +6,10 @@ import kubitori
 from lab_update import CARD, DIRECTORY, GUIDE, GUIDE_SERVED, SLOT, digest
 
 LISTED = '2f3907cb4d3b8c49cc4a8115ff2783d780a94f55890fada063da8335c3948d24'
-TITLE = '首取り百姓'
+TITLE = '首獲り百姓'
+TITLED = '50288f8efac2fea1d27d7a7f3aae71c7946ff10947a87ac806730db87955d2f0'
+# Build the pinned older layers first, then update only this listing.
+ARCHIVE_TITLE = '首取り百姓'
 # Same locale order as LabI18n and the game.
 DESCRIPTIONS = [
     '丸腰の百姓が関ヶ原を駆け抜ける。前転、ジャンプ、後退で矢や騎馬をかわし、1,000m先の敵本陣を目指せ！',
@@ -25,11 +28,11 @@ DESCRIPTIONS = [
     'Vào vai nông dân tay không băng qua Sekigahara. Lăn, nhảy và lùi để tránh tên và kỵ binh trên đường tới trại địch cách 1.000 m!',
     'สวมบทชาวนามือเปล่าวิ่งฝ่าสมรภูมิเซกิงาฮาระ กลิ้ง กระโดด และถอยหลบลูกธนูกับทหารม้า เพื่อไปให้ถึงค่ายศัตรูที่อยู่ห่างออกไป 1,000 เมตร!'
 ]
-ROWS = [[TITLE] + ['Running Farmer'] * 14, DESCRIPTIONS]
+ROWS = [[ARCHIVE_TITLE] + ['Running Farmer'] * 14, DESCRIPTIONS]
 WORDS = ('\n  <script>window.LabI18nRows = (window.LabI18nRows || []).concat('
          + json.dumps(ROWS, ensure_ascii=False).replace('<', r'\u003c') + ');</script>').encode()
 ENTRY = f'''        <li itemprop="mentions" itemscope itemtype="https://schema.org/VideoGame">
-          <h3 id="title-kubitori_hyakushou"><a itemprop="url" href="{kubitori.SITE}"><img class="guide-cover" itemprop="image" src="{kubitori.SITE}{kubitori.IMAGE}" width="1200" height="630" alt="" loading="lazy" decoding="async" /><span itemprop="name">{TITLE}</span></a></h3>
+          <h3 id="title-kubitori_hyakushou"><a itemprop="url" href="{kubitori.SITE}"><img class="guide-cover" itemprop="image" src="{kubitori.SITE}{kubitori.IMAGE}" width="1200" height="630" alt="" loading="lazy" decoding="async" /><span itemprop="name">{ARCHIVE_TITLE}</span></a></h3>
           <p itemprop="description">{escape(DESCRIPTIONS[0])}</p>
         </li>
 '''.encode()
@@ -50,6 +53,8 @@ def guide(data):
 def original_guide(data):
     # games.html is also an input on future releases. Only accept our exact
     # additions in their exact positions on top of the reviewed guide.
+    if TITLE.encode() in data:
+        data = title_edit(GUIDE, data, reverse=True)
     base = data.replace(ENTRY, b'', 1).replace(WORDS, b'', 1)
     if guide(base) != data:
         raise ValueError('Unexpected Running Farmer guide')
@@ -60,7 +65,7 @@ def directory(data):
     if digest(data) != kubitori.SERVED:
         raise ValueError('Unexpected directory before Running Farmer')
     data = after(data, b'</title>', WORDS)
-    item = dict(slug='kubitori_hyakushou', title=TITLE, url=kubitori.SITE,
+    item = dict(slug='kubitori_hyakushou', title=ARCHIVE_TITLE, url=kubitori.SITE,
                 description=DESCRIPTIONS[0], releaseDate='2026-12-22',
                 displayOrder=79, isActive=True, playOnly=True)
     payload = json.dumps(item, ensure_ascii=False).replace('<', r'\u003c')
@@ -107,7 +112,43 @@ def install(root):
 def check(root, outside):
     from amayadori_lab import unlisted_guide
     page = unlisted_guide((root / GUIDE).read_bytes())
+    if TITLE.encode() in page:
+        page = title_edit(GUIDE, page, reverse=True)
     if outside.get(DIRECTORY) != LISTED or outside.get(GUIDE) != digest(page):
         raise ValueError('Unexpected Lab upload')
     outside[GUIDE] = digest(original_guide(page))
     outside[DIRECTORY] = kubitori.SERVED
+
+
+def title_edit(key, body, *, reverse=False):
+    """Reversible so all earlier inventory checks still see their exact bytes."""
+    if key == GUIDE:
+        markers = [WORDS, ENTRY]
+    elif key == DIRECTORY:
+        markers = [WORDS, kubitori.ROW, f'"title": "{ARCHIVE_TITLE}"'.encode(),
+                   f'"#{ARCHIVE_TITLE}"'.encode()]
+    else:
+        raise ValueError('Unexpected Running Farmer title path')
+    for old in markers:
+        new = old.replace(ARCHIVE_TITLE.encode(), TITLE.encode())
+        new = new.replace(b'assets/images/share.jpg"', b'assets/images/share.jpg?v=title1"')
+        if reverse:
+            old, new = new, old
+        if body.count(old) != 1 or new in body:
+            raise ValueError('Missing or ambiguous title in ' + key)
+        body = body.replace(old, new, 1)
+    return body
+
+
+def install_title(root):
+    for key in (DIRECTORY, GUIDE):
+        path = root / key
+        path.write_bytes(title_edit(key, path.read_bytes()))
+
+
+def check_title(root, outside):
+    for key in (DIRECTORY, GUIDE):
+        current = (root / key).read_bytes()
+        if digest(current) != outside.get(key):
+            raise ValueError('Unexpected Running Farmer title inventory')
+        outside[key] = digest(title_edit(key, current, reverse=True))
