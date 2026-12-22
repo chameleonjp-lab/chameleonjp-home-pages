@@ -75,3 +75,9 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 * 比較ジョブで従来処理が取得した統計 ad3811512770e867589669f1cd9b17574d6867d2fee14927d86200c59b30211d
 
 この配信は --preserve-stats で新ドメインの承認済み統計を維持し、既存の構造検査にも通す。対象外カタログの検査から統計を除外しない。別途統計を更新するときにはこの固定値と対象外全件を再審査する。比較用アーカイブは期限付きのため継続検査はダウンロードに依存しない。
+
+## うさぎの星拾い
+
+[うさぎの星拾い](https://chameleonjp.com/usagi_no_hoshihiroi/) は作品のURLで直接公開します。実験場の掲載や集計は変更しません。release/usagi.json には作品のコミットと、index.html・assets・src・styles・vendor・licenses の各ファイルの SHA-256 を指定します。更新時は作品で `npm run text` とローカル配信上の `npm run check` を実行し、共有画像と遊び方を確認します。
+
+公開側では `python3 -B release/test_catalog.py` で検査します。配信時は固定版のアーカイブから照合済みファイルだけを配置し、公開後は入口・共有用JPEG・主要なスクリプトと素材の内容を照合します。
