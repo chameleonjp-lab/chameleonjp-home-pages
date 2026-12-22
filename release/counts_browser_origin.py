@@ -40,6 +40,8 @@ def transform(body):
     return out
 
 def restore_title_version(body):
+    from usagi_lab import original
+    body = original(DIRECTORY, body)
     version = digest(body)
     if version == BEFORE:
         return body
@@ -79,3 +81,5 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("usage: counts_browser_origin.py STAGING_DIR")
     apply(sys.argv[1])
+    import usagi_lab
+    usagi_lab.stage(Path(sys.argv[1]))

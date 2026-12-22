@@ -69,6 +69,9 @@ def verify_live(fetch=public_file):
         from kubitori_card import title_edit
         data = fetch(url)[0]
         key = url.removeprefix('https://chameleonjp.com/')
+        if key in (GUIDE, SENDER):
+            from usagi_lab import original
+            data = original(key, data)
         if key in (BASE, DIRECTORY):
             from counts_browser_origin import restore_title_version
             versions.add(digest(data))
@@ -90,6 +93,8 @@ def verify_live(fetch=public_file):
 
 
 def unlisted_guide(body):
+    from usagi_lab import original
+    body = original(GUIDE, body)
     if b'id="title-inu_to_amayadori"' not in body:
         return body
     meta = manifest()[GUIDE]

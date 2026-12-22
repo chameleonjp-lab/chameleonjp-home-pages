@@ -130,6 +130,10 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
             and pairs == [(current[story_hidden.CATALOG], STATS_DIRECTORY)] * 2):
         return
+    from usagi_lab import INDEX_HASH
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [(current[story_hidden.CATALOG], INDEX_HASH)] * 2):
+        return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
     staged = sha256((root / 'head_spinner/release.json').read_bytes()).hexdigest()
@@ -196,3 +200,5 @@ if __name__ == '__main__':
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True)
+    import usagi_lab
+    usagi_lab.stage(Path('_site'), preview=True)

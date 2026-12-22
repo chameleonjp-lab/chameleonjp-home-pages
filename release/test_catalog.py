@@ -745,6 +745,24 @@ class StoryListing(TestCase):
 
 
 class UsagiRelease(TestCase):
+    def test_lab_guide_round_trip_and_tampering(self):
+        import usagi_lab as u
+        import lab_update as lab
+        import kubitori_card as farmer
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + b'other works'
+        with patch.object(farmer, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
+            prior = farmer.guide(old)
+            guide = farmer.title_edit(lab.GUIDE, prior)
+            with patch.dict(u.story_hidden.PUBLIC, {lab.GUIDE: lab.digest(prior)}):
+                new = u.rewrite(lab.GUIDE, guide)
+                self.assertEqual(lab.guide_bytes(new), old)
+                self.assertEqual(new.count(b'id="title-usagi_no_hoshihiroi"'), 1)
+                self.assertRaises(ValueError, lab.guide_bytes, new.replace(b'share.jpg"', b'wrong.jpg"'))
+                self.assertRaises(ValueError, lab.guide_bytes, new + u.ENTRY.encode())
+        self.assertEqual(len(u.TITLES), 15)
+        self.assertEqual(len(u.DESCRIPTIONS), 15)
+
+
     def test_inventory(self):
         import usagi
         _, files = usagi.manifest()

@@ -210,6 +210,8 @@ if __name__ == '__main__':
             amayadori_lab.verify_live()
             amayadori.verify_live()
             usagi.verify_live()
+            import usagi_lab
+            usagi_lab.verify_live()
     else:
         sha, previous = target()
         if sys.argv[1] == 'package':

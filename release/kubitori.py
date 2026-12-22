@@ -179,6 +179,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     def match(item):
         url, key, expected = item
         data, mime = fetch(url)
+        if story and key == counts.SENDER:
+            from usagi_lab import original
+            data = original(key, data)
         if story and key == DIRECTORY:
             from counts_browser_origin import restore_title_version
             data = restore_title_version(data)
@@ -190,7 +193,9 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     with ThreadPoolExecutor(5) as pool:
         verified = list(pool.map(match, checks))
     if story and fetch is public_file:
-        counts.probe_public_count(kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True))
+        page = kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True)
+        counts.probe_public_count(page)
+        counts.probe_public_count(page, 'usagi_no_hoshihiroi')
     if revision == scores.TITLE_REV:
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
