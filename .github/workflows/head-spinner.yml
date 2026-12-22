@@ -9,6 +9,8 @@ on:
       - 'release/head_spinner.py'
       - 'release/spinner_schedule.py'
       - 'release/test_spinner_schedule.py'
+      - 'release/lab_source.py'
+      - 'release/review_candidate.py'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -17,6 +19,8 @@ on:
       - 'release/head_spinner.py'
       - 'release/spinner_schedule.py'
       - 'release/test_spinner_schedule.py'
+      - 'release/lab_source.py'
+      - 'release/review_candidate.py'
 
 permissions:
   contents: read
@@ -122,8 +126,8 @@ jobs:
             exit 1
           fi
           status=$(jq -ce \
-            --arg workflow ae374b445766aea2b3b918ea6a7296b25b385440 \
-            --arg helper 2295078f6f99499544f5ba7d7a2a5f5e1a3662ba '
+            --arg workflow 8fc6855d7015695519c1325bb0cc28a703ff671e \
+            --arg helper abe838097dc604ebd75e1162f75144d0b932d4aa '
             def inspect($path; $wanted):
               [.tree[] | select(.path == $path)] as $same
               | if ($same | length) == 0 then {state: "missing"}
