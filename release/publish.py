@@ -256,18 +256,11 @@ if __name__=='__main__':
   for key,(path,_) in PREVIOUS_GAME.items():
    assert hashlib.sha256(before_render(key,(Path('_site')/path).read_bytes())).hexdigest()==manifest[key],key
   from snapshot import include_snapshot
-  from review_snapshot import CURRENT, PRE_LISTING
-  # A spinner-only release must not advance the independently generated
-  # statistics snapshot. Preserve its validated published bytes (#43).
-  if sys.argv[1:] == ['--preserve-stats']:
-   source=SITE
-  else:
-   source=OLD
-  public=subprocess.check_output(['curl','-q','--proto','=https','-fsS','--retry','3','--max-time','25','--max-filesize','2097152',source+'/'+LAB+'/public-stats.json'])
-  # During the listing transition only, the domain still serves the exact
-  # pre-listing fallback. Never replace an unknown or newer fallback.
-  if source==SITE and hashlib.sha256(public).hexdigest()==PRE_LISTING:
-   public=(HERE/'lab-listing-stats.json').read_bytes()
+  from review_snapshot import CURRENT
+  # Keep the reviewed baseline for catalog.py's all-file comparison.
+  # The verified statistics-only step selects the live or newer data after
+  # that check and does not serve this fixture as a freshness signal.
+  public=(HERE/'lab-listing-stats.json').read_bytes()
   if hashlib.sha256(public).hexdigest()!=CURRENT:
    raise ValueError('Unreviewed public statistics snapshot')
   include_snapshot(public,'_site')

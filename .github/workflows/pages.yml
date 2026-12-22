@@ -78,6 +78,7 @@ jobs:
           ' .github/workflows/pages.yml .github/workflows/head-spinner.yml
           python3 release/test_spinner_schedule.py
           python3 release/test_catalog.py
+          python3 release/test_refresh_counts.py
           OFFLINE
       - name: Bind production build to its triggering revision
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/gh-pages'
@@ -118,6 +119,9 @@ jobs:
         run: |
           python3 release/test_catalog.py
           python3 release/catalog.py
+      - name: Refresh only the verified Lab public counts
+        if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
+        run: python3 release/refresh_counts.py _site
       - name: Reconfirm the pending upload uses the same verified pair
         id: upload-pair
         if: steps.plan.outputs.ready == 'true' && steps.spinner.outputs.digest != ''
