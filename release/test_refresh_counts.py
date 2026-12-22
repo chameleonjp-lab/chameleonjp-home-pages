@@ -39,6 +39,38 @@ class Refresh(TestCase):
         self.assertEqual(projected["stats"]["future-game"]["total_play_count"],7)
         self.assertEqual(projected["summary"]["total_plays"],d["summary"]["total_plays"])
 
+    def test_usagi_starts_at_zero_then_requires_period_and_cannot_disappear(self):
+        slug = "usagi_no_hoshihiroi"
+        d = fresh()
+        d["games"].append({**d["games"][0], "game_slug":slug, "game_url":f"https://chameleonjp.com/{slug}/"})
+        d["stats"][slug] = {"total_play_count":0}
+        first = select(BASE, bytes_of(d), now=NOW)
+        when = NOW + timedelta(minutes=1)
+        self.assertRaises(ValueError, select, first, bytes_of(fresh(when)), now=when)
+        d["generated_at"] = when.isoformat()
+        d["stats"][slug]["total_play_count"] = 2
+        self.assertRaises(ValueError, select, first, bytes_of(d), now=when)
+        d["monthly"].append({"game_slug":slug,"play_count":2})
+        result = json.loads(select(first, bytes_of(d), now=when))
+        self.assertEqual(result["stats"][slug], {"total_play_count":2})
+        d["stats"][slug]["player_count"] = 1
+        self.assertRaises(ValueError, select, first, bytes_of(d), now=when)
+
+    def test_lab_source_requires_a_matching_publication_receipt(self):
+        import refresh_counts as counts
+        from unittest.mock import patch
+        data = bytes_of(fresh())
+        receipt = dict(schema=1, repository=counts.REPOSITORY, run="12", attempt="1", head="a"*40,
+                       generated_at=NOW.isoformat(), sha256=counts.sha256(data).hexdigest())
+        def fetch(url):
+            return data if url == UPSTREAM else bytes_of(receipt)
+        with patch.object(counts, "download", side_effect=fetch):
+            self.assertEqual(counts.read_public(UPSTREAM), data)
+            for key, bad in [("sha256", "0"*64), ("repository", "other/lab"), ("head", "main"),
+                             ("generated_at", "other"), ("run", "invalid")]:
+                with patch.dict(receipt, {key:bad}):
+                    self.assertRaises(ValueError, counts.read_public, UPSTREAM)
+
     def test_old_and_future_unusable(self):
         for t in (NOW-timedelta(hours=4),NOW+timedelta(minutes=2)):
             with self.assertRaises(ValueError):

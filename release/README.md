@@ -78,6 +78,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## うさぎの星拾い
 
-[うさぎの星拾い](https://chameleonjp.com/usagi_no_hoshihiroi/) は作品のURLで直接公開します。実験場の掲載や集計は変更しません。release/usagi.json には作品のコミットと、index.html・assets・src・styles・vendor・licenses の各ファイルの SHA-256 を指定します。更新時は作品で `npm run text` とローカル配信上の `npm run check` を実行し、共有画像と遊び方を確認します。
+[うさぎの星拾い](https://chameleonjp.com/usagi_no_hoshihiroi/) は実験場のアクション欄と作品一覧から開けます。開始・やり直し・もう一度の操作ごとに新しいIDで1回を記録し、首獲り百姓と同じキューで送信します。実験場の詳細画面では集計時点の累計と作品速報を分け、ランキングや参加者数は表示しません。release/usagi.json には作品のコミットと、index.html・assets・src・styles・vendor・licenses の各ファイルの SHA-256 を指定します。更新時は作品で `npm run text` とローカル配信上の `npm run check` を実行し、共有画像と遊び方を確認します。
 
 公開側では `python3 -B release/test_catalog.py` で検査します。配信時は固定版のアーカイブから照合済みファイルだけを配置し、公開後は入口・共有用JPEG・主要なスクリプトと素材の内容を照合します。

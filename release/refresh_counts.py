@@ -5,6 +5,8 @@ authentication. Never fall back to a live database or auto-enroll games.
 """
 from datetime import datetime, timedelta, timezone
 import json
+from hashlib import sha256
+import re
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -72,25 +74,48 @@ def install(path, candidate, *, now=None):
         if temp is not None:
             temp.unlink(missing_ok=True)
 
-# This is the same official statistics source used by the previous Home
-# publisher. The browser continues to read only the new-domain file.
-UPSTREAM = "https://chameleonjp-lab.github.io/chameleonjp_lab/public-stats.json"
+# Lab publishes the full counts and receipt independently of its legacy Pages
+# deployment. The browser still reads only the reviewed same-origin projection.
+REPOSITORY = "chameleonjp-lab/chameleonjp_lab"
+SOURCE = f"https://raw.githubusercontent.com/{REPOSITORY}/lab-public-counts/"
+UPSTREAM = SOURCE + "public-stats.json"
+RECEIPT = SOURCE + "public-stats-receipt.json"
 PUBLISHED = "https://chameleonjp.com/chameleonjp_lab/public-stats.json"
 RELATIVE = Path("chameleonjp_lab/public-stats.json")
 
-def read_public(url):
+def download(url):
     from urllib.request import HTTPRedirectHandler, Request, build_opener
-    if url not in (UPSTREAM, PUBLISHED):
+    if url not in (UPSTREAM, RECEIPT, PUBLISHED):
         raise ValueError("Unexpected statistics origin")
     class NoRedirect(HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, hdrs, newurl):
             return None
     req=Request(url,headers={"Accept":"application/json","Cache-Control":"no-cache"})
     with build_opener(NoRedirect()).open(req,timeout=12) as response:
-        if response.status!=200 or response.geturl()!=url or response.headers.get_content_type()!="application/json":
+        allowed = {"application/json"} if url == PUBLISHED else {"text/plain", "application/json"}
+        if response.status!=200 or response.geturl()!=url or response.headers.get_content_type() not in allowed:
             raise ValueError("Unexpected public statistics response")
         data=response.read(2*1024*1024+1)
-    raw_document(data)
+    return data
+
+
+def read_public(url):
+    if url not in (UPSTREAM, PUBLISHED):
+        raise ValueError("Unexpected statistics input")
+    data = download(url)
+    doc = raw_document(data)
+    if url == UPSTREAM:
+        record = download(RECEIPT)
+        if len(record) > 2048:
+            raise ValueError("Unexpected statistics receipt size")
+        meta = json.loads(record.decode("utf-8"))
+        if (type(meta) is not dict or set(meta) != {"schema","repository","run","head","attempt","generated_at","sha256"}
+                or type(meta["schema"]) is not int or meta["schema"] != 1 or meta["repository"] != REPOSITORY
+                or not all(isinstance(meta[k], str) and re.fullmatch(pattern, meta[k]) for k, pattern in
+                           (("head", "[0-9a-f]{40}"), ("run", "[1-9][0-9]*"), ("attempt", "[1-9][0-9]*")))
+                or meta["generated_at"] != doc["generated_at"] or meta["sha256"] != sha256(data).hexdigest()):
+            raise ValueError("Lab statistics receipt mismatch")
+        print("Verified Lab counts from run", meta["run"], "at", meta["generated_at"])
     return data
 
 def for_release(stage, *, fetch=read_public, now=None):
@@ -130,7 +155,7 @@ def for_release(stage, *, fetch=read_public, now=None):
                   result["difference"])
     except (OSError, ValueError) as e:
         selected=live
-        # Only the two known endpoints are requested; never print response
+        # Only the approved endpoints are requested; never print response
         # bodies or send error details to another service.
         print("Counts refresh rejected; retained identical published bytes:",str(e))
     if selected == baseline:

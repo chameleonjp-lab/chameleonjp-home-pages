@@ -152,12 +152,13 @@ def check_fresh(outside):
     outside[DIRECTORY] = PUBLIC[DIRECTORY]
 
 
-def probe_public_count(page):
+def probe_public_count(page, slug='kubitori_hyakushou'):
     """Check the same public read as the detail view, without recording a play."""
     import json
     import re
     import subprocess
 
+    name = {'kubitori_hyakushou': 'Running Farmer', 'usagi_no_hoshihiroi': 'Usagi'}[slug]
     if digest(page) != FRESH:
         raise ValueError('Unexpected Running Farmer directory')
     key = re.search(rb'const SUPABASE_PUBLISHABLE_KEY = "(sb_publishable_[A-Za-z0-9_-]+)"', page)
@@ -168,7 +169,7 @@ def probe_public_count(page):
         response = subprocess.check_output([
             'curl', '-q', '--proto', '=https', '-fsSi', '--max-time', '10', '--max-filesize', '4096',
             '-H', 'apikey: ' + key[1].decode(), '-H', 'content-type: application/json',
-            '-H', 'Origin: https://chameleonjp.com', '--data', '{"p_game_slug":"kubitori_hyakushou"}',
+            '-H', 'Origin: https://chameleonjp.com', '--data', json.dumps({'p_game_slug': slug}),
             'https://mlpnjgezrnhdxsxolyzj.supabase.co/rest/v1/rpc/get_game_play_stats',
         ], timeout=12)
         headers, body = response.rsplit(b'\r\n\r\n', 1)
@@ -179,6 +180,6 @@ def probe_public_count(page):
         if type(total) is not int or total < 0:
             raise ValueError('Invalid total')
     except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
-        print('::warning::Running Farmer live count unavailable, check the snapshot fallback')
+        print(f'::warning::{name} live count unavailable, check the snapshot fallback')
         return
-    print('Verified Running Farmer public count API:', total, 'plays')
+    print(f'Verified {name} public count API:', total, 'plays')
