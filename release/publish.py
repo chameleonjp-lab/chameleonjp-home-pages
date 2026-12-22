@@ -95,6 +95,34 @@ def previous_bundle(key):
  path=key.replace('/index.html','/play.html')
  return SITE+'/'+path
 
+# Pre-migration source templates sometimes include both domains. Retain
+# these original canonical positions, checked against the pinned input hashes.
+CANONICAL_POSITIONS = {
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/ranking.js': (2, (0,)),
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/time-attack-result.js': (2, (0,)),
+ 'chameleol/v/0.1.0-12d470b4fd/src/ui/share.js': (2, (0,)),
+ 'goriragouu/src/play-start-handoff.js': (2, (0,)),
+ 'ikagetto/src/ranking/share.js': (3, (1,)),
+ 'iroate/js/lab-start-capture.js': (2, (0,)),
+ 'johba/index.html': (13, (9,)),
+ 'koroshine/index.html': (13, (9,)),
+ 'kanijan/index.html': (14, (10,)),
+ 'kuma_no_fpsagashi/index.html': (12, (7, 9)),
+ 'matigaimikke/common.js': (3, (0,)),
+ 'matigaimikke/index.html': (10, (7,)),
+ 'meoshi_wo_seisu/index.html': (16, (9, 12)),
+ 'mojisu_mahou/js/lab.js': (4, (1, 3)),
+ 'paripari/src/js/play-start-handoff.js': (2, (0,)),
+ 'saisupi/js/saisupi-config.js': (4, (1,)),
+ 'sandoicchi/index.html': (15, (9, 11)),
+ 'shiwakezaru/play-start-handoff.js': (2, (0,)),
+ 'songen_wo_kakeyouka2/index.html': (19, (13, 15, 17)),
+ 'tomatooku/src/main.js': (3, (1,)),
+ 'toremeshi/play-start-handoff.mjs': (2, (0,)),
+ 'uchikaeru/index.html': (13, (8,)),
+}
+
+
 def restore_bundle(key,raw,expected):
  # The only rendering operations for these bundles are the history script
  # and domain rewrite. Keep existing custom-domain links when no rewrite
@@ -116,6 +144,18 @@ def restore_bundle(key,raw,expected):
   if len(parts)!=5:return None
   source=parts[0]+b''.join(((SITE if i in keep[key] else OLD)+'/').encode()+tail
                            for i,tail in enumerate(parts[1:]))
+ elif key in CANONICAL_POSITIONS:
+  size, positions=CANONICAL_POSITIONS[key]
+  parts=raw.split((SITE+'/').encode())
+  if len(parts)!=size+1:return None
+  source=parts[0]+b''.join(((SITE if i in positions else OLD)+'/').encode()+tail
+                           for i,tail in enumerate(parts[1:]))
+ elif key.startswith(('elevator_jump/assets/index-', 'haken_no_santaclaus/assets/index-',
+                      'kakomare/assets/index-', 'tsunawataru/assets/index-')):
+  # The canonical arm of the origin selector precedes the fallback.
+  parts=raw.split((SITE+'/').encode())
+  source=parts[0]+b''.join(((SITE if re.search(rb"""[?]\s*['"`]$""",prefix) else OLD)+'/').encode()+tail
+                           for prefix,tail in zip(parts,parts[1:]))
  if (source.replace((OLD+'/').encode(),(SITE+'/').encode())==raw and
      hashlib.sha256(source).hexdigest()==expected):
   return source
