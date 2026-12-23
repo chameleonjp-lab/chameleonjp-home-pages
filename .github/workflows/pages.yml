@@ -52,9 +52,11 @@ jobs:
           set -euo pipefail
           uid="$(id -u)"
           gid="$(id -g)"
+          node_bin="$(command -v node)"
           sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
             --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs \
             /usr/bin/env -i PATH=/usr/bin:/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 \
+            LAB_TEST_NODE="$node_bin" \
             /usr/bin/bash -se <<'OFFLINE'
           python3 - <<'NETWORK_CHECK'
           from pathlib import Path

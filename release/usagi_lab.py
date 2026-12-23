@@ -246,6 +246,8 @@ def verify_live():
         for path, key in list(pending.items()):
             try:
                 data, mime = usagi.public_file('https://chameleonjp.com/' + path)
+                if key == DIRECTORY and digest(data) != irregular_lab.INDEX_HASH:
+                    continue
                 types = (b'application/javascript', b'text/javascript') if key == SENDER else (b'text/html',)
                 # A previously cached Usagi URL may still return its exact original sender.
                 old_sender = path == SENDER + '?v=' + SENDER_HASH[:12] and digest(data) == SENDER_HASH
