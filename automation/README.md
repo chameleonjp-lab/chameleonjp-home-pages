@@ -30,3 +30,9 @@ PYTHONPATH="$PWD/site/release" python3 -B -m unittest discover -s automation -p 
 ```
 
 API 応答を置き換え、認証、失敗時の待機、別コミットの除外、検証のスキップ、配信一覧の差し戻しを検査する。外部への更新は行わない。
+
+## 公開ブランチが同時に更新された場合
+
+イレギュラー #20 の配信一覧を作成した直後、ホームの #90 が gh-pages に入った。[先に始まった Pages](https://github.com/chameleonjp-lab/chameleonjp-home-pages/actions/runs/51439044123) は古いアップロードを抑止したため、実行全体が成功でも本番照合はスキップされた。
+
+本番照合が省略された場合は、gh-pages の先端が移動し、元と新しいコミットの release/irregular.json が同一の Git blob である場合に限り、新しいコミットの Pages を待つ。push と workflow_dispatch の両方が対象。PR のテスト、配信内容の相違、後続の公開失敗、本番検査のない成功で代用しない。監視側から追加の公開依頼は送らない。

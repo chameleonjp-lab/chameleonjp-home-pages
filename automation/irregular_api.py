@@ -104,24 +104,39 @@ def probe():
         print('merge=' + current, file=out)
 
 
+def pin_blob(home):
+    # Compare every byte of the release manifest, including the game revision and asset hashes.
+    return revision(get(HOME, '/contents/release/irregular.json?ref=' + revision(home))['sha'])
+
+
 def confirm(home):
-    """Follow only the Pages build dispatched for this exact gh-pages commit."""
-    path = ('/actions/workflows/pages.yml/runs?branch=gh-pages&event=workflow_dispatch'
-            f'&head_sha={revision(home)}&per_page=5')
+    """Follow a superseding Pages build only if it carries exactly the same game."""
+    initial = revision(home)
     for _ in range(90):
+        path = '/actions/workflows/pages.yml/runs?branch=gh-pages&head_sha=' + home + '&per_page=5'
         runs = get(HOME, path)['workflow_runs']
         run = next((r for r in runs if r['head_sha'] == home and r['head_branch'] == 'gh-pages'
-                    and r['event'] == 'workflow_dispatch'), None)
+                    and r['event'] in ('push', 'workflow_dispatch')), None)
         if run and run['status'] == 'completed':
             url = run['html_url']
             print('Pages', url, run['conclusion'])
-            if run['conclusion'] != 'success':
+            if run['conclusion'] not in ('success', 'cancelled'):
                 raise RuntimeError('Pages build or deployment failed: ' + url)
-            jobs = get(HOME, f"/actions/runs/{int(run['id'])}/jobs")['jobs']
-            if not any(j['name'].startswith('Verify Head Spinner release ') and j['conclusion'] == 'success'
+            if run['conclusion'] == 'success':
+                jobs = get(HOME, f"/actions/runs/{int(run['id'])}/jobs")['jobs']
+                if any(j['name'].startswith('Verify Head Spinner release ') and j['conclusion'] == 'success'
                        for j in jobs):
+                    return
+            # The site rejects stale uploads. A concurrent gh-pages push can take over
+            # after we pin the game but before Pages activates our package.
+            latest = revision(get(HOME, '/git/ref/heads/gh-pages')['object']['sha'])
+            if latest == home:
                 raise RuntimeError('Pages completed without successful live verification: ' + url)
-            return
+            if pin_blob(initial) != pin_blob(latest):
+                raise RuntimeError('Different Irregular manifest on the newer Pages revision')
+            print('Following the identical Irregular manifest on', latest, flush=True)
+            home = latest
+            continue
         time.sleep(10)
     raise TimeoutError('No completed Pages verification for ' + home)
 
