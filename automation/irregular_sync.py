@@ -2,41 +2,15 @@
 from hashlib import sha256
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import Request, build_opener
 
-from head_spinner import NoRedirect
+from irregular_api import GAME, api, merged_head, revision
 import irregular
 
-REPO = 'chameleonjp-lab/irregular'
-API = 'https://api.github.com/repos/' + REPO
-ORIGIN = 'https://github.com/' + REPO + '.git'
+ORIGIN = 'https://github.com/' + GAME + '.git'
 PIN = Path(irregular.__file__).with_suffix('.json')
-
-
-def api(path):
-    req = Request(API + path, headers={'Accept': 'application/vnd.github+json'})
-    with build_opener(NoRedirect()).open(req, timeout=20) as response:
-        return json.load(response)
-
-
-def revision(value):
-    if not re.fullmatch('[0-9a-f]{40}', value):
-        raise ValueError('Invalid Irregular revision')
-    return value
-
-
-def merged_head(read=api):
-    current = revision(read('/git/ref/heads/main')['object']['sha'])
-    for pr in read(f'/commits/{current}/pulls'):
-        base = pr['base']
-        if (base['repo']['id'] == 1507705828 and base['ref'] == 'main'
-                and pr.get('merged_at') and pr['merge_commit_sha'] == current):
-            return current
-    return None
 
 
 def prepare(rev, repo):
