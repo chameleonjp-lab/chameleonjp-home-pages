@@ -36,6 +36,7 @@
     "chameleonjp_lab/scripts/publish-statistics.mjs": "8e2a859a76f1ffa0520d970efef4e860a203777c845f21972848c8c2171a8ce2",
     "chameleonjp_lab/scripts/public-origin.mjs": "54c0af19d31ba431663191503cd3af27cf840f9c5c893a361224aa4ad59d5344",
     "chameleonjp_lab/chameleol-ranking.js": "96ff64e9763f5559ed55e7885f07a1e24359c147bbda0483c731e2971a4b029f",
-    "liquid_reversi/src/game/play-count.js": "60de9acece6c925848c687d5b67994d3ec2e58edd44af5fd0c7e4231672d555d"
+    "liquid_reversi/src/game/play-count.js": "60de9acece6c925848c687d5b67994d3ec2e58edd44af5fd0c7e4231672d555d",
+    "chameleonjp_lab/i18n/chameleol-time-attack.js": "e31dfbfa197c9e7c5e941c9ad84f0ef8cad98af48fb59eafea122bf812fc80e6"
   }
 }

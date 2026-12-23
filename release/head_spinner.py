@@ -212,6 +212,9 @@ if __name__ == '__main__':
             usagi.verify_live()
             import usagi_lab
             usagi_lab.verify_live()
+        elif os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
+            import canonical
+            canonical.verify_live()
         # Irregular updates can also arrive via workflow_dispatch.
         if os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
             import irregular
