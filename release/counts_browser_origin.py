@@ -83,3 +83,5 @@ if __name__ == "__main__":
     apply(sys.argv[1])
     import usagi_lab
     usagi_lab.stage(Path(sys.argv[1]))
+    import canonical
+    canonical.install(Path(sys.argv[1]))

@@ -129,4 +129,55 @@ class Refresh(TestCase):
             with self.assertRaises(OSError):for_release(temp,now=NOW,fetch=fail)
             self.assertEqual(p.read_bytes(),BASE)
 
+
+class CanonicalRelease(TestCase):
+    def test_game_ids_and_share_urls(self):
+        import canonical as site
+        old = PAST["games"]
+        new = site.public_games(old)
+        self.assertEqual(site.public_games(new), new)
+        self.assertEqual(len(site.routes()), 66)
+        self.assertEqual(set(site.routes().values()), {site.SITE + "/" + name + "/" for name in site.GAMES})
+        self.assertEqual(site.routes()["machigai_mikke_hard"], site.SITE + "/matigaimikke/")
+        for a,b in zip(old,new):
+            for k in set(a) - {"game_url","share_text"}:
+                self.assertEqual(a[k], b[k])
+            self.assertEqual(b["game_url"],site.routes()[a["game_slug"]])
+        for url in ("https://example.org/iroate/", site.SITE + "/unknown/", site.SITE + "/iroate/?x=/"):
+            self.assertRaises(ValueError, site.game_url, url)
+
+    def test_refresh_after_migration(self):
+        import canonical as site
+        live = json.loads(select(BASE,bytes_of(fresh()),now=NOW))
+        live["games"] = site.public_games(live["games"])
+        now = NOW + timedelta(minutes=1)
+        with TemporaryDirectory() as temp:
+            path=Path(temp)/KEY
+            path.parent.mkdir()
+            path.write_bytes(BASE)
+            for_release(temp,now=now,fetch=lambda u:bytes_of(live if u==PUBLISHED else fresh(now)))
+            doc=json.loads(path.read_bytes())
+            self.assertEqual(doc["games"],live["games"])
+            self.assertEqual(doc["generated_at"],now.isoformat())
+            live["games"][0]["game_url"]="https://example.org/"
+            self.assertRaises(ValueError,for_release,temp,now=now,fetch=lambda u:bytes_of(live))
+
+    def test_pinned_release_pairs_and_settings(self):
+        import canonical as site
+        from catalog import verify_date_rollout, DATE_TARGET_CATALOG
+        from lab_update import COUNT_ONLY_SERVED
+        from unittest.mock import patch
+        pins = site.PINS
+        self.assertEqual(set(pins["previous"]),set(pins["published"]))
+        self.assertTrue(all(pins["previous"][k] != v for k,v in pins["published"].items()))
+        settings=(site.HERE/"continue/index.html").read_text()
+        self.assertIn("/chameleonjp_lab/records/",settings)
+        self.assertNotIn(site.OLD,settings)
+        self.assertNotIn("legacy=1",settings)
+        with patch.dict(pins["published"],{site.DIRECTORY:site.digest(b"new"),site.CATALOG:site.digest(b"catalog")}):
+            verify_date_rollout(None,DATE_TARGET_CATALOG,COUNT_ONLY_SERVED,
+                                lambda url:b"catalog" if "lab-catalog.js" in url else b"new")
+            self.assertRaises(ValueError,verify_date_rollout,None,DATE_TARGET_CATALOG,COUNT_ONLY_SERVED,
+                              lambda url:b"catalog" if "lab-catalog.js" in url else b"old")
+
 if __name__=="__main__":main()

@@ -160,7 +160,8 @@ def probe_public_count(page, slug='kubitori_hyakushou'):
 
     name = {'kubitori_hyakushou': 'Running Farmer', 'usagi_no_hoshihiroi': 'Usagi',
             'irregular': 'Irregular'}[slug]
-    if digest(page) != FRESH:
+    from canonical import PINS as canonical
+    if digest(page) not in (FRESH, canonical['published'][DIRECTORY]):
         raise ValueError('Unexpected Running Farmer directory')
     key = re.search(rb'const SUPABASE_PUBLISHABLE_KEY = "(sb_publishable_[A-Za-z0-9_-]+)"', page)
     if not key:

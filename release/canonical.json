@@ -1,0 +1,41 @@
+{
+  "previous": {
+    "chameleonjp_lab/lab-catalog.js": "5341c76375bbc9084b3a8e183b410e0d2bcf1d34e6509e74baec7fb317b31430",
+    "chameleonjp_lab/index.html": "17e8800ab4dde09e1a9815677b9feaf9b19dac437d65d6dbd9daf77505adc8ed",
+    "chameleonjp_lab/play-start.js": "b6915d96a87655ed7c53c73c8bf94430b30e01e4e12d1ab3501d59beb0552dde",
+    "liquid_reversi/src/game/play-count.js": "8ff2342bed7111d4dc3c344f76bb63e66935598f01e95c32121e4f02a4e43c67",
+    "chameleonjp_lab/ranking.html": "b3856d0a727600f10c760a7e3f05d8bdc5c03f81fc5fa82928f1976cc9ebed68",
+    "chameleonjp_lab/ranking-files.mjs": "ef260bf7d0f320efb9f2fc61c72b2af29079341445ae2a7dbadd8d607298a3f1",
+    "chameleonjp_lab/play-start-batch.mjs": "fb9cfe96b46fdad6306b242e5701f0a28442cde437065783c5e64b5edf76d4aa",
+    "chameleonjp_lab/play-start-retain.js": "918eff1bf03cec0862a01d55257c0133305473f0726e6ae83370a57848d5fc3f",
+    "chameleonjp_lab/chameleol-hof.js": "771185aa82f1758f920e0d53e04e72b89783765255bc7dbe1a32ce4b9215a51e",
+    "chameleonjp_lab/chameleol-ranking.js": "96ff64e9763f5559ed55e7885f07a1e24359c147bbda0483c731e2971a4b029f",
+    "liquid_reversi/index.html": "c7b26dbf149668115e0669aefc19420d82fcf45a464a37904edf98b252a80b93",
+    "liquid_reversi/play.html": "aa5b98e39a01393634cc377980e1c24092a2d1f3f74bbf49e8a6a5169e4d3191"
+  },
+  "published": {
+    "chameleonjp_lab/lab-catalog.js": "a0454bf53e8043a2f7c5b19835ed2ae59f29c4075c26882febb9608a09474de9",
+    "chameleonjp_lab/index.html": "5b5e2baa9c6ab25f9244e9a843254b5ee22e506b650cf1eb86a1d8f4f919455f",
+    "chameleonjp_lab/play-start.js": "41aeec3b3b8bf7c733090b1ccfadb0af61764f16d2fa741a18fce5abc538bbad",
+    "liquid_reversi/src/game/play-count.js": "dcfc0fd8cbb6b80c21e147ba5794a2a082b8828f9dc0b8a4fbf6110add1ce64b",
+    "chameleonjp_lab/ranking.html": "dc4bcf5456f108aff6f461a023644fc120fbb236428a28c978ede5ab36e846ec",
+    "chameleonjp_lab/ranking-files.mjs": "8bfb96a6bef3d4261a8e311f95fd600ee4ddae18d25de6342ce9a8ca8c9a092e",
+    "chameleonjp_lab/play-start-batch.mjs": "2eb6a1eb4e65b80dbe7fc4e39e36de71e3aa5f3612756edc89c3a73dd284de7d",
+    "chameleonjp_lab/play-start-retain.js": "c4e481dca92e3c873bebf756bfadecefa00ea5cc7d128a7f4e6187d163e1b59c",
+    "chameleonjp_lab/chameleol-hof.js": "58ed377db6549acb36fdcaddb37f73ed5614e3e298228e05c95fc3072d9e11b6",
+    "chameleonjp_lab/chameleol-ranking.js": "27199f2a8730ff18c20c4ddaa1ae52a5cd76d034f9209588b6947985f3d1a34e",
+    "liquid_reversi/index.html": "cea995ecb6f5ba96b9799a1764f064e8a9839ce4785b58458c3998422302a445",
+    "liquid_reversi/play.html": "51d136ff7ec2d81e9f4115d25585e09dbec04d10cbd13ebd133db6479537f528"
+  },
+  "sources": {
+    "chameleonjp_lab/play-start.js": "3d376a9eecf6de591c272df3dd724fb8ae943cd8a88fcf76654732bf8714aebd",
+    "chameleonjp_lab/play-start-batch.mjs": "2eb6a1eb4e65b80dbe7fc4e39e36de71e3aa5f3612756edc89c3a73dd284de7d",
+    "chameleonjp_lab/ranking.html": "f5313aabb09437a05ceda4c473737574672dc627bfe2b229ddea2f5f1b99001b",
+    "chameleonjp_lab/ranking-files.mjs": "8bfb96a6bef3d4261a8e311f95fd600ee4ddae18d25de6342ce9a8ca8c9a092e",
+    "chameleonjp_lab/scripts/publish-detail.mjs": "2ac2914058ff94fd79e976590ca2870475449a719c59a0471b12c38ae13f3764",
+    "chameleonjp_lab/scripts/publish-statistics.mjs": "8e2a859a76f1ffa0520d970efef4e860a203777c845f21972848c8c2171a8ce2",
+    "chameleonjp_lab/scripts/public-origin.mjs": "54c0af19d31ba431663191503cd3af27cf840f9c5c893a361224aa4ad59d5344",
+    "chameleonjp_lab/chameleol-ranking.js": "96ff64e9763f5559ed55e7885f07a1e24359c147bbda0483c731e2971a4b029f",
+    "liquid_reversi/src/game/play-count.js": "60de9acece6c925848c687d5b67994d3ec2e58edd44af5fd0c7e4231672d555d"
+  }
+}

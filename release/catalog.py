@@ -77,6 +77,13 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         kubitori_card.check(root, outside)
         kubitori_scores.check(outside)
         kubitori.check_additions(outside)
+    # Normalize only the two identical, reviewed settings pages for the
+    # historical whole-site digest. No other file is exempt from comparison.
+    for key in ('settings/index.html', 'continue/index.html'):
+        if key in outside:
+            if outside[key] != 'a368efd2422c94b75b28c1afb6768894524c9eaec379594d1ec99b01a3339583':
+                raise ValueError('Unexpected settings page')
+            outside[key] = '2264e51938c9803c534b67b1e208b9c9d05183a0239125cb775a7579b7842992'
     if catalog(outside) != OUTSIDE:
         raise ValueError('Unapproved change outside Head Spinner: ' + catalog(outside))
     if game.pop('release.json', None) != expected:
@@ -140,6 +147,10 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
                           [(current[story_hidden.CATALOG], INDEX_HASH)] * 2,
                           [(current[story_hidden.CATALOG], PRIOR_IRREGULAR_INDEX)] * 2,
                           [(current[story_hidden.CATALOG], IRREGULAR_INDEX)] * 2)):
+        return
+    from canonical import PINS as canonical, CATALOG, DIRECTORY
+    if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
+            and pairs == [(canonical['published'][CATALOG], canonical['published'][DIRECTORY])] * 2):
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
