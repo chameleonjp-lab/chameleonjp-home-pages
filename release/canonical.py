@@ -162,7 +162,7 @@ def stage(root, sources):
     print('Verified canonical routes and cumulative senders for', len(routes()), 'modes')
 
 
-def boards(root, sources):
+def boards(root, sources, *, preview=False):
     # Do not publish private rows, original API responses, or ranking history.
     # Use the identical public allowlists, field filters, limits and checksums
     # as the Lab exporter. Failure stops the upload, preserving the last site.
@@ -180,11 +180,20 @@ def boards(root, sources):
         out.mkdir()
         for name in ('index.html', 'ranking.html', 'inubo-ranking.html'):
             shutil.copyfile(root / LAB / name, out / name)
-        subprocess.run(['node', 'public_boards.mjs'], cwd=tmp, check=True, timeout=165,
+        node = ['node']
+        if preview:
+            node.extend(['--import', (HERE / 'test_public_boards.mjs').as_uri()])
+        subprocess.run([*node, 'public_boards.mjs'], cwd=tmp, check=True, timeout=165,
                        env={'PATH': os.environ['PATH']})
         docs = [out / 'ranking-index.json']
         for category in ('boards', 'special'):
             docs.extend(sorted((out / category).iterdir()))
+        if preview:
+            expected = {'ranking-index.json', 'boards/iroate.json', 'special/inubo.json', 'special/chameleol.json'}
+            if {p.relative_to(out).as_posix() for p in docs} != expected:
+                raise ValueError('Missing fixture ranking')
+            if any(b'PRIVATE' in p.read_bytes() or OLD.encode() in p.read_bytes() for p in docs):
+                raise ValueError('Invalid public ranking projection')
         for file in docs:
             name = file.relative_to(out).as_posix()
             if name != 'ranking-index.json' and file.stem not in routes():
@@ -196,15 +205,15 @@ def boards(root, sources):
             target.parent.mkdir(exist_ok=True)
             with target.open('xb') as fp:
                 fp.write(file.read_bytes())
-        print('Published', len(docs), 'filtered public ranking files on the canonical origin')
+        print('Prepared', len(docs), 'filtered public ranking files on the canonical origin')
 
 
-def install(root):
+def install(root, *, preview=False):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as pool:
         sources = dict(zip(PINS['sources'], pool.map(download, PINS['sources'])))
     stage(root, sources)
-    boards(root, sources)
+    boards(root, sources, preview=preview)
 
 
 def verify_live():

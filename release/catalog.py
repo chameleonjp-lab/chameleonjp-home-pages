@@ -221,3 +221,11 @@ if __name__ == '__main__':
     verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
+    # Rehearse the exact final transforms and exporter with synthetic scores
+    # in the disposable inventory job. PRs cannot activate this output.
+    if os.environ.get('GITHUB_EVENT_NAME') == 'pull_request':
+        import canonical
+        import counts_browser_origin
+        counts_browser_origin.apply('_site')
+        usagi_lab.stage(Path('_site'))
+        canonical.install(Path('_site'), preview=True)
