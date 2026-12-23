@@ -83,9 +83,28 @@ class Api(TestCase):
         with patch.object(sync, 'get', side_effect=[run(OLD, 'success'), run(REV, 'success'), job]):
             sync.confirm(REV)
         self.sleep.assert_called_once_with(10)
-        for replies in ([run(REV, 'failure')], [run(REV, 'success'), {'jobs': []}]):
+        same = {'object': {'sha': REV}}
+        for replies in ([run(REV, 'failure')], [run(REV, 'success'), {'jobs': []}, same]):
             with patch.object(sync, 'get', side_effect=replies):
                 self.assertRaises(RuntimeError, sync.confirm, REV)
+
+    def test_follow_concurrent_push_only_with_identical_manifest(self):
+        def run(sha, event, result):
+            return {'workflow_runs': [{'head_sha': sha, 'head_branch': 'gh-pages', 'event': event,
+                                       'id': 12, 'html_url': 'https://github.com/run', 'status': 'completed',
+                                       'conclusion': result}]}
+
+        replaced = [run(OLD, 'workflow_dispatch', 'success'), {'jobs': []}, {'object': {'sha': REV}}]
+        pin = {'sha': '3' * 40}
+        verified = {'jobs': [{'name': 'Verify Head Spinner release test', 'conclusion': 'success'}]}
+        pushed = run(REV, 'push', 'success')
+        for prefix in (replaced, [run(OLD, 'workflow_dispatch', 'cancelled'), {'object': {'sha': REV}}]):
+            with patch.object(sync, 'get', side_effect=prefix + [pin, pin, pushed, verified]) as get:
+                sync.confirm(OLD)
+                self.assertIn('head_sha=' + REV, get.call_args_list[-2].args[1])
+        for suffix in ([pin, {'sha': '4' * 40}], [pin, pin, run(REV, 'push', 'failure')]):
+            with patch.object(sync, 'get', side_effect=replaced + suffix):
+                self.assertRaises(RuntimeError, sync.confirm, OLD)
 
 
 if __name__ == '__main__':
