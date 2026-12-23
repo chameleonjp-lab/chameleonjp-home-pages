@@ -17,7 +17,7 @@
 
 ## イレギュラー
 
-[イレギュラー](https://chameleonjp.com/irregular/) は[作品のPR #1](https://github.com/chameleonjp-lab/irregular/pull/1) のマージ版を直接配信します。実験場の一覧と集計には変更を加えません。
+[イレギュラー](https://chameleonjp.com/irregular/) は[作品の main](https://github.com/chameleonjp-lab/irregular/tree/main) にマージされた版を直接配信します。実験場の一覧と集計には変更を加えません。
 更新時は `irregular.json` のコミットと配信ファイルごとの SHA-256 を一緒に更新します。公開前にアーカイブと組み立て結果を検査し、公開後に入口と全ファイルを照合します。
 
 ## 置き配トラップの公開版
