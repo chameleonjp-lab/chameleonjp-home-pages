@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -937,7 +938,8 @@ class IrregularRelease(TestCase):
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
-        subprocess.run(['node', '--input-type=module'], text=True, check=True, timeout=10, input="""
+        node = os.environ.get('LAB_TEST_NODE', 'node')
+        subprocess.run([node, '--input-type=module'], text=True, check=True, timeout=10, input="""
           import assert from 'node:assert/strict';
           const publishedStats = true, store = new Map(), calls = [];
           let now = 1000, value;
