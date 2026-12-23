@@ -11,3 +11,22 @@
 ## ローカル検査
 
 `site/` に同リポジトリの gh-pages を用意し、`PYTHONPATH="$PWD/site/release" python3 -B automation/test_irregular_sync.py` を実行します。
+
+## #19 の公開遅延と再発防止
+
+[ゲームの #19](https://github.com/chameleonjp-lab/irregular/pull/19) を取り込んだ後、予約時刻を過ぎても定期実行が始まらず、[手動実行](https://github.com/chameleonjp-lab/chameleonjp-home-pages/actions/runs/51434098361) では判定後の再照合が GitHub API の利用上限（403）で止まった。最初の照会だけが認証済みだった。
+
+- 起動時、展開の前後、公開ブランチの更新直前の照合でジョブの GitHub トークンを使用。リダイレクトを追わず、トークンがなければ停止する。
+- 読み取り時の一時的な接続障害、利用上限、HTTP 408・429・一部の 5xx に限り、3秒・9秒・27秒の間隔で最大3回再試行する。GitHub の指定待機時間を優先し、60秒を超える待機が必要ならエラーにする。権限不足、マージ不一致、ファイル検査失敗は再試行しない。push や Pages の起動を無条件に繰り返さない。
+- 公開先のコミットを固定し、そのコミットに対する Pages 実行と本番照合ジョブの成功を確認する。検査失敗時は GitHub Actions に日本語のエラーと実行リンクを表示する。メールやアプリへの配信は GitHub の Actions 通知設定に従う。
+- ゲーム側から起動する場合も、このリポジトリの main にある irregular.yml を workflow_dispatch で指定する。申告されたコミットは使用せず、ゲームの main とマージ済み PR を毎回 GitHub で確認する。定期実行と手動起動は同時に公開しない。
+
+配信一覧の更新後に Pages が停止した場合は、公開ブランチの内容と失敗した実行履歴を確認する。配信一覧の一致だけでは本番の成功を判定できない。公開対象が変わっている場合は古い実行をやり直さない。
+
+### ローカルでの再現
+
+```sh
+PYTHONPATH="$PWD/site/release" python3 -B -m unittest discover -s automation -p 'test_irregular*.py'
+```
+
+API 応答を置き換え、認証、失敗時の待機、別コミットの除外、検証のスキップ、配信一覧の差し戻しを検査する。外部への更新は行わない。
