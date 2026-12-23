@@ -902,5 +902,37 @@ class UsagiRelease(TestCase):
             self.assertEqual(list((root / usagi.NAME).iterdir()), [root / usagi.NAME / 'index.html'])
 
 
+class IrregularRelease(TestCase):
+    def test_only_pinned_files_are_accepted(self):
+        import irregular as game
+        _, files = game.manifest()
+        self.assertFalse(any(game.PATH.fullmatch(k) for k in
+            ('src/../tools.js', 'tests/test.js', 'docs/game.md', 'tools/share_image.js', '.git/config')))
+        runtime = {game.PREFIX + k: v for k, v in files.items()}
+        other = {'index.html': '0' * 64}
+        actual = {**other, **runtime}
+        game.check_additions(actual)
+        self.assertEqual(actual, other)
+        for key in ('index.html', 'src/config.js', 'assets/video/wake.mp4', 'tools/share_image.js'):
+            self.assertRaises(ValueError, game.check_additions,
+                              {**runtime, game.PREFIX + key: '0' * 64})
+        del runtime[game.PREFIX + game.IMAGE]
+        self.assertRaises(ValueError, game.check_additions, runtime)
+
+    def test_unverified_archive_cannot_write_files(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        import irregular as game
+        rev, _ = game.manifest()
+        out = BytesIO()
+        with ZipFile(out, 'w') as bundle:
+            bundle.writestr(f'{game.NAME}-{rev}/index.html', b'wrong release')
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(ValueError, 'content mismatch'):
+                game.install(root, lambda _: out.getvalue())
+            self.assertFalse((root / game.NAME).exists())
+
+
 if __name__ == '__main__':
     main()

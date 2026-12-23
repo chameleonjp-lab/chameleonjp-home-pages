@@ -204,6 +204,7 @@ if __name__ == '__main__':
         if os.environ.get('GITHUB_EVENT_NAME') == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
             import amayadori
             import usagi
+            import irregular
             import kubitori
             import amayadori_lab
             kubitori.verify_live(story=True)
@@ -212,6 +213,7 @@ if __name__ == '__main__':
             usagi.verify_live()
             import usagi_lab
             usagi_lab.verify_live()
+            irregular.verify_live()
     else:
         sha, previous = target()
         if sys.argv[1] == 'package':
