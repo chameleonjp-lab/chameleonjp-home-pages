@@ -126,7 +126,7 @@ jobs:
             exit 1
           fi
           status=$(jq -ce \
-            --arg workflow 8fc6855d7015695519c1325bb0cc28a703ff671e \
+            --arg workflow 81e8c759a248f75d3a9d843306b0ddd87dce8b13 \
             --arg helper abe838097dc604ebd75e1162f75144d0b932d4aa '
             def inspect($path; $wanted):
               [.tree[] | select(.path == $path)] as $same
