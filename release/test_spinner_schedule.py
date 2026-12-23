@@ -1,5 +1,6 @@
 """Run against the real candidate and either real fixed packager, without network."""
 from contextlib import ExitStack
+from copy import deepcopy
 from hashlib import sha256
 import json
 import os
@@ -289,6 +290,48 @@ class Gate(TestCase):
                 self.game.return_value = MOVED
                 gate.command('check-pair')
             self.assertEqual(result.read_text(), f'ready=true\nreceipt={KEY}\n' + 'ready=false\nreceipt=\n' * 2)
+
+
+class LabCounterParity(TestCase):
+    def test_published_action_games_keep_their_identity_and_count_only_shape(self):
+        from review_candidate import review, SUMMARY
+        for target in ('irregular', 'usagi_no_hoshihiroi'):
+            with self.subTest(target=target):
+                fixed = ['head_spinner', 'inu_to_amayadori', 'kubitori_hyakushou']
+                def row(name):
+                    return dict(game_slug=name, game_url='https://chameleonjp.com/' + name + '/')
+                base = dict(schema_version=1, generated_at='2026-12-23T05:00:00Z',
+                            summary=dict.fromkeys(SUMMARY, 0), games=[row(name) for name in fixed],
+                            stats={name:dict(total_play_count=0) for name in fixed},
+                            monthly=[dict(game_slug=name, play_count=0) for name in fixed])
+                first = deepcopy(base)
+                first['generated_at'] = '2026-12-23T06:00:00Z'
+                first['games'].append(row(target))
+                first['stats'][target] = dict(total_play_count=0)
+                live = review(base, first)['candidate']
+                # The site keeps the approved catalog, including after a stats-only update.
+                self.assertEqual(live['games'], base['games'])
+                updated = deepcopy(first)
+                updated['generated_at'] = '2026-12-23T07:00:00Z'
+                updated['stats'][target]['total_play_count'] = 9
+                updated['summary']['total_plays'] = 9
+                updated['monthly'].append(dict(game_slug=target, play_count=9))
+                self.assertEqual(review(live, updated)['candidate']['stats'][target], dict(total_play_count=9))
+                removed = deepcopy(base)
+                removed['generated_at'] = updated['generated_at']
+                self.assertRaises(ValueError, review, live, removed)
+                for case in ('players', 'url', 'missing', 'overflow'):
+                    bad = deepcopy(updated)
+                    if case == 'players':
+                        bad['stats'][target]['player_count'] = 0
+                    elif case == 'url':
+                        bad['games'][-1]['game_url'] = 'https://chameleonjp.com/other/'
+                    elif case == 'missing':
+                        bad['monthly'].pop()
+                    else:
+                        bad['monthly'][-1]['play_count'] = 10
+                    with self.subTest(case=case):
+                        self.assertRaises(ValueError, review, live, bad)
 
 
 if __name__ == '__main__':

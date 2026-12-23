@@ -6,6 +6,7 @@ import re
 
 EXTRA={"inu_to_amayadori","kubitori_hyakushou"}
 COUNT_ONLY=EXTRA | {"head_spinner"}
+NEW_COUNTERS = {"usagi_no_hoshihiroi", "irregular"}
 SUMMARY={"ranked_players","total_plays","today_plays","last_7_plays","last_30_plays"}
 
 def ordered(rows,k):
@@ -37,8 +38,7 @@ def review(old,new):
         raise ValueError("statistics and source catalog disagree")
     # Accept the transition snapshot, but never drop the counter once published.
     count_only = COUNT_ONLY.copy()
-    if 'usagi_no_hoshihiroi' in incoming or 'usagi_no_hoshihiroi' in old['stats']:
-        count_only.add('usagi_no_hoshihiroi')
+    count_only.update(slug for slug in NEW_COUNTERS if slug in incoming or slug in old['stats'])
     if not all(k in incoming and incoming[k]["game_url"]==f"https://chameleonjp.com/{k}/" for k in count_only):
         raise ValueError("counts-only target is not the canonical new domain")
     monthly=ordered(new["monthly"],"game_slug")
@@ -55,7 +55,7 @@ def review(old,new):
         if slug not in new["stats"]:
             raise ValueError("missing counts-only statistics: "+slug)
         # A newly listed game has no row until its first accepted start.
-        if slug == 'usagi_no_hoshihiroi' and slug not in monthly and new["stats"][slug]["total_play_count"] == 0:
+        if slug in NEW_COUNTERS and slug not in monthly and new["stats"][slug]["total_play_count"] == 0:
             continue
         n=monthly.get(slug,{}).get("play_count",-1)
         if type(n) is not int or not 0<=n<=new["stats"][slug]["total_play_count"]:
