@@ -1,0 +1,91 @@
+name: Publish merged Irregular updates
+on:
+  schedule:
+    - cron: '4-59/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/irregular.yml'
+      - 'automation/irregular_sync.py'
+      - 'automation/test_irregular_sync.py'
+
+permissions:
+  contents: read
+concurrency:
+  group: irregular-publish
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main' && github.repository == 'chameleonjp-lab/chameleonjp-home-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      merge: ${{ steps.check.outputs.merge }}
+    steps:
+      - name: Compare Irregular main with the Pages manifest
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          game=repos/chameleonjp-lab/irregular
+          rev=$(gh api "$game/git/ref/heads/main" --jq .object.sha)
+          [[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+          pin=$(gh api "repos/$GITHUB_REPOSITORY/contents/release/irregular.json?ref=gh-pages" --jq '.content|@base64d|fromjson|.commit')
+          if [[ "$rev" == "$pin" ]]; then
+            echo "Irregular already pinned at $rev"
+            exit 0
+          fi
+          if gh api "$game/commits/$rev/pulls" | jq -e --arg rev "$rev" 'any(.[]; .base.repo.id == 1507705828 and .base.ref == "main" and .merged_at and .merge_commit_sha == $rev)' >/dev/null; then
+            echo "merge=$rev" >> "$GITHUB_OUTPUT"
+          fi
+  update:
+    needs: probe
+    if: needs.probe.outputs.merge != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: gh-pages
+          path: site
+          persist-credentials: false
+      - name: Verify the merge and package without running upstream code
+        env:
+          MERGE: ${{ needs.probe.outputs.merge }}
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/site/release"
+          python3 -B automation/test_irregular_sync.py
+          python3 -B automation/irregular_sync.py "$MERGE"
+          cd site
+          python3 -B release/test_catalog.py
+          git diff --check
+      - name: Pin only the static file manifest and request a Pages build
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE: ${{ needs.probe.outputs.merge }}
+        run: |
+          set -euo pipefail
+          [[ "$MERGE" =~ ^[a-f0-9]{40}$ ]]
+          if git diff --quiet -- release/irregular.json; then exit 0; fi
+          test "$(git diff --name-only)" = "release/irregular.json"
+          test "$(jq -r .commit release/irregular.json)" = "$MERGE"
+          test "$(gh api repos/chameleonjp-lab/irregular/git/ref/heads/main --jq .object.sha)" = "$MERGE"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish Irregular $MERGE" -- release/irregular.json
+          gh auth setup-git
+          git push origin HEAD:refs/heads/gh-pages
+          # A GITHUB_TOKEN push alone does not start the Pages workflow.
+          spinner=$(git ls-remote --exit-code https://github.com/chameleonjp-lab/head_spinner.git refs/heads/main | cut -f1)
+          [[ "$spinner" =~ ^[a-f0-9]{40}$ ]]
+          gh workflow run pages.yml -R "$GITHUB_REPOSITORY" --ref gh-pages \
+            -f "expected_game_sha=$spinner" -f "expected_home_sha=$(git rev-parse HEAD)"
