@@ -11,6 +11,7 @@ import kubitori_counts
 from lab_update import DIRECTORY, GUIDE, SLOT, digest
 import story_hidden
 import usagi
+import irregular_lab
 
 SENDER = kubitori_counts.SENDER
 SENDER_HASH = 'adcb85af67f9a413fe1f450e5c341b55ae9615b7f6d01c0023df1766a4518425'
@@ -197,6 +198,7 @@ def validate_base(key, body):
 
 
 def original(key, body):
+    body = irregular_lab.remove(key, body)
     if usagi.NAME.encode() not in body:
         return body
     valid = {DIRECTORY: {INDEX_HASH, INDEX_HASH_PREVIOUS}, SENDER: {SENDER_HASH}}
@@ -214,20 +216,23 @@ def stage(root, *, preview=False):
     game = root / usagi.PREFIX
     if (SENDER + '?v=' + SENDER_HASH[:12]).encode() not in (game / 'src/core/starts.js').read_bytes():
         raise ValueError('Usagi must load the reviewed play sender')
+    starts = root / 'irregular/src/core/starts.js'
+    if (SENDER + '?v=' + irregular_lab.SENDER_HASH[:12]).encode() not in starts.read_bytes():
+        raise ValueError('Irregular must load the reviewed play sender')
     staged = {}
     for key in EDITS:
         data = (root / key).read_bytes()
         if preview and key == DIRECTORY:
             data = origin.transform(data)
         validate_base(key, data)
-        updated = rewrite(key, data)
+        updated = irregular_lab.add(key, rewrite(key, data))
         if original(key, updated) != data:
             raise ValueError('Usagi listing is not reversible')
         staged[key] = updated
     if not preview:
         for key, data in staged.items():
             (root / key).write_bytes(data)
-    print('Verified Usagi Lab listing, guide and sender', {k:digest(v) for k,v in staged.items()})
+    print('Verified Usagi and Irregular Lab listings, guide and sender', {k:digest(v) for k,v in staged.items()})
 
 
 def verify_live():
@@ -235,25 +240,30 @@ def verify_live():
     pending = {key:key for key in EDITS}
     pending['chameleonjp_lab/'] = DIRECTORY
     pending[SENDER + '?v=' + SENDER_HASH[:12]] = SENDER
+    pending[SENDER + '?v=' + irregular_lab.SENDER_HASH[:12]] = SENDER
     for pause in (0, 6, 15, 30):
         time.sleep(pause)
         for path, key in list(pending.items()):
             try:
                 data, mime = usagi.public_file('https://chameleonjp.com/' + path)
                 types = (b'application/javascript', b'text/javascript') if key == SENDER else (b'text/html',)
-                if mime in types and (key != DIRECTORY or digest(data) == INDEX_HASH) and original(key, data) != data:
+                # A previously cached Usagi URL may still return its exact original sender.
+                old_sender = path == SENDER + '?v=' + SENDER_HASH[:12] and digest(data) == SENDER_HASH
+                if mime in types and (old_sender or irregular_lab.remove(key, data) != data) and original(key, data) != data:
                     del pending[path]
             except (ValueError, OSError, subprocess.SubprocessError):
                 pass
         if not pending:
             try:
-                row = json.loads(read_public(PUBLISHED))['stats'].get(usagi.NAME, {})
-                if (set(row) != {'total_play_count'} or type(row['total_play_count']) is not int
-                        or row['total_play_count'] < 0):
-                    raise ValueError('Missing Usagi count')
-                print('Verified Usagi Lab public snapshot', row['total_play_count'], 'plays')
+                stats = json.loads(read_public(PUBLISHED))['stats']
+                for slug in (usagi.NAME, 'irregular'):
+                    row = stats.get(slug, {})
+                    if (set(row) != {'total_play_count'} or type(row['total_play_count']) is not int
+                            or row['total_play_count'] < 0):
+                        raise ValueError('Missing play count for ' + slug)
+                    print('Verified Lab public snapshot', slug, row['total_play_count'], 'plays')
             except (ValueError, OSError, KeyError, TypeError):
-                print('::warning::Usagi aggregate unavailable, check the verified counts feed')
-            print('Verified Usagi Lab card, guide and play sender on chameleonjp.com')
+                print('::warning::Lab aggregate unavailable, check the verified counts feed')
+            print('Verified Usagi and Irregular Lab cards, guide and play sender on chameleonjp.com')
             return
-    raise ValueError('Usagi Lab not current: ' + ', '.join(pending))
+    raise ValueError('Usagi or Irregular Lab not current: ' + ', '.join(pending))

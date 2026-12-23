@@ -794,7 +794,9 @@ class UsagiRelease(TestCase):
         import usagi_lab as u
         import kubitori
         import story_hidden
+        import irregular_lab as i
         key, prev, new = b'approved catalog', b'previous directory', b'current directory'
+        horror = b'Irregular directory'
         h = lambda value: sha256(value).hexdigest()
         def verify(data):
             it = iter(data)
@@ -804,6 +806,9 @@ class UsagiRelease(TestCase):
              patch.object(u, 'INDEX_HASH_PREVIOUS', h(prev)), patch.object(u, 'INDEX_HASH', h(new)):
             verify([key, prev, key, prev])
             verify([key, new, key, new])
+            with patch.object(i, 'INDEX_HASH', h(horror)):
+                verify([key, horror, key, horror])
+                self.assertRaises(ValueError, verify, [key, new, key, horror])
             for data in ([key, prev, key, new], [key, new, key, prev], [key, new, key+b'x', new]):
                 self.assertRaises(ValueError, verify, data)
 
@@ -903,6 +908,50 @@ class UsagiRelease(TestCase):
 
 
 class IrregularRelease(TestCase):
+    def test_irregular_listing_and_count_are_independent(self):
+        import irregular_lab as i
+        import lab_update as lab
+        self.assertEqual(len(i.TITLES), 15)
+        self.assertEqual(len(i.DESCRIPTIONS), 15)
+        self.assertTrue(all(i.TITLES + i.DESCRIPTIONS))
+        self.assertTrue(i.ITEM['playOnly'])
+        self.assertEqual(i.ITEM['url'], 'https://chameleonjp.com/irregular/')
+        # Exercise each edit without reading files from a live website.
+        for key in (i.DIRECTORY, i.SENDER):
+            fixture = ('\n'.join(anchor for anchor, _ in i.EDITS[key])).encode()
+            candidate = i.rewrite(key, fixture)
+            with patch.object(i, 'INDEX_HASH' if key == i.DIRECTORY else 'SENDER_HASH', lab.digest(candidate)):
+                self.assertEqual(i.add(key, fixture), candidate)
+                self.assertEqual(i.remove(key, candidate), fixture)
+                self.assertEqual(i.remove(key, fixture), fixture)
+                self.assertRaises(ValueError, i.remove, key, candidate + b'changed')
+                self.assertRaises(ValueError, i.add, key, fixture + fixture)
+            if key == i.DIRECTORY:
+                self.assertIn(b'makeLiveCounter("irregular", "irregular")', candidate)
+                self.assertIn(b'[farmer, bunny, irregular]', candidate)
+                self.assertIn(b'["irregular/", "assets/images/share.jpg"]', candidate)
+            else:
+                self.assertIn(b"play.slug!=='usagi_no_hoshihiroi'&&play.slug!=='irregular'", candidate)
+
+    def test_irregular_guide_restores_all_previous_editions(self):
+        import irregular_lab as i
+        import usagi_lab as u
+        import lab_update as lab
+        import kubitori_card as farmer
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + b'other works'
+        with patch.object(farmer, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
+            prior = farmer.guide(old)
+            guide = farmer.title_edit(lab.GUIDE, prior)
+            with patch.dict(u.story_hidden.PUBLIC, {lab.GUIDE: lab.digest(prior)}):
+                previous = u.rewrite(i.GUIDE, guide)
+                new = i.add(i.GUIDE, previous)
+                self.assertEqual(new.count(b'id="title-irregular"'), 1)
+                self.assertEqual(new.count(b'id="title-usagi_no_hoshihiroi"'), 1)
+                self.assertEqual(lab.guide_bytes(previous), old)
+                self.assertEqual(lab.guide_bytes(new), old)
+                self.assertRaises(ValueError, lab.guide_bytes, new + i.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, new.replace(b'/irregular/', b'/wrong/'))
+
     def test_only_pinned_files_are_accepted(self):
         import irregular as game
         _, files = game.manifest()

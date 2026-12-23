@@ -17,8 +17,12 @@
 
 ## イレギュラー
 
-[イレギュラー](https://chameleonjp.com/irregular/) は[作品の main](https://github.com/chameleonjp-lab/irregular/tree/main) にマージされた版を直接配信します。実験場の一覧と集計には変更を加えません。
+[イレギュラー](https://chameleonjp.com/irregular/) は[作品の main](https://github.com/chameleonjp-lab/irregular/tree/main) にマージされた版を直接配信します。実験場のアクション欄と作品一覧に15言語で掲載します。プレー回数だけを表示し、ランキングや参加者数は表示しません。
 更新時は `irregular.json` のコミットと配信ファイルごとの SHA-256 を一緒に更新します。公開前にアーカイブと組み立て結果を検査し、公開後に入口と全ファイルを照合します。
+
+ゲーム側は、開始・保存から再開・死亡後のコンティニュー・ボス戦後の手動コンティニュー・クリア後の再挑戦のたびに、別のIDで共通の送信処理に渡します。自動周回と一時停止からの復帰は数えません。未送信のIDは再送しても重複計上しません。
+
+`irregular_lab.py` はうさぎの星拾いの掲載処理に続けて一覧、ガイド、共通送信処理を更新します。作品ごとに分けたカウンターが詳細を開いている時だけ回数を確認します。集計ファイルへの初回反映前でも掲載でき、一度載った集計は以降の更新で消せません。
 
 ## 置き配トラップの公開版
 
@@ -89,6 +93,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## うさぎの星拾い
 
-[うさぎの星拾い](https://chameleonjp.com/usagi_no_hoshihiroi/) は実験場のアクション欄と作品一覧から開けます。開始・やり直し・もう一度の操作ごとに新しいIDで1回を記録し、首獲り百姓と同じキューで送信します。実験場の詳細画面では集計時点の累計と作品速報を分け、ランキングや参加者数は表示しません。release/usagi.json には作品のコミットと、index.html・assets・src・styles・vendor・licenses の各ファイルの SHA-256 を指定します。更新時は作品で `npm run text` とローカル配信上の `npm run check` を実行し、共有画像と遊び方を確認します。
+[うさぎの星拾い](https://chameleonjp.com/usagi_no_hoshihiroi/) は実験場のアクション欄と作品一覧から開けます。開始・やり直し・もう一度の操作ごとに新しいIDで1回を記録し、首獲り百姓と同じキューで送信します。実験場の詳細画面ではプレー回数だけを表示し、ランキングや参加者数は表示しません。release/usagi.json には作品のコミットと、index.html・assets・src・styles・vendor・licenses の各ファイルの SHA-256 を指定します。更新時は作品で `npm run text` とローカル配信上の `npm run check` を実行し、共有画像と遊び方を確認します。
 
 公開側では `python3 -B release/test_catalog.py` で検査します。配信時は固定版のアーカイブから照合済みファイルだけを配置し、公開後は入口・共有用JPEG・主要なスクリプトと素材の内容を照合します。
