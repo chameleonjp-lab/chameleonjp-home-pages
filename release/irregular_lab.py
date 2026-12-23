@@ -7,7 +7,8 @@ import irregular
 from lab_update import DIRECTORY, GUIDE, SLOT, digest
 from kubitori_counts import SENDER
 
-INDEX_HASH = 'b8a77a38eb203e687a084c6b6c64a44a795c7e299ff45cb232da9c119fedf154'
+INDEX_HASH_PREVIOUS = 'b8a77a38eb203e687a084c6b6c64a44a795c7e299ff45cb232da9c119fedf154'
+INDEX_HASH = '17e8800ab4dde09e1a9815677b9feaf9b19dac437d65d6dbd9daf77505adc8ed'
 SENDER_HASH = 'b6915d96a87655ed7c53c73c8bf94430b30e01e4e12d1ab3501d59beb0552dde'
 TITLES, DESCRIPTIONS = json.loads(Path(__file__).with_name('irregular_lab_i18n.json').read_bytes())
 
@@ -26,10 +27,15 @@ ENTRY = f'''        <li itemprop="mentions" itemscope itemtype="https://schema.o
           <p itemprop="description">{escape(DESCRIPTIONS[0])}</p>
         </li>
 '''
+# Share the attempt time across tabs even when the RPC fails. A missing
+# reading stays null, so a failed first read cannot look like zero plays.
+RETRY_EDIT = ('if (publishedStats) return previous;',
+              'if (publishedStats) return rememberFarmerCount(now, previous);')
 EDITS = {
     GUIDE: [LANGUAGES, (SLOT.decode(), SLOT.decode() + ENTRY)],
     DIRECTORY: [
         LANGUAGES,
+        RETRY_EDIT,
         ('    const GAME_THUMBNAILS = new Map([\n',
          f'    const GAME_THUMBNAILS = new Map([\n      ["{irregular.PREFIX}", "{irregular.IMAGE}"],\n'),
         ('      for (const item of [farmer, bunny]) {',
@@ -72,6 +78,11 @@ def remove(key, body):
     # the restored Usagi bytes, including the complete guide, against their pins.
     if b'irregular' not in body:
         return body
+    if key == DIRECTORY and digest(body) == INDEX_HASH_PREVIOUS:
+        old, new = (text.encode() for text in RETRY_EDIT)
+        body = body.replace(old, new, 1)
+        if digest(body) != INDEX_HASH:
+            raise ValueError('Cannot upgrade previous Irregular directory')
     prior = rewrite(key, body, reverse=True)
     if add(key, prior) != body:
         raise ValueError('Cannot reproduce Irregular listing ' + key)

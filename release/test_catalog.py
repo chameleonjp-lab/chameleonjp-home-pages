@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
@@ -806,8 +807,11 @@ class UsagiRelease(TestCase):
              patch.object(u, 'INDEX_HASH_PREVIOUS', h(prev)), patch.object(u, 'INDEX_HASH', h(new)):
             verify([key, prev, key, prev])
             verify([key, new, key, new])
-            with patch.object(i, 'INDEX_HASH', h(horror)):
+            older = b'Irregular before error throttling'
+            with patch.multiple(i, INDEX_HASH=h(horror), INDEX_HASH_PREVIOUS=h(older)):
+                verify([key, older, key, older])
                 verify([key, horror, key, horror])
+                self.assertRaises(ValueError, verify, [key, older, key, horror])
                 self.assertRaises(ValueError, verify, [key, new, key, horror])
             for data in ([key, prev, key, new], [key, new, key, prev], [key, new, key+b'x', new]):
                 self.assertRaises(ValueError, verify, data)
@@ -908,6 +912,71 @@ class UsagiRelease(TestCase):
 
 
 class IrregularRelease(TestCase):
+    def test_original_listing_and_retry_fix_restore_the_same_source(self):
+        import irregular_lab as i
+        key = i.DIRECTORY
+        before = ('\n'.join(anchor for anchor, _ in i.EDITS[key])).encode()
+        after = i.rewrite(key, before)
+        old, new = (x.encode() for x in i.RETRY_EDIT)
+        prior = after.replace(new, old)
+        self.assertNotEqual(prior, after)
+        with patch.multiple(i, INDEX_HASH=i.digest(after), INDEX_HASH_PREVIOUS=i.digest(prior)):
+            self.assertEqual(i.remove(key, prior), before)
+            self.assertEqual(i.add(key, i.remove(key, prior)), after)
+            self.assertRaises(ValueError, i.remove, key, prior+b'changed')
+            self.assertRaises(ValueError, i.add, key, before+old)
+
+    def test_failed_reads_keep_the_last_count_and_share_the_one_minute_limit(self):
+        import counts_browser_origin as origin
+        import irregular_lab as i
+        import kubitori_counts
+        import usagi_lab
+        # Exercise only the checked-in counter code, without loading the site.
+        code = kubitori_counts.DETAIL_COUNT
+        for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY]]:
+            if old in code:
+                code = code.replace(old, new, 1)
+        self.assertIn(i.RETRY_EDIT[1], code)
+        subprocess.run(['node', '--input-type=module'], text=True, check=True, timeout=10, input="""
+          import assert from 'node:assert/strict';
+          const publishedStats = true, store = new Map(), calls = [];
+          let now = 1000, value;
+          const Date = {now: () => now}, navigator = {};
+          const localStorage = {getItem:k=>store.get(k) ?? null, setItem:(k,v)=>store.set(k,v)};
+          function normalizeStats(row) {
+            const n = row?.totalPlayCount ?? row?.total_play_count;
+            return Number.isSafeInteger(n) && n >= 0 ? {totalPlayCount:n} : null;
+          }
+          async function requestGameStats(name, args) {
+            calls.push([name, args.p_game_slug]);
+            if (value === undefined) throw Error('503');
+            return [{total_play_count:value}];
+          }
+          function tab() {
+        """ + code + """
+            return liveCounters;
+          }
+          const a=tab(), b=tab();
+          for (const slug of ['irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+            value=undefined;
+            calls.length=0;
+            assert.equal(await a.get(slug).read(), null);
+            now+=59999;
+            value=0;
+            assert.equal(await b.get(slug).read(), null);
+            now++;
+            assert.deepEqual(await b.get(slug).read(), {totalPlayCount:0});
+            now+=60000;
+            value=72;
+            assert.deepEqual(await a.get(slug).read(), {totalPlayCount:72});
+            now+=60000;
+            value=-1;
+            assert.deepEqual(await b.get(slug).read(), {totalPlayCount:72});
+            assert.deepEqual(await a.get(slug).read(), {totalPlayCount:72});
+            assert.deepEqual(calls, Array(4).fill(['get_game_play_stats',slug]));
+          }
+        """)
+
     def test_irregular_listing_and_count_are_independent(self):
         import irregular_lab as i
         import lab_update as lab
