@@ -195,10 +195,13 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     def match(item):
         url, key, expected = item
         data, mime = fetch(url)
-        if story and key == counts.SENDER:
+        if story and key in (counts.SENDER, DIRECTORY) and fetch is public_file:
+            from canonical import PINS
+            expected = PINS['published'][key]
+        elif story and key == counts.SENDER:
             from usagi_lab import original
             data = original(key, data)
-        if story and key == DIRECTORY:
+        elif story and key == DIRECTORY:
             from counts_browser_origin import restore_title_version
             data = restore_title_version(data)
         required = types.get(Path(key).suffix)
@@ -209,7 +212,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     with ThreadPoolExecutor(5) as pool:
         verified = list(pool.map(match, checks))
     if story and fetch is public_file:
-        page = kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True)
+        page = verified[1]
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
         counts.probe_public_count(page, 'irregular')

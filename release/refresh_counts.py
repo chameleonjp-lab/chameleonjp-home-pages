@@ -44,7 +44,8 @@ def for_release(stage, *, fetch=read_public, now=None):
     live=fetch(PUBLISHED)
     approved_catalog=raw_document(baseline)["games"]
     live_doc=raw_document(live)
-    if live_doc["games"]!=approved_catalog:
+    from canonical import public_games
+    if live_doc["games"] not in (approved_catalog, public_games(approved_catalog)):
         raise ValueError("Current public listing changed; rebuild against the current approved baseline")
     live_stamp=datetime.fromisoformat(live_doc["generated_at"])
     old_stamp=datetime.fromisoformat(raw_document(baseline)["generated_at"])
@@ -112,6 +113,11 @@ if __name__=="__main__":
     elif len(sys.argv) == 2:
         root = Path(sys.argv[1])
         for_release(root)
+        from canonical import public_games
+        path = root / RELATIVE
+        doc = raw_document(path.read_bytes())
+        doc["games"] = public_games(doc["games"])
+        path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
         if "GITHUB_OUTPUT" in os.environ:
             with open(os.environ["GITHUB_OUTPUT"], "a") as output:
                 print("counts=" + sha256((root / RELATIVE).read_bytes()).hexdigest(), file=output)

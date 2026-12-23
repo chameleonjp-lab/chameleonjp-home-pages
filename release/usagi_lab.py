@@ -237,24 +237,17 @@ def stage(root, *, preview=False):
 
 def verify_live():
     from refresh_counts import PUBLISHED, read_public
-    pending = {key:key for key in EDITS}
-    pending['chameleonjp_lab/'] = DIRECTORY
-    pending[SENDER + '?v=' + SENDER_HASH[:12]] = SENDER
-    pending[SENDER + '?v=' + irregular_lab.SENDER_HASH[:12]] = SENDER
+    import canonical
+    canonical.verify_live()
+    pending = {GUIDE: GUIDE}
     for pause in (0, 6, 15, 30):
         time.sleep(pause)
-        for path, key in list(pending.items()):
-            try:
-                data, mime = usagi.public_file('https://chameleonjp.com/' + path)
-                if key == DIRECTORY and digest(data) != irregular_lab.INDEX_HASH:
-                    continue
-                types = (b'application/javascript', b'text/javascript') if key == SENDER else (b'text/html',)
-                # A previously cached Usagi URL may still return its exact original sender.
-                old_sender = path == SENDER + '?v=' + SENDER_HASH[:12] and digest(data) == SENDER_HASH
-                if mime in types and (old_sender or irregular_lab.remove(key, data) != data) and original(key, data) != data:
-                    del pending[path]
-            except (ValueError, OSError, subprocess.SubprocessError):
-                pass
+        try:
+            data, mime = usagi.public_file('https://chameleonjp.com/' + GUIDE)
+            if mime == b'text/html' and irregular_lab.remove(GUIDE, data) != data and original(GUIDE, data) != data:
+                pending.clear()
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
         if not pending:
             try:
                 stats = json.loads(read_public(PUBLISHED))['stats']

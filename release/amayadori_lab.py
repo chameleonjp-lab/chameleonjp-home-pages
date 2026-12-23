@@ -64,11 +64,21 @@ def verify_live(fetch=public_file):
     required['https://chameleonjp.com/' + DIRECTORY] = FRESH
     required['https://chameleonjp.com/' + BASE] = FRESH
     required['https://chameleonjp.com/' + CATALOG + '?v=' + PUBLIC[CATALOG][:12]] = PUBLIC[CATALOG]
+    if fetch is public_file:
+        from canonical import PINS
+        del required['https://chameleonjp.com/' + CATALOG + '?v=' + PUBLIC[CATALOG][:12]]
+        for key in (CATALOG, SENDER, DIRECTORY):
+            required['https://chameleonjp.com/' + key] = PINS['published'][key]
+        required['https://chameleonjp.com/' + BASE] = PINS['published'][DIRECTORY]
     versions = set()
     def matches(url, value):
         from kubitori_card import title_edit
         data = fetch(url)[0]
         key = url.removeprefix('https://chameleonjp.com/')
+        if fetch is public_file and key in (SENDER, BASE, DIRECTORY):
+            if key != SENDER:
+                versions.add(digest(data))
+            return digest(data) == value
         if key in (GUIDE, SENDER):
             from usagi_lab import original
             data = original(key, data)

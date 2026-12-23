@@ -211,7 +211,10 @@ def fetch(key,root,expected):
  elif key in PINS['files'] and key != LAB+'/release.json':
   revision=LAB_DATE_REVISION if key in LAB_DATE_FILES else LAB_REVISION
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+revision+'/'+key.split('/',1)[1]]
- elif key in {LAB+'/ranking-files.mjs',LAB+'/sitemap.xml',LAB+'/terms.html',LAB+'/inubo-ranking.html'}:
+ elif key=='liquid_reversi/src/game/play-count.js':
+  urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/1165e63254a48db28966108f7b6a798b7f5260bd/src/game/play-count.js']
+ elif key in {LAB+'/play-start-batch.mjs',LAB+'/play-start-retain.js',LAB+'/chameleol-hof.js',
+              LAB+'/chameleol-ranking.js',LAB+'/ranking-files.mjs',LAB+'/sitemap.xml',LAB+'/terms.html',LAB+'/inubo-ranking.html'}:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/chameleonjp_lab/'+LAB_REVISION+'/'+key.split('/',1)[1]]
  elif key=='aruku_kyou/index.html':
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/aruku_kyou/c360030603e7ddaac4abfe8c067c6a764a4f8abc/index.html']

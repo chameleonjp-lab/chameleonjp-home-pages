@@ -1,4 +1,4 @@
-"""Verify the two public origins without cookies, redirects or score writes."""
+"""Verify the canonical site without cookies, redirects or score writes."""
 from render import *
 import subprocess, concurrent.futures
 def get(url):
@@ -9,38 +9,36 @@ def get(url):
 def verify(game):
  slug,title,expected=game
  path='/'+slug+'/'
- for origin in (OLD,SITE):
-  page=get(origin+path).decode()
-  actual=html.unescape(re.search(r'<title[^>]*>(.*?)</title>',page,re.I|re.S)[1].strip())
-  assert actual==expected,(slug,actual)
-  if origin==SITE:
-   head=Head()
-   head.feed(page.split('</head>')[0])
-   assert head.meta['og:url']==origin+path
-   assert head.meta['og:image'].startswith(origin+path)
-   assert 'rel="canonical" href="'+origin+path+'"' in page
-   for token in ('id="go-old"', 'id="go-new"', 'src="/start.js"', 'chameleonjp:launch:v1:'):
-    assert token not in page,(slug,token)
-   assert '<script' in page
-   if slug=='porch_pirate':
-    check_home(page,get(origin+path+'assets/art/wordmark.svg?v=2').decode())
-   live=get(origin+path+'play.html').decode()
-   assert 'history.replaceState(history.state,"","'+path+'"' in live
-   game_html=re.sub(r'<script type="application/ld\+json" data-lab-game>[^<]*</script>','',page,count=1)
-   assert live.replace('<script>history.replaceState(history.state,"","'+path+'"+location.search+location.hash)</script>','',1)==game_html,slug
-   assert html.unescape(re.search(r'<title[^>]*>(.*?)</title>',live,re.I|re.S)[1].strip())==expected
+ origin=SITE
+ page=get(origin+path).decode()
+ actual=html.unescape(re.search(r'<title[^>]*>(.*?)</title>',page,re.I|re.S)[1].strip())
+ assert actual==expected,(slug,actual)
+ head=Head()
+ head.feed(page.split('</head>')[0])
+ assert head.meta['og:url']==origin+path
+ assert head.meta['og:image'].startswith(origin+path)
+ assert 'rel="canonical" href="'+origin+path+'"' in page
+ for token in ('id="go-old"', 'id="go-new"', 'src="/start.js"', 'chameleonjp:launch:v1:'):
+  assert token not in page,(slug,token)
+ assert '<script' in page
+ if slug=='porch_pirate':
+  check_home(page,get(origin+path+'assets/art/wordmark.svg?v=2').decode())
+ live=get(origin+path+'play.html').decode()
+ assert 'history.replaceState(history.state,"","'+path+'"' in live
+ game_html=re.sub(r'<script type="application/ld\+json" data-lab-game>[^<]*</script>','',page,count=1)
+ assert live.replace('<script>history.replaceState(history.state,"","'+path+'"+location.search+location.hash)</script>','',1)==game_html,slug
+ assert html.unescape(re.search(r'<title[^>]*>(.*?)</title>',live,re.I|re.S)[1].strip())==expected
  return slug
 def transfer(name):
  path='/chameleonjp_lab/records/'+name
- assert get(OLD+path)==get(SITE+path),path
+ assert get(SITE+path),path
 if __name__=='__main__':
  with concurrent.futures.ThreadPoolExecutor(6) as pool:
   results=list(pool.map(verify,games))
-  print(len(results),'old pages, new entry points and play pages OK',flush=True)
+  print(len(results),'canonical entry points and play pages OK',flush=True)
   list(pool.map(transfer,['','indexed.mjs','page.mjs','records.mjs','languages.mjs','pending.mjs','style.css']))
-  print('Transfer files match on both sites',flush=True)
- for origin in (OLD,SITE):
-  assert 'カメレオンJPの実験場' in get(origin+'/chameleonjp_lab/').decode()
+  print('Record import files available',flush=True)
+ assert 'カメレオンJPの実験場' in get(SITE+'/chameleonjp_lab/').decode()
  assert 'カメレオンJP' in get(SITE+'/').decode()
  sitemap=get(SITE+'/sitemap.xml').decode()
  assert sitemap.count('<loc>')==63+int(LIST_HEAD_SPINNER)
@@ -49,7 +47,7 @@ if __name__=='__main__':
   assert get(SITE+'/'+LAB+'/games.html').count(b'id="title-head_spinner"')==1
   assert b'const spinnerSince = 1797603900000;' in get(SITE+'/'+LAB+'/play-start.js')
  settings=get(SITE+'/settings/').decode()
- assert OLD+'/'+LAB+'/?legacy=1' in settings and OLD+'/'+LAB+'/records/' in settings
+ assert OLD not in settings and '/'+LAB+'/records/' in settings
  assert '次回から選び直す' not in settings
  for path in ('/chameleonjp_lab/','/chameleonjp_lab/games.html'):
   body=get(SITE+path).decode()
