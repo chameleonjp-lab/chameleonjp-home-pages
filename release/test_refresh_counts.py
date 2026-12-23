@@ -39,8 +39,12 @@ class Refresh(TestCase):
         self.assertEqual(projected["stats"]["future-game"]["total_play_count"],7)
         self.assertEqual(projected["summary"]["total_plays"],d["summary"]["total_plays"])
 
-    def test_usagi_starts_at_zero_then_requires_period_and_cannot_disappear(self):
-        slug = "usagi_no_hoshihiroi"
+    def test_new_games_start_at_zero_then_require_period_and_cannot_disappear(self):
+        for slug in ('usagi_no_hoshihiroi', 'irregular'):
+            with self.subTest(slug=slug):
+                self.check_new_counter(slug)
+
+    def check_new_counter(self, slug):
         d = fresh()
         d["games"].append({**d["games"][0], "game_slug":slug, "game_url":f"https://chameleonjp.com/{slug}/"})
         d["stats"][slug] = {"total_play_count":0}

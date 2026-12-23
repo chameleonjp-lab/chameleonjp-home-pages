@@ -212,6 +212,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         page = kubitori_card.title_edit(DIRECTORY, verified[1], reverse=True)
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
+        counts.probe_public_count(page, 'irregular')
     if revision in (scores.TITLE_REV, MODEL_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))

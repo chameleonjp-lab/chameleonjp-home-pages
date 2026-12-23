@@ -158,7 +158,8 @@ def probe_public_count(page, slug='kubitori_hyakushou'):
     import re
     import subprocess
 
-    name = {'kubitori_hyakushou': 'Running Farmer', 'usagi_no_hoshihiroi': 'Usagi'}[slug]
+    name = {'kubitori_hyakushou': 'Running Farmer', 'usagi_no_hoshihiroi': 'Usagi',
+            'irregular': 'Irregular'}[slug]
     if digest(page) != FRESH:
         raise ValueError('Unexpected Running Farmer directory')
     key = re.search(rb'const SUPABASE_PUBLISHABLE_KEY = "(sb_publishable_[A-Za-z0-9_-]+)"', page)
