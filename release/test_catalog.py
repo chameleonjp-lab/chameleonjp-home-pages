@@ -919,6 +919,21 @@ class IrregularRelease(TestCase):
         del runtime[game.PREFIX + game.IMAGE]
         self.assertRaises(ValueError, game.check_additions, runtime)
 
+    def test_audio_requires_exact_bytes_even_with_alternate_mime(self):
+        from hashlib import sha256
+        import irregular as game
+        pin = ('1' * 40, {'index.html': sha256(b'home').hexdigest(),
+                          'assets/sounds/b1.mp3': sha256(b'sound').hexdigest()})
+        def check(body, mime):
+            def fetch(url):
+                return (body, mime) if url.endswith('.mp3') else (b'home', b'text/html')
+            game.verify_live(fetch)
+        with patch.object(game, 'manifest', return_value=pin), patch('time.sleep'):
+            for mime in (b'audio/mpeg', b'audio/mp3', b'application/octet-stream'):
+                check(b'sound', mime)
+            self.assertRaises(ValueError, check, b'changed', b'audio/mp3')
+            self.assertRaises(ValueError, check, b'sound', b'text/html')
+
     def test_unverified_archive_cannot_write_files(self):
         from io import BytesIO
         from zipfile import ZipFile

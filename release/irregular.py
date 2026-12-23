@@ -91,15 +91,25 @@ def check_additions(outside):
 def verify_live(fetch=public_file):
     rev, files = manifest()
     pending = [''] + sorted(files)
+    audio = {}
 
     def check(path):
         key = path or 'index.html'
         try:
             body, mime = fetch(SITE + path)
+            if sha256(body).hexdigest() != files[key]:
+                print('Irregular SHA-256 mismatch:', key)
+                return False
+            # The game fetches MP3 bytes for decodeAudioData, not an HTML media element.
+            if key.endswith('.mp3'):
+                audio[key] = mime
             allowed = {'.html': (b'text/html',), '.css': (b'text/css',), '.jpg': (b'image/jpeg',),
                        '.js': (b'text/javascript', b'application/javascript'),
-                       '.mp4': (b'video/mp4',), '.mp3': (b'audio/mpeg',)}
-            return sha256(body).hexdigest() == files[key] and mime in allowed.get(Path(key).suffix, (mime,))
+                       '.mp4': (b'video/mp4',), '.mp3': (b'audio/mpeg', b'audio/mp3', b'application/octet-stream')}
+            if mime not in allowed.get(Path(key).suffix, (mime,)):
+                print('Unexpected Irregular content type:', key, mime)
+                return False
+            return True
         except (ValueError, OSError, subprocess.SubprocessError):
             return False
 
@@ -108,6 +118,7 @@ def verify_live(fetch=public_file):
         with ThreadPoolExecutor(4) as pool:
             pending = [k for k, ok in zip(pending, pool.map(check, pending)) if not ok]
         if not pending:
+            print('Verified MP3 bytes:', len(audio), 'files', sorted(set(audio.values())))
             print('Verified Irregular', SITE, rev, 'including the social card', SITE + IMAGE)
             return
     raise ValueError('Irregular not current: ' + ', '.join(SITE + k for k in pending))
