@@ -174,7 +174,7 @@ WARRIOR_FILES = {
 }
 
 
-def manifest():
+def warrior_manifest():
     parent, files = sound_manifest()
     models = {'index.html', 'src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'}
     if (parent != SOUND_REV or not re.fullmatch('[a-f0-9]{40}', WARRIOR_REV)
@@ -182,6 +182,25 @@ def manifest():
             or any(not re.fullmatch('[a-f0-9]{64}', value) for value in WARRIOR_FILES.values())):
         raise ValueError('Unexpected Running Farmer warrior release')
     return WARRIOR_REV, {**files, **WARRIOR_FILES}
+
+
+WALK_REV = '57142edb1f905935acada4c187d5a20d4f20faa4'
+WALK_FILES = {
+    'index.html': '89b5e0d3bdb54f85a967ed1a0e772ba68e2f41ad3c48b1985c2d1d447e449f91',
+    'src/app.mjs': '2850b123981fad5ba4372e7040af24e03bacce17bb6813fc80a553e678a9f771',
+    'src/render/lighting.mjs': '73c0588b29da84d081660254ab070f602c1a5bb77850f9506067cd9cc098456f',
+    'src/render/paint.mjs': 'a5741cee58850c6cd1aff23faf4f1379e017380f2d41cac298315df6c576b685',
+}
+
+
+def manifest():
+    parent, files = warrior_manifest()
+    walking = {'index.html', 'src/app.mjs', 'src/render/lighting.mjs', 'src/render/paint.mjs'}
+    if (parent != WARRIOR_REV or not re.fullmatch('[a-f0-9]{40}', WALK_REV)
+            or WALK_FILES.keys() != walking or not walking <= files.keys()
+            or any(not re.fullmatch('[a-f0-9]{64}', value) for value in WALK_FILES.values())):
+        raise ValueError('Unexpected Running Farmer walking release')
+    return WALK_REV, {**files, **WALK_FILES}
 
 
 def download(url):
@@ -211,7 +230,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV) else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -265,15 +284,17 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV):
         versions = {'styles/language.css': 'direct1', 'src/i18n/share.mjs': 'direct1',
                     'src/app.mjs': 'title1', 'src/ui/share.mjs': 'title1', IMAGE: 'title1'}
-        if revision in (CAMP_REV, SOUND_REV, WARRIOR_REV):
+        if revision in (CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV):
             versions.update(dict.fromkeys(('styles/language.css', 'src/app.mjs', 'src/ui/share.mjs'), 'camp1'))
-        if revision in (SOUND_REV, WARRIOR_REV):
+        if revision in (SOUND_REV, WARRIOR_REV, WALK_REV):
             versions.update({'src/app.mjs': 'se1', 'src/audio/sound.mjs': 'se1'})
-        if revision == WARRIOR_REV:
+        if revision in (WARRIOR_REV, WALK_REV):
             versions.update(dict.fromkeys(('src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'), 'v142a'))
+        if revision == WALK_REV:
+            versions.update(dict.fromkeys(('src/app.mjs', 'src/render/paint.mjs', 'src/render/lighting.mjs'), 'walk1'))
         checks += [(SITE + key + '?v=' + version, key, files[key]) for key, version in versions.items()]
         checks.extend(scores.public_checks())
 
@@ -301,7 +322,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
         counts.probe_public_count(page, 'irregular')
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
