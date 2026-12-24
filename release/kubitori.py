@@ -155,7 +155,7 @@ SOUND_FILES = {
 }
 
 
-def manifest():
+def sound_manifest():
     parent, files = camp_manifest()
     if (parent != CAMP_REV or not re.fullmatch('[a-f0-9]{40}', SOUND_REV)
             or SOUND_FILES.keys() & files.keys() != {'index.html', 'src/app.mjs', 'src/audio/sound.mjs'}
@@ -163,6 +163,25 @@ def manifest():
                    for key, value in SOUND_FILES.items())):
         raise ValueError('Unexpected Running Farmer sound release')
     return SOUND_REV, {**files, **SOUND_FILES}
+
+
+WARRIOR_REV = 'ec2904e4011454d199316f8a191809a953afc8d8'
+WARRIOR_FILES = {
+    'index.html': '2d6eb5475ee821e7d493e62e76a01c407da12c3c05038b72d076418fda28e5b8',
+    'src/app.mjs': 'ecdcda5d8a6f6b7b380464e292508cad161923f276465b8e9f945b46d92325b7',
+    'src/render/paint.mjs': 'a3129e0279b5dbb843e2b3c97b326c7b4b105f30bcaf7fcaf34473f9f8f2bfed',
+    'src/models/warrior.mjs': 'dcb35d53c5795ddcd05433718faaa0fdf05ba38ca8fb5d654bf64b269d437ae8',
+}
+
+
+def manifest():
+    parent, files = sound_manifest()
+    models = {'index.html', 'src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'}
+    if (parent != SOUND_REV or not re.fullmatch('[a-f0-9]{40}', WARRIOR_REV)
+            or WARRIOR_FILES.keys() != models or not models <= files.keys()
+            or any(not re.fullmatch('[a-f0-9]{64}', value) for value in WARRIOR_FILES.values())):
+        raise ValueError('Unexpected Running Farmer warrior release')
+    return WARRIOR_REV, {**files, **WARRIOR_FILES}
 
 
 def download(url):
@@ -192,7 +211,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV) else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -246,13 +265,15 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV):
         versions = {'styles/language.css': 'direct1', 'src/i18n/share.mjs': 'direct1',
                     'src/app.mjs': 'title1', 'src/ui/share.mjs': 'title1', IMAGE: 'title1'}
-        if revision in (CAMP_REV, SOUND_REV):
+        if revision in (CAMP_REV, SOUND_REV, WARRIOR_REV):
             versions.update(dict.fromkeys(('styles/language.css', 'src/app.mjs', 'src/ui/share.mjs'), 'camp1'))
-        if revision == SOUND_REV:
+        if revision in (SOUND_REV, WARRIOR_REV):
             versions.update({'src/app.mjs': 'se1', 'src/audio/sound.mjs': 'se1'})
+        if revision == WARRIOR_REV:
+            versions.update(dict.fromkeys(('src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'), 'v142a'))
         checks += [(SITE + key + '?v=' + version, key, files[key]) for key, version in versions.items()]
         checks.extend(scores.public_checks())
 
@@ -280,7 +301,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
         counts.probe_public_count(page, 'irregular')
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
