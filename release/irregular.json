@@ -1,5 +1,5 @@
 {
-  "commit": "afd2d4e0d5b9c7199f4b468018fcf5c3010f43c8",
+  "commit": "217bea164435eadd083658e72d5bfa5f08c517bf",
   "files": {
     "assets/fonts/LICENSE-VT323.txt": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298",
     "assets/fonts/LICENSE.txt": "a0e37147ea540c0a2f46039aac2c8fa42b0457018cb49bcd6a5771619c46a7a7",
@@ -111,7 +111,7 @@
     "assets/video/wake.mp4": "3af1e9e1d2c5f8a08a3a12a29ba9dc3b300b3cfd2f8568b0d2d9a653c882bbad",
     "assets/video/wake_tall.mp4": "f7c4c84e0415722e4f9ea4cfc0ffacea378afbabf4f07d8185d31ad3bb451f5e",
     "css/style.css": "f459f5620bd90e34a4064099a7ff889d1d9f6b9b66e14c98a41febda07d0048b",
-    "index.html": "13d9056581c372d824e2461d8d5caac078fbefbf8fef869fadc691411ee1f0a4",
+    "index.html": "6310b7bdaee6b1d5d98a6393277e3aa7483f2dd5476effa6a6dc94637a0b7912",
     "src/actors/arms.js": "7c5654f6dcea8f3e71ab632974e0d6d41a01988bf523446046bf97617268bfcb",
     "src/actors/aura.js": "f8484a0e06199525286bbca5fa700d9da69abfb83429417a725365c27d00a017",
     "src/actors/bits.js": "dee3ab24eed66e6a26adb14615984beeaab0699f4b1a7bc78bb6f0330be36b4a",
@@ -143,7 +143,7 @@
     "src/i18n/fr.js": "95236fdea32cd906b2d03e0b406970859950bed279c99d2a7b304804711ba22d",
     "src/i18n/id.js": "0d7227c3713f7a82146dc5e4c4c4ea1ee3d575c1405eebdbf206f2016f50e8a7",
     "src/i18n/it.js": "ffbd1038907cd0c87d9382a81f7a0c3d2ae7d3cbb3c749fccbdb25dae6d4c957",
-    "src/i18n/ja.js": "90247b8d016ae95b69b25875bd35433696c5d4c7fd8440c7a7632b3a3b4faa23",
+    "src/i18n/ja.js": "12e82191cfda3d252a9be47e7c48784f6466f7ce23a3270d13f6791a15bff35b",
     "src/i18n/ko.js": "4a498bca61ab15f2a2d5827d6ba6ab4c2c840f2043cf852f899ec16bb2675d63",
     "src/i18n/phrase.js": "25abdca03e1a5808f55c8c146303e194edbb167f8554767b680eeb838e555075",
     "src/i18n/pt-BR.js": "6be32eeed2d128e6ae4040d8d8f9aa21988d0ae28bf9d2649f4c936d42f82e17",
