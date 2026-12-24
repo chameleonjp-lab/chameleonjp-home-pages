@@ -557,7 +557,7 @@ class RunningFarmer(TestCase):
     def test_farmer_warrior_keeps_sound_release_and_refuses_old_modules(self):
         import kubitori as k
         _, before = k.sound_manifest()
-        rev, after = k.manifest()
+        rev, after = k.warrior_manifest()
         self.assertEqual(rev, k.WARRIOR_REV)
         self.assertEqual(before.keys(), after.keys())
         self.assertEqual({key for key in before if before[key] != after[key]},
@@ -567,6 +567,21 @@ class RunningFarmer(TestCase):
             pins[k.DIRECTORY] = k.SERVED
             pins[k.PREFIX + key] = before[key]
             self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_walk_preserves_warrior_and_rejects_partial_updates(self):
+        import kubitori as k
+        _, before = k.warrior_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.WALK_REV)
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         {'index.html', 'src/app.mjs', 'src/render/lighting.mjs', 'src/render/paint.mjs'})
+        for key in k.WALK_FILES:
+            with self.subTest(key=key):
+                pins = {k.PREFIX + name: value for name, value in after.items()}
+                pins[k.DIRECTORY] = k.SERVED
+                pins[k.PREFIX + key] = before[key]
+                self.assertRaises(ValueError, k.check_additions, pins)
 
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
         import kubitori as k
