@@ -520,12 +520,32 @@ class RunningFarmer(TestCase):
     def test_farmer_checkpoint_keeps_models_and_rejects_partial_updates(self):
         import kubitori as k
         _, before = k.model_manifest()
-        rev, after = k.manifest()
+        rev, after = k.camp_manifest()
         self.assertEqual(rev, k.CAMP_REV)
         self.assertEqual(after.keys() - before.keys(), {'src/core/checkpoint.mjs', 'src/i18n/checkpoint.mjs'})
         self.assertEqual({key for key in before if before[key] != after[key]},
                          {'index.html', 'src/app.mjs', 'src/ui/share.mjs', 'styles/language.css'})
         for key in k.CAMP_FILES:
+            pins = {k.PREFIX + name: value for name, value in after.items()}
+            pins[k.DIRECTORY] = k.SERVED
+            if key in before:
+                pins[k.PREFIX + key] = before[key]
+            else:
+                del pins[k.PREFIX + key]
+            self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_sounds_keep_checkpoint_and_reject_incomplete_banks(self):
+        import kubitori as k
+        _, before = k.camp_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.SOUND_REV)
+        ranks = {f'rank{i}-b' for i in range(14) if i != 5} | {'rank5-c'}
+        tracks = ranks | {'advance', 'clash', 'honours', 'finish-b', 'triumph-b'}
+        self.assertEqual(after.keys() - before.keys(),
+                         {f'assets/audio/{name}.mp3' for name in tracks} | {'src/audio/selection.mjs'})
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         {'index.html', 'src/app.mjs', 'src/audio/sound.mjs'})
+        for key in k.SOUND_FILES:
             pins = {k.PREFIX + name: value for name, value in after.items()}
             pins[k.DIRECTORY] = k.SERVED
             if key in before:
