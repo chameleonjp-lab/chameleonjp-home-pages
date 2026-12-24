@@ -537,7 +537,7 @@ class RunningFarmer(TestCase):
     def test_farmer_sounds_keep_checkpoint_and_reject_incomplete_banks(self):
         import kubitori as k
         _, before = k.camp_manifest()
-        rev, after = k.manifest()
+        rev, after = k.sound_manifest()
         self.assertEqual(rev, k.SOUND_REV)
         ranks = {f'rank{i}-b' for i in range(14) if i != 5} | {'rank5-c'}
         tracks = ranks | {'advance', 'clash', 'honours', 'finish-b', 'triumph-b'}
@@ -552,6 +552,20 @@ class RunningFarmer(TestCase):
                 pins[k.PREFIX + key] = before[key]
             else:
                 del pins[k.PREFIX + key]
+            self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_warrior_keeps_sound_release_and_refuses_old_modules(self):
+        import kubitori as k
+        _, before = k.sound_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.WARRIOR_REV)
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         {'index.html', 'src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'})
+        for key in k.WARRIOR_FILES:
+            pins = {k.PREFIX + name: value for name, value in after.items()}
+            pins[k.DIRECTORY] = k.SERVED
+            pins[k.PREFIX + key] = before[key]
             self.assertRaises(ValueError, k.check_additions, pins)
 
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
