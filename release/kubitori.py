@@ -99,11 +99,32 @@ def title_manifest():
     return scores.TITLE_REV, {**previous, **TITLE_FILES}
 
 
-def manifest():
+def model_manifest():
     parent, files = title_manifest()
     if parent != '0888f68b9b902dd2156d207e162ef0f04925078f' or not MODEL_FILES.keys() <= files.keys():
         raise ValueError('Unexpected base for the Running Farmer model update')
     return MODEL_REV, {**files, **MODEL_FILES}
+
+
+CAMP_REV = '6b1aa502c90dc304bd7463438630c23945cdecb9'
+CAMP_FILES = {
+    'index.html': 'ddbc6b3f98df0674a2b098b394fc57d655ae0b8c1116f3994759e90c23e89177',
+    'src/app.mjs': 'aca3bcb9e4dbe4df65d84aeff80fcf33756c0f5f491d008200ac47911fd22a45',
+    'src/ui/share.mjs': '0f0784c936aeed904c0eb259565b8830ae88b64dad9c59421273173c1802c174',
+    'styles/language.css': 'e92a9cbbec1e3a9de3cf9e1c7f5c70267a5cae677fcf5702ca7f4f811dc04764',
+    'src/core/checkpoint.mjs': '605eba3dc43e918d0606b64f325f2d00e4f260d2b8519d390780178e5f8e07b0',
+    'src/i18n/checkpoint.mjs': 'd3ec44fa73c26e55222cae7ae5472ca76b9b66f5b98cd5b7773075fa2234ea91',
+}
+
+
+def manifest():
+    parent, files = model_manifest()
+    if (parent != MODEL_REV or not re.fullmatch('[a-f0-9]{40}', CAMP_REV)
+            or CAMP_FILES.keys() - files.keys() != {'src/core/checkpoint.mjs', 'src/i18n/checkpoint.mjs'}
+            or any(not PATH.fullmatch(key) or not re.fullmatch('[a-f0-9]{64}', value)
+                   for key, value in CAMP_FILES.items())):
+        raise ValueError('Unexpected Running Farmer checkpoint release')
+    return CAMP_REV, {**files, **CAMP_FILES}
 
 
 def download(url):
@@ -133,7 +154,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV) else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -186,10 +207,12 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision in (scores.TITLE_REV, MODEL_REV):
-        for suffix, keys in [('direct1', ['styles/language.css', 'src/i18n/share.mjs']),
-                             ('title1', ['src/app.mjs', 'src/ui/share.mjs', IMAGE])]:
-            checks += [(SITE + key + '?v=' + suffix, key, files[key]) for key in keys]
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV):
+        versions = {'styles/language.css': 'direct1', 'src/i18n/share.mjs': 'direct1',
+                    'src/app.mjs': 'title1', 'src/ui/share.mjs': 'title1', IMAGE: 'title1'}
+        if revision == CAMP_REV:
+            versions.update(dict.fromkeys(('styles/language.css', 'src/app.mjs', 'src/ui/share.mjs'), 'camp1'))
+        checks += [(SITE + key + '?v=' + version, key, files[key]) for key, version in versions.items()]
         checks.extend(scores.public_checks())
 
     def match(item):
@@ -216,7 +239,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
         counts.probe_public_count(page, 'irregular')
-    if revision in (scores.TITLE_REV, MODEL_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:

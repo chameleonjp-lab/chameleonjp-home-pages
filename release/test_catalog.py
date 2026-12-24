@@ -505,7 +505,7 @@ class RunningFarmer(TestCase):
     def test_farmer_models_keep_the_title_release_and_reject_stale_modules(self):
         import kubitori as k
         _, before = k.title_manifest()
-        rev, after = k.manifest()
+        rev, after = k.model_manifest()
         self.assertEqual(rev, k.MODEL_REV)
         self.assertEqual(set(before), set(after))
         changed = {key for key in before if before[key] != after[key]}
@@ -515,6 +515,23 @@ class RunningFarmer(TestCase):
             pins = {k.PREFIX + name: value for name, value in after.items()}
             pins[k.DIRECTORY] = k.SERVED
             pins[k.PREFIX + key] = before[key]
+            self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_checkpoint_keeps_models_and_rejects_partial_updates(self):
+        import kubitori as k
+        _, before = k.model_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.CAMP_REV)
+        self.assertEqual(after.keys() - before.keys(), {'src/core/checkpoint.mjs', 'src/i18n/checkpoint.mjs'})
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         {'index.html', 'src/app.mjs', 'src/ui/share.mjs', 'styles/language.css'})
+        for key in k.CAMP_FILES:
+            pins = {k.PREFIX + name: value for name, value in after.items()}
+            pins[k.DIRECTORY] = k.SERVED
+            if key in before:
+                pins[k.PREFIX + key] = before[key]
+            else:
+                del pins[k.PREFIX + key]
             self.assertRaises(ValueError, k.check_additions, pins)
 
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
