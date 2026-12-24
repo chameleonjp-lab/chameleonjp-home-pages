@@ -117,7 +117,7 @@ CAMP_FILES = {
 }
 
 
-def manifest():
+def camp_manifest():
     parent, files = model_manifest()
     if (parent != MODEL_REV or not re.fullmatch('[a-f0-9]{40}', CAMP_REV)
             or CAMP_FILES.keys() - files.keys() != {'src/core/checkpoint.mjs', 'src/i18n/checkpoint.mjs'}
@@ -125,6 +125,44 @@ def manifest():
                    for key, value in CAMP_FILES.items())):
         raise ValueError('Unexpected Running Farmer checkpoint release')
     return CAMP_REV, {**files, **CAMP_FILES}
+
+
+SOUND_REV = 'b2179ad23460d9e6284ebeca9e3b19ebc3eb37fb'
+SOUND_FILES = {
+    'index.html': 'de6cd2652cb4ec14f7462ecab8f915a259d7efc1d35b62c45c3dbbb62fe92e7c',
+    'src/app.mjs': 'e38b009c647d2c8ad3e9b7d68479170b09aed1a2b904f55ad65876d6af25ebed',
+    'src/audio/sound.mjs': '85375fc49c0f00c24bc637f8a55f8e3573cca546af24944fae93620b57b897e3',
+    'src/audio/selection.mjs': 'f3af68bf8d81c0233b9b0cbde2f0dff7d422b6ea52208c59a5410084fa71be45',
+    'assets/audio/advance.mp3': 'fe2c5edead508a3e16504599600c98bd219ce9e950a735e0b779efecbe3c660e',
+    'assets/audio/clash.mp3': '68cea44ecdcb3634883d999958d4b7545b4b778bd0634287cc36a7a50943b116',
+    'assets/audio/finish-b.mp3': 'c290c3d7323a01c5d5cd357a7c2d7db0b0cc663aff8ee3ddec40f43bbd5076cf',
+    'assets/audio/honours.mp3': 'e2f0f7ba2670f7ad1e52493a8a9eeeba04e2a5cdebbd3a633bcd47f4ca2be8be',
+    'assets/audio/rank0-b.mp3': 'f203b70500f43d10b15c242df3a7ad213945b621bac610e45b263fcaaaa7af4f',
+    'assets/audio/rank1-b.mp3': 'ee14f5d6e0b576f3508bb0046bb1c1450091b7592e93aaf1eee17c3f98396611',
+    'assets/audio/rank10-b.mp3': '9cf3af445f1ac2ff15398514b3e6360ee619b2dbe329fd6aa0036b4207f5676e',
+    'assets/audio/rank11-b.mp3': '58f14b3be4c59eb453e8e160cd804be2b974859399fab318cefa44c68952dbc6',
+    'assets/audio/rank12-b.mp3': '47163826dde9d83391cab4dfd95d86ac7cf2daaef04ada5eaa33016edb5c7427',
+    'assets/audio/rank13-b.mp3': '6c609240c9c377e566731fccb22ec36b53e444132a7aeab406c1c93afa3c5fa3',
+    'assets/audio/rank2-b.mp3': '57a7c749418e12bea78c1e1d06511f9918e22012137742c6f67c1d2e8779507a',
+    'assets/audio/rank3-b.mp3': 'de5d05ea61eeae26f98040ebcd53e6845fad50d2825d02ca32857da45ddc268a',
+    'assets/audio/rank4-b.mp3': 'dfca5e4d84d554c35bb1b4470134dec9e56520772a16ea7eb7799f301fa5b31e',
+    'assets/audio/rank5-c.mp3': 'd288deea525d1fe17dac5098976510ad197f87ae0036e60947fbfb7da90e0aff',
+    'assets/audio/rank6-b.mp3': 'b622faa5fe1a8311dd892e58a34b2f0ff4d6d017ce970b87da484491d61eb9ac',
+    'assets/audio/rank7-b.mp3': '7e75d864b37915422aba7ac9ad898a059494098c1b277519ff0ec0cc8c66711c',
+    'assets/audio/rank8-b.mp3': '2f07256e4ff691bdc62cb3a0e2de607d44e29c2368d95eefb40bbaf892e3b07a',
+    'assets/audio/rank9-b.mp3': '5d05d274a8798a8fac991178709ed6f5cd0974995d74589d35f2079c1b9ddcfa',
+    'assets/audio/triumph-b.mp3': 'b32218d8b8e1f82427f757ffad96c9e667ecf60d956ece4817d2df93f7478fe6',
+}
+
+
+def manifest():
+    parent, files = camp_manifest()
+    if (parent != CAMP_REV or not re.fullmatch('[a-f0-9]{40}', SOUND_REV)
+            or SOUND_FILES.keys() & files.keys() != {'index.html', 'src/app.mjs', 'src/audio/sound.mjs'}
+            or any(not PATH.fullmatch(key) or not re.fullmatch('[a-f0-9]{64}', value)
+                   for key, value in SOUND_FILES.items())):
+        raise ValueError('Unexpected Running Farmer sound release')
+    return SOUND_REV, {**files, **SOUND_FILES}
 
 
 def download(url):
@@ -154,7 +192,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV) else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -196,6 +234,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     import amayadori_lab
     revision, files = manifest()
     types = {'.mjs': {b'application/javascript', b'text/javascript'},
+             '.mp3': {b'audio/mpeg', b'audio/mp3', b'application/octet-stream'},
              '.css': {b'text/css'}, '.html': {b'text/html'}, '.jpg': {b'image/jpeg'}}
     checks = [(SITE, 'index.html', files['index.html']),
               ('https://chameleonjp.com/chameleonjp_lab/', DIRECTORY, amayadori_lab.pair()[1] if story else (kubitori_card.LISTED if listed else SERVED))]
@@ -207,11 +246,13 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV):
         versions = {'styles/language.css': 'direct1', 'src/i18n/share.mjs': 'direct1',
                     'src/app.mjs': 'title1', 'src/ui/share.mjs': 'title1', IMAGE: 'title1'}
-        if revision == CAMP_REV:
+        if revision in (CAMP_REV, SOUND_REV):
             versions.update(dict.fromkeys(('styles/language.css', 'src/app.mjs', 'src/ui/share.mjs'), 'camp1'))
+        if revision == SOUND_REV:
+            versions.update({'src/app.mjs': 'se1', 'src/audio/sound.mjs': 'se1'})
         checks += [(SITE + key + '?v=' + version, key, files[key]) for key, version in versions.items()]
         checks.extend(scores.public_checks())
 
@@ -239,7 +280,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page)
         counts.probe_public_count(page, 'usagi_no_hoshihiroi')
         counts.probe_public_count(page, 'irregular')
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
