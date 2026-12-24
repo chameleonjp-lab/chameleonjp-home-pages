@@ -1,5 +1,5 @@
 {
-  "commit": "217bea164435eadd083658e72d5bfa5f08c517bf",
+  "commit": "cf6e43107f965b98faf20f300ce7984d865b33aa",
   "files": {
     "assets/fonts/LICENSE-VT323.txt": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298",
     "assets/fonts/LICENSE.txt": "a0e37147ea540c0a2f46039aac2c8fa42b0457018cb49bcd6a5771619c46a7a7",
@@ -111,7 +111,7 @@
     "assets/video/wake.mp4": "3af1e9e1d2c5f8a08a3a12a29ba9dc3b300b3cfd2f8568b0d2d9a653c882bbad",
     "assets/video/wake_tall.mp4": "f7c4c84e0415722e4f9ea4cfc0ffacea378afbabf4f07d8185d31ad3bb451f5e",
     "css/style.css": "f459f5620bd90e34a4064099a7ff889d1d9f6b9b66e14c98a41febda07d0048b",
-    "index.html": "6310b7bdaee6b1d5d98a6393277e3aa7483f2dd5476effa6a6dc94637a0b7912",
+    "index.html": "dd0bd14cd3982b840d390574e95e341e77750d2e99c36d2e2156b6300fe0c337",
     "src/actors/arms.js": "7c5654f6dcea8f3e71ab632974e0d6d41a01988bf523446046bf97617268bfcb",
     "src/actors/aura.js": "f8484a0e06199525286bbca5fa700d9da69abfb83429417a725365c27d00a017",
     "src/actors/bits.js": "dee3ab24eed66e6a26adb14615984beeaab0699f4b1a7bc78bb6f0330be36b4a",
@@ -129,8 +129,8 @@
     "src/config.js": "138be1ac0b7f445212f99fbae2af464269436f161087e143ef96cb63483d1f33",
     "src/core/audio.js": "2a5ca793e6a0efe5d931844f110c1738872d44c97f9c0d53e353bab2ddf91347",
     "src/core/flow.js": "114a4c03c85541c1528e9d300061386f104948c375411b1c6578b098c6578ec5",
-    "src/core/input.js": "0bbdb05f4e5035d7b8b38544f7be458e5d641afd5cd2a5429ef7f2f66973d1a1",
-    "src/core/loop.js": "536f0bce23da1865ef19b23db45b7bb04634c63198ba1b5bea636201f1f87fe7",
+    "src/core/input.js": "95a1ba1087fc3137b24ae10e5bb0d52865d3cc3e9fa1fb5b44b5a17382e7ebe8",
+    "src/core/loop.js": "2e4a1ebbdc13b6a760dd02952739e7d7e04d361344ecc05266e6dbdbf6bf4ae0",
     "src/core/net.js": "7392e53981bfddb42003d647a3a072ae05546da911e7f9fec837c175d8420163",
     "src/core/record.js": "5b22781ae921721b5e3ee6f6549831951f06d209cff3d81d5c7bffcc7c814322",
     "src/core/save.js": "c2a75f27ece45d79807f30375f14065859a9ceb9194ec7dbb8ff34540b9d9595",
