@@ -203,7 +203,7 @@ def walk_manifest():
     return WALK_REV, {**files, **WALK_FILES}
 
 
-STRIKE_REV = 'bc40d0549a3f612003d6f82e001642d58a4a7456'
+STRIKE_REV = '234aa601e72720640cd0a1cf9d597144a38397cb'
 STRIKE_FILES = {
     'index.html': 'c6a625d55390816ffefb7427887c8a91586e74c65970c75b80887a7c1c6daa7a',
     'src/app.mjs': 'd92fcd548481ff0ee16afccb13c540d86e26d90069b7ceddc2bc525372105b19',
@@ -211,7 +211,7 @@ STRIKE_FILES = {
     'src/core/checkpoint.mjs': '18bf80a74ec8f8dde3bc5b5647ba5e0ace51bdd4734dc3f8503f680598cebb35',
     'src/core/defeat.mjs': 'edac75b539fdd079a149bd6a7f09f965e826eae964ba09088f6af6ed5e87ec02',
     'src/core/front.mjs': '97131fc9657c1bce5f9a5d80cfe39720d12e00849e66d42be150d7c4878c8ab0',
-    'src/core/sim.mjs': 'c90780715e8f0286b5b3593bfac2a86e1c08ee931dcfe349f87ec3c5a8cf45a3',
+    'src/core/sim.mjs': 'f71b86c5f7ce62436f083a8d1a592799632226a609080c0a5a4392cf2540774b',
     'src/render/paint.mjs': '94f947d2a65cb26e781bc6e341f0c03b79cafebf0d80974e3cc28f0f82eed1d9',
     'src/render/ranges.mjs': '7faa30510a2f87b5cb9a8e0fe67a492d2013d41b48b5334694a6b68c3b9013bb',
 }
