@@ -571,12 +571,29 @@ class RunningFarmer(TestCase):
     def test_farmer_walk_preserves_warrior_and_rejects_partial_updates(self):
         import kubitori as k
         _, before = k.warrior_manifest()
-        rev, after = k.manifest()
+        rev, after = k.walk_manifest()
         self.assertEqual(rev, k.WALK_REV)
         self.assertEqual(before.keys(), after.keys())
         self.assertEqual({key for key in before if before[key] != after[key]},
                          {'index.html', 'src/app.mjs', 'src/render/lighting.mjs', 'src/render/paint.mjs'})
         for key in k.WALK_FILES:
+            with self.subTest(key=key):
+                pins = {k.PREFIX + name: value for name, value in after.items()}
+                pins[k.DIRECTORY] = k.SERVED
+                pins[k.PREFIX + key] = before[key]
+                self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_attack_requires_matching_preview_physics_audio_and_rendering(self):
+        import kubitori as k
+        _, before = k.walk_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.STRIKE_REV)
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         {'index.html', 'src/app.mjs', 'src/audio/sound.mjs', 'src/core/checkpoint.mjs',
+                          'src/core/defeat.mjs', 'src/core/front.mjs', 'src/core/sim.mjs',
+                          'src/render/paint.mjs', 'src/render/ranges.mjs'})
+        for key in k.STRIKE_FILES:
             with self.subTest(key=key):
                 pins = {k.PREFIX + name: value for name, value in after.items()}
                 pins[k.DIRECTORY] = k.SERVED
