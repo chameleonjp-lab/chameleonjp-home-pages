@@ -1,5 +1,5 @@
 {
-  "commit": "8cf6402743ed7ba92532bab1457f535e57b407ef",
+  "commit": "0f04676169b398c44d74e63c6d1685928e7b1fb2",
   "files": {
     "assets/audio/angry.mp3": "e67d82300d1afa5ff66ae9968ef66a5eb12c81c6b5348927e86613eabe9cd5c8",
     "assets/audio/cat.mp3": "1c58cd80b95c3f6b75a499a63a8065684b77d3a5b867cdc6d93f93a7772d6a52",
@@ -8,6 +8,7 @@
     "assets/audio/laugh.mp3": "c49381b8180b232c9b9b3eb81f80ef7901f201533295dd91bf4d1482dbd57bdf",
     "assets/audio/snow-swing.mp3": "53afea2164ea7aee01312df3a93566ff8e35cd9d2568c01c88bd0723dbdf2ff7",
     "assets/images/cat.webp": "db79c6356228cfc3fc75d79ea8a90b3864051795a0c2fc85aab8c373bb2929e8",
+    "assets/images/delivery.webp": "c316aad7ce09d472f4cb399587163306d5721c6417ade91eddffe693be653355",
     "assets/images/env.webp": "779ff479de414378b911e31c60bd7a08ce2df341318621031809df4c64d1af3e",
     "assets/images/glowA0.webp": "af8239f28abcde1ccfebc151f7c978cf3dd407b105df03ff97ed66c72ee5849c",
     "assets/images/glowA1.webp": "be6d70b73bb096d1b00701fc7f45bb853af3faff9632bc5a684bcbc535b27548",
@@ -41,6 +42,7 @@
     "assets/images/plateA.webp": "e693c77c22fa78e3cdc9bff908761dc24bbe1ea95db23f42a2ac4b647e0939bf",
     "assets/images/plateB.webp": "3ed4ef4a2ee9d94b01127dc3061e1c8b8f7012ae62ac59cb9bb3cd9f29c5a75e",
     "assets/images/plateC.webp": "9fd4d4704df1eda00fc8b06ac48c11fb4440d0742ca832928e2d78f38a913f83",
+    "assets/images/preview.jpg": "4227d5589bfec27bbb4b323010b78499b9317ceb02a4f35a70381ca5c40d78bb",
     "assets/images/tree.webp": "b4c05e63b4d750dc3ef09ea0d75b4d11951f3cc1605e0c9329710eafed0600fc",
     "assets/images/winA0.webp": "f6b967cff5cb9e026a46dcd85f16cfef607ee716ab2e1e6b229a01584275db8e",
     "assets/images/winA1.webp": "dfcd4fdc865162b524d15e4b234f6486dd70edb51df54c86c1600305cada6180",
@@ -69,14 +71,19 @@
     "assets/motions/swing.json": "7da137c3fa8980f4524c0fb67141219afcd3c3e36ee1f3bb523e003024e4d365",
     "assets/motions/watch.json": "8c5c2b44e4472ae75ed85edec472cfc3fc3aac35e851c736c5da7f8d18760349",
     "assets/motions/wind.json": "b8bac6f73c7216369f41c1b26de38559ff034c4e89c17213e99a998b02e7bd1e",
-    "css/style.css": "bcf3340a29a6d80f9f32889a1967f054e5027146ac99133830922adeeb54ce92",
-    "index.html": "214cc4a2675b197c0dab197bc8a5250939e5b3e902eb79bc9e11f0fce27a026a",
+    "css/style.css": "26f876bccd19d8b936493d34f3517ab0223e746c1185f30abb49907c8de1eac6",
+    "index.html": "9e7755bd782bb55388a072625de2c6090e3191dbb5d5dc02f3d939b263f6ce27",
     "js/assets.js": "7cedb8dcd1a2b19b753ccffa6c89c0ae3a25caea954029a3d53c7ec3e87a41f1",
     "js/audio.js": "16ace58a62756c425d036379134836fe451bac4df372eb56febf6e01e95ef448",
-    "js/game.js": "fdbe7a960cf842670a9349a0e910d138b6117e2d8dd2a3ef31afc758eee61a39",
+    "js/game.js": "77b812332e8b425de5ef493dc7d2132950b6367fbf20dee6d9ec5ceb285e50f7",
     "js/gift.js": "bba32f831f675d0f944535e83956ead8bfa0db645c2a1473365b1f346c533e9d",
     "js/physics.js": "919b559b54d667c7bc59a52cb9e4f0dda67e33b688c7995c00a08021f90a319c",
+    "js/result.js": "9b5d9856a9e4708964ed043f652814356de904508d69217fe5ee19aa42933353",
     "js/santa.js": "ac2e3bc9a9a3d62a04411daab675564ad80a9939ca36e97e74d3a1d44771ad22",
-    "js/scene.js": "8a15e4f54cfced3aa6c0338861e89a9ffb5d0d990b04cd42f7848d67be9891d5"
+    "js/scene.js": "8a15e4f54cfced3aa6c0338861e89a9ffb5d0d990b04cd42f7848d67be9891d5",
+    "vendor/Mochiy-OFL.txt": "a541175ede05bf455a58accc882017cef448baa6843e830f69b388ce29e6b58c",
+    "vendor/mochiy.woff": "d774c64a3bbd4b6864c7df92f0db4b6e7dfc7672104c85b0ebfc67a3279ce940",
+    "vendor/three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
   }
 }

@@ -97,6 +97,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 公開側では `python3 -B release/test_catalog.py` で検査します。配信時は固定版のアーカイブから照合済みファイルだけを配置し、公開後は入口・共有用JPEG・主要なスクリプトと素材の内容を照合します。
 
-## 窓割りサンタの手動公開
+## 12月26日のサンタの手動公開
 
-[窓割りサンタ](https://chameleonjp.com/santa_-flyingdisc/) は作品側での自動公開を行いません。更新時は作品リポジトリのマージ済みコミットと、検証した index.html、css、js、assets のファイルごとの SHA-256 を release/santa.json に指定して gh-pages 宛てのPRで反映します。掲載や集計は行いません。公開後は正規URLの入口と全配信ファイルを照合します。
+[12月26日のサンタ](https://chameleonjp.com/santa_-flyingdisc/) は作品側での自動公開を行いません。更新時は作品リポジトリのマージ済みコミットと、検証した index.html、css、js、assets、vendor のファイルごとの SHA-256 を release/santa.json に指定して gh-pages 宛てのPRで反映します。掲載や集計は行いません。公開後は正規URLの入口と共有用サムネイルを含む全配信ファイルを照合します。
