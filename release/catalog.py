@@ -116,8 +116,8 @@ DATE_GAME_RECEIPT = '499c56dfe93958fbb872e4eec931f6a3e9c877abd5b5454bf5d30dc7941
 DATE_PUBLIC_STATS = 'e55a9c4802636688a6c20d6c2f019d5d63785519dcbd0c0ce0b5861eacc507e6'
 DATE_LAB = 'https://chameleonjp.com/chameleonjp_lab/'
 DATE_GAME = 'https://chameleonjp.com/head_spinner/release.json'
-# Public index from #108, paired with the unchanged canonical catalog.
-PREVIOUS_CANONICAL_INDEX = 'cff5a984493b5f73e6020c78f4cf70ff95da21c682e8844d354e1c05b9388943'
+# Public index before 100 m Ladder, paired with the unchanged canonical catalog.
+PREVIOUS_CANONICAL_INDEX = 'd2c4e0f4cf604627c8a7c890d943eadf09b1db784fa52ab19436d6740a154d93'
 
 
 def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=None, game_receipt=None):
