@@ -217,7 +217,7 @@ STRIKE_FILES = {
 }
 
 
-def manifest():
+def strike_manifest():
     parent, files = walk_manifest()
     attack = {'index.html', 'src/app.mjs', 'src/audio/sound.mjs', 'src/core/checkpoint.mjs',
               'src/core/defeat.mjs', 'src/core/front.mjs', 'src/core/sim.mjs',
@@ -227,6 +227,44 @@ def manifest():
             or any(not re.fullmatch('[a-f0-9]{64}', value) for value in STRIKE_FILES.values())):
         raise ValueError('Unexpected Running Farmer attack release')
     return STRIKE_REV, {**files, **STRIKE_FILES}
+
+
+SORTIE_REV = 'c700906abde8c56ad44fc54a324f1bdab5a57e22'
+SORTIE_FILES = {
+    'index.html': 'c50a3c830217d079d367bdf303c42bd045e4dab1230e0fb840ffbe2fefaa508c',
+    'src/app.mjs': 'fe6c891f72d3bd8d0f95676f898589c08a87907c913fa4bd586a420e7142d047',
+    'src/core/checkpoint.mjs': '39004ec8b6732740cdfbada72f840813326b38c82e936010e13796e5a9b6d799',
+    'src/core/defeat.mjs': '0bc01c6ca74913fe6a66a159b47a62c1ab6693a1a37020b3b932c738463c0f57',
+    'src/core/entry.mjs': '198e8b41fd0dfa4ba595988a7b59b969976b1d48d1a206d57b7c07963d149c9f',
+    'src/core/frames.mjs': 'fe796a2644bdbc59afda76a49e4253b208835f4e1e95e0e7c7fd4806cf783892',
+    'src/core/sim.mjs': '07a6afa8ba61139e766481db8e4416aafd2dec46313b6a3bfcebdc24c0d12ade',
+    'src/core/sortie.mjs': 'a7d4e187efa9265bef9b55da6125482109602de7ac9c1432d2b25611ec5a2ded',
+    'src/i18n/sortie.mjs': '1f6cbd693e126a28d64299f07a138a4c439e012d18aa868832d48c3c2818dfb1',
+    'src/render/barrage.mjs': '1796ed0bb668aeed6a01108e2201d35449f0c441666eb0272e3360e91219b78c',
+    'src/render/culling.mjs': 'e4fd7eadac25ef902f1640e2a6a66d6431978441a2c91b667c245a8c0c338082',
+    'src/render/land.mjs': '09641519dbee686b2c738113d830a0912878e980d10db51fda1070ba5c34b628',
+    'src/render/opening.mjs': '013daf11541c2d5d89f26810394f58f4a7d136275c932f55305fd48828a99076',
+    'src/render/paint.mjs': 'db775c0bad8a9677f9a744288e57131864076ceda332094b48281e93389d35d3',
+    'src/render/ranges.mjs': '3f6d9f6eec28ccf660cf0c6393707a87fe2efdc49aa1676f65af662208a17ba1',
+    'styles/language.css': '8fa51208cfbce4b558cb0d54e23a9bb409fe2d299d7e02e6d44d553a5aa9489b',
+}
+SORTIE_MODULES = {'src/app.mjs', 'styles/language.css',
+                  'src/core/checkpoint.mjs', 'src/core/defeat.mjs', 'src/core/entry.mjs',
+                  'src/core/frames.mjs', 'src/core/sim.mjs', 'src/render/barrage.mjs',
+                  'src/render/culling.mjs', 'src/render/land.mjs', 'src/render/opening.mjs',
+                  'src/render/paint.mjs', 'src/render/ranges.mjs'}
+
+
+def manifest():
+    parent, files = strike_manifest()
+    added = {'src/core/sortie.mjs', 'src/i18n/sortie.mjs'}
+    if (parent != STRIKE_REV or not re.fullmatch('[a-f0-9]{40}', SORTIE_REV)
+            or SORTIE_FILES.keys() != SORTIE_MODULES | added | {'index.html'}
+            or SORTIE_FILES.keys() - files.keys() != added
+            or any(not PATH.fullmatch(key) or not re.fullmatch('[a-f0-9]{64}', value)
+                   for key, value in SORTIE_FILES.items())):
+        raise ValueError('Unexpected Running Farmer sortie release')
+    return SORTIE_REV, {**files, **SORTIE_FILES}
 
 
 def download(url):
@@ -256,7 +294,7 @@ def install(root, fetch=download):
     # Verify the complete set before creating any paths in the upload.
     with ThreadPoolExecutor(6) as pool:
         data = dict(zip(files, pool.map(load, files)))
-    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV) else '')
+    preview = IMAGE + ('?v=title1' if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV) else '')
     if any(s.encode() not in data['index.html'] for s in (
             f'rel="canonical" href="{SITE}"', f'property="og:image" content="{SITE}{preview}"',
             f'name="twitter:image" content="{SITE}{preview}"')):
@@ -310,21 +348,23 @@ def check_live(fetch=public_file, *, listed=False, story=False):
     checks += [(SITE + key, key, expected) for key, expected in files.items()]
 
     # Check the actual cache keys referenced by the page and its module graph.
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
         versions = {'styles/language.css': 'direct1', 'src/i18n/share.mjs': 'direct1',
                     'src/app.mjs': 'title1', 'src/ui/share.mjs': 'title1', IMAGE: 'title1'}
-        if revision in (CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV):
+        if revision in (CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
             versions.update(dict.fromkeys(('styles/language.css', 'src/app.mjs', 'src/ui/share.mjs'), 'camp1'))
-        if revision in (SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV):
+        if revision in (SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
             versions.update({'src/app.mjs': 'se1', 'src/audio/sound.mjs': 'se1'})
-        if revision in (WARRIOR_REV, WALK_REV, STRIKE_REV):
+        if revision in (WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
             versions.update(dict.fromkeys(('src/app.mjs', 'src/render/paint.mjs', 'src/models/warrior.mjs'), 'v142a'))
-        if revision in (WALK_REV, STRIKE_REV):
+        if revision in (WALK_REV, STRIKE_REV, SORTIE_REV):
             versions.update(dict.fromkeys(('src/app.mjs', 'src/render/paint.mjs', 'src/render/lighting.mjs'), 'walk1'))
-        if revision == STRIKE_REV:
+        if revision in (STRIKE_REV, SORTIE_REV):
             versions.update(dict.fromkeys(('src/app.mjs', 'src/audio/sound.mjs', 'src/core/checkpoint.mjs',
                                            'src/core/defeat.mjs', 'src/core/sim.mjs', 'src/render/paint.mjs',
                                            'src/render/ranges.mjs'), 'strike1'))
+        if revision == SORTIE_REV:
+            versions.update(dict.fromkeys(SORTIE_MODULES, 'sortie1'))
         checks += [(SITE + key + '?v=' + version, key, files[key]) for key, version in versions.items()]
         checks.extend(scores.public_checks())
 
@@ -354,7 +394,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page, 'irregular')
         counts.probe_public_count(page, 'santa_-flyingdisc')
         counts.probe_public_count(page, 'korenanda')
-    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV):
+    if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
     if listed:
