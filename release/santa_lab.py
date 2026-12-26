@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 
 from lab_update import DIRECTORY, GUIDE, SLOT
-from santa import NAME, PREFIX, SITE, IMAGE
+from santa import GAME_ID, NAME, PREFIX, SITE, IMAGE
 
 TITLES, DESCRIPTIONS = json.loads(Path(__file__).with_name('santa_lab_i18n.json').read_bytes())
-ITEM = dict(slug=NAME, title=TITLES[0], url=SITE, description=DESCRIPTIONS[0],
+ITEM = dict(slug=GAME_ID, title=TITLES[0], url=SITE, description=DESCRIPTIONS[0],
             releaseDate='2026-12-26', displayOrder=83, isActive=True, playOnly=True)
 
 
@@ -18,7 +18,7 @@ def payload(value):
 WORDS = ('\n  <script>window.LabI18nRows = (window.LabI18nRows || []).concat('
          + payload([TITLES, DESCRIPTIONS]) + ');</script>')
 ENTRY = f'''        <li itemprop="mentions" itemscope itemtype="https://schema.org/VideoGame">
-          <h3 id="title-{NAME}"><a itemprop="url" href="{SITE}"><img class="guide-cover" itemprop="image" src="{SITE}{IMAGE}" width="1200" height="630" alt="" loading="lazy" decoding="async" /><span itemprop="name">{escape(TITLES[0])}</span></a></h3>
+          <h3 id="title-{GAME_ID}"><a itemprop="url" href="{SITE}"><img class="guide-cover" itemprop="image" src="{SITE}{IMAGE}" width="1200" height="630" alt="" loading="lazy" decoding="async" /><span itemprop="name">{escape(TITLES[0])}</span></a></h3>
           <p itemprop="description">{escape(DESCRIPTIONS[0])}</p>
         </li>
 '''
@@ -31,10 +31,12 @@ EDITS = {
          f'    const GAME_THUMBNAILS = new Map([\n      ["{PREFIX}", "{IMAGE}"],\n'),
         ('      for (const item of [farmer, bunny, irregular]) {',
          f'      const santa = {payload(ITEM)};\n      for (const item of [farmer, bunny, irregular, santa]) {{'),
+        ('        areaByGame.set(item.slug, "action");',
+         f'        areaByGame.set(item === santa ? "{NAME}" : item.slug, "action");'),
         ('searchKey(game.slug === "irregular"',
-         f'searchKey(game.slug === "{NAME}" ? "じゅうにがつにじゅうろくにちのさんた サンタ フライングディスク Santa on December 26" : game.slug === "irregular"'),
+         f'searchKey(game.slug === "{GAME_ID}" ? "じゅうにがつにじゅうろくにちのさんた サンタ フライングディスク Santa on December 26" : game.slug === "irregular"'),
         ('    const liveCounters = new Map([\n',
-         f'    const liveCounters = new Map([\n      ["{NAME}", makeLiveCounter("{NAME}", "disc-santa")],\n'),
+         f'    const liveCounters = new Map([\n      ["{GAME_ID}", makeLiveCounter("{GAME_ID}", "disc-santa")],\n'),
     ],
 }
 
@@ -51,9 +53,13 @@ def rewrite(key, body, *, reverse=False):
 
 
 def original_guide(body):
-    if NAME.encode() not in body:
+    if GAME_ID.encode() not in body:
         return body
+    # The current public guide is the input for the cutover build only.
+    # Normalize its exact previous card before checking the original guide.
+    previous = ENTRY.replace(SITE, f'https://chameleonjp.com/{GAME_ID}/').encode()
+    body = body.replace(previous, ENTRY.encode(), 1)
     prior = rewrite(GUIDE, body, reverse=True)
-    if NAME.encode() in prior or rewrite(GUIDE, prior) != body:
+    if GAME_ID.encode() in prior or rewrite(GUIDE, prior) != body:
         raise ValueError('Cannot restore guide before Santa')
     return prior

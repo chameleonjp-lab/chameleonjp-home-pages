@@ -4,9 +4,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import re
 
+import santa
+
 EXTRA={"inu_to_amayadori","kubitori_hyakushou"}
 COUNT_ONLY=EXTRA | {"head_spinner"}
-NEW_COUNTERS = {"usagi_no_hoshihiroi", "irregular", "santa_-flyingdisc"}
+NEW_COUNTERS = {"usagi_no_hoshihiroi", "irregular", santa.GAME_ID}
 SUMMARY={"ranked_players","total_plays","today_plays","last_7_plays","last_30_plays"}
 
 def ordered(rows,k):
@@ -39,7 +41,10 @@ def review(old,new):
     # Accept the transition snapshot, but never drop the counter once published.
     count_only = COUNT_ONLY.copy()
     count_only.update(slug for slug in NEW_COUNTERS if slug in incoming or slug in old['stats'])
-    if not all(k in incoming and incoming[k]["game_url"]==f"https://chameleonjp.com/{k}/" for k in count_only):
+    urls = {k: f"https://chameleonjp.com/{k}/" for k in count_only}
+    if santa.GAME_ID in count_only:
+        urls[santa.GAME_ID] = santa.SITE
+    if not all(k in incoming and incoming[k]["game_url"] == url for k, url in urls.items()):
         raise ValueError("counts-only target is not the canonical new domain")
     monthly=ordered(new["monthly"],"game_slug")
     for slug, stats in new["stats"].items():

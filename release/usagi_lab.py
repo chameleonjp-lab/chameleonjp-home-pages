@@ -250,7 +250,8 @@ def verify_live():
         try:
             data, mime = usagi.public_file('https://chameleonjp.com/' + GUIDE)
             prior = santa_lab.original_guide(data)
-            if (mime == b'text/html' and prior != data and irregular_lab.remove(GUIDE, prior) != prior
+            if (mime == b'text/html' and santa_lab.ENTRY.encode() in data
+                    and prior != data and irregular_lab.remove(GUIDE, prior) != prior
                     and original(GUIDE, data) != data):
                 pending.clear()
         except (ValueError, OSError, subprocess.SubprocessError):
@@ -258,7 +259,7 @@ def verify_live():
         if not pending:
             try:
                 stats = json.loads(read_public(PUBLISHED))['stats']
-                for slug in (usagi.NAME, 'irregular', santa_lab.NAME):
+                for slug in (usagi.NAME, 'irregular', santa_lab.GAME_ID):
                     row = stats.get(slug, {})
                     if (set(row) != {'total_play_count'} or type(row['total_play_count']) is not int
                             or row['total_play_count'] < 0):

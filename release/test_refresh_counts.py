@@ -46,7 +46,8 @@ class Refresh(TestCase):
 
     def check_new_counter(self, slug):
         d = fresh()
-        d["games"].append({**d["games"][0], "game_slug":slug, "game_url":f"https://chameleonjp.com/{slug}/"})
+        path = "santa_flyingdisc" if slug == "santa_-flyingdisc" else slug
+        d["games"].append({**d["games"][0], "game_slug":slug, "game_url":f"https://chameleonjp.com/{path}/"})
         d["stats"][slug] = {"total_play_count":0}
         first = select(BASE, bytes_of(d), now=NOW)
         when = NOW + timedelta(minutes=1)
@@ -57,6 +58,10 @@ class Refresh(TestCase):
         d["monthly"].append({"game_slug":slug,"play_count":2})
         result = json.loads(select(first, bytes_of(d), now=when))
         self.assertEqual(result["stats"][slug], {"total_play_count":2})
+        if path != slug:
+            d["games"][-1]["game_url"] = f"https://chameleonjp.com/{slug}/"
+            self.assertRaises(ValueError, select, first, bytes_of(d), now=when)
+            d["games"][-1]["game_url"] = f"https://chameleonjp.com/{path}/"
         d["stats"][slug]["player_count"] = 1
         self.assertRaises(ValueError, select, first, bytes_of(d), now=when)
 

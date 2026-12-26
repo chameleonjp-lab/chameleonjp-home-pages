@@ -15,8 +15,8 @@
   },
   "published": {
     "chameleonjp_lab/lab-catalog.js": "a0454bf53e8043a2f7c5b19835ed2ae59f29c4075c26882febb9608a09474de9",
-    "chameleonjp_lab/index.html": "7318ac67e4fc5d6cccbd7c8c8a2fe8c1c0b27a413ea75160e22a012fd36c1dd3",
-    "chameleonjp_lab/play-start.js": "17f465f2fe359d1195f54f5dde100bf890910d408462806ce570f167a187556c",
+    "chameleonjp_lab/index.html": "cff5a984493b5f73e6020c78f4cf70ff95da21c682e8844d354e1c05b9388943",
+    "chameleonjp_lab/play-start.js": "94bd501c11a69a9f953b7c2e2f3b04eacbf07015ef2818080f6f068f1d2cf941",
     "liquid_reversi/src/game/play-count.js": "dcfc0fd8cbb6b80c21e147ba5794a2a082b8828f9dc0b8a4fbf6110add1ce64b",
     "chameleonjp_lab/ranking.html": "dc4bcf5456f108aff6f461a023644fc120fbb236428a28c978ede5ab36e846ec",
     "chameleonjp_lab/ranking-files.mjs": "8bfb96a6bef3d4261a8e311f95fd600ee4ddae18d25de6342ce9a8ca8c9a092e",
@@ -28,7 +28,7 @@
     "liquid_reversi/play.html": "51d136ff7ec2d81e9f4115d25585e09dbec04d10cbd13ebd133db6479537f528"
   },
   "sources": {
-    "chameleonjp_lab/play-start.js": "b36cfe8f88a6006eac87bdb24300e6d76485edee6d2bc171473fb465361a74a1",
+    "chameleonjp_lab/play-start.js": "10a55135b06d2b133c21a56d90a78f2f2c61f6afbc23647c1d3edbd743b5816b",
     "chameleonjp_lab/play-start-batch.mjs": "50325936f88cd935b440c9bf648f99a49e1baceffd16e177f332eabd120f0550",
     "chameleonjp_lab/ranking.html": "f5313aabb09437a05ceda4c473737574672dc627bfe2b229ddea2f5f1b99001b",
     "chameleonjp_lab/ranking-files.mjs": "8bfb96a6bef3d4261a8e311f95fd600ee4ddae18d25de6342ce9a8ca8c9a092e",
