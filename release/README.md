@@ -103,6 +103,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## Nail Studio の手動公開
 
-[Nail Studio](https://chameleonjp.com/nail_art/) は[作品側](https://github.com/chameleonjp-lab/nail_art)で確認してマージした版の dist だけを配信します。更新時は release/nail_art.json に対象のコミットと配信する10ファイルの SHA-256 を記載し、gh-pages 宛ての PR で照合します。左右の手と寸法、図鑑、検証ページ、Three.js のライセンスを含みます。
+[Nail Studio](https://chameleonjp.com/nail_art/) は[作品側](https://github.com/chameleonjp-lab/nail_art)で確認してマージした版の dist だけを配信します。更新時は release/nail_art.json に対象のコミットと配信する16ファイルの SHA-256 を記載し、gh-pages 宛ての PR で照合します。左右の手と寸法、図鑑、見本の画像、動画2本、検証ページ、Three.js のライセンスを含みます。
 
 配信前に全ファイルの一致を確認し、公開後に入口と各ファイルを再照合します。作品側の Pages、実験場への掲載、集計は設定しません。
