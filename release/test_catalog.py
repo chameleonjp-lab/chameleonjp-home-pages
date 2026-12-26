@@ -604,7 +604,7 @@ class RunningFarmer(TestCase):
     def test_farmer_attack_requires_matching_preview_physics_audio_and_rendering(self):
         import kubitori as k
         _, before = k.walk_manifest()
-        rev, after = k.manifest()
+        rev, after = k.strike_manifest()
         self.assertEqual(rev, k.STRIKE_REV)
         self.assertEqual(before.keys(), after.keys())
         self.assertEqual({key for key in before if before[key] != after[key]},
@@ -616,6 +616,25 @@ class RunningFarmer(TestCase):
                 pins = {k.PREFIX + name: value for name, value in after.items()}
                 pins[k.DIRECTORY] = k.SERVED
                 pins[k.PREFIX + key] = before[key]
+                self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_sortie_rejects_stale_modules_and_missing_additions(self):
+        import kubitori as k
+        _, before = k.strike_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.SORTIE_REV)
+        self.assertEqual(after.keys() - before.keys(), {'src/core/sortie.mjs', 'src/i18n/sortie.mjs'})
+        self.assertEqual({key for key in before if before[key] != after[key]},
+                         k.SORTIE_MODULES | {'index.html'})
+        self.assertEqual(len(k.SORTIE_MODULES), 13)
+        for key in k.SORTIE_FILES:
+            with self.subTest(key=key):
+                pins = {k.PREFIX + name: value for name, value in after.items()}
+                pins[k.DIRECTORY] = k.SERVED
+                if key in before:
+                    pins[k.PREFIX + key] = before[key]
+                else:
+                    del pins[k.PREFIX + key]
                 self.assertRaises(ValueError, k.check_additions, pins)
 
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
