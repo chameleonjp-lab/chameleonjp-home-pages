@@ -10,6 +10,20 @@ import catalog
 import head_spinner as spinner
 
 
+class LadderRelease(TestCase):
+    def test_game_inventory_and_digest(self):
+        import hashigo
+        _, files = hashigo.manifest()
+        inventory = {hashigo.PREFIX + k: v for k, v in files.items()}
+        mixed = {**inventory, 'other/index.html': 'other'}
+        hashigo.check_additions(mixed)
+        self.assertEqual(mixed, {'other/index.html': 'other'})
+        for key in ('index.html', 'js/main.js', 'assets/home.jpg', 'tests/play-start.cjs'):
+            changed = {**inventory, hashigo.PREFIX + key: 'unreviewed'}
+            self.assertRaises(ValueError, hashigo.check_additions, changed)
+        self.assertRaises(ValueError, hashigo.check_additions, {})
+
+
 class Guard(TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -1054,10 +1068,11 @@ class IrregularRelease(TestCase):
         import usagi_lab
         import santa_lab
         import korenanda_lab
+        import hashigo_lab
         # Exercise only the checked-in counter code, without loading the site.
         code = kubitori_counts.DETAIL_COUNT
         for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY],
-                         *korenanda_lab.EDITS[i.DIRECTORY]]:
+                         *korenanda_lab.EDITS[i.DIRECTORY], *hashigo_lab.EDITS[i.DIRECTORY]]:
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
@@ -1082,7 +1097,7 @@ class IrregularRelease(TestCase):
             return liveCounters;
           }
           const a=tab(), b=tab();
-          for (const slug of ['korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+          for (const slug of ['100m_hashigo','korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
             value=undefined;
             calls.length=0;
             assert.equal(await a.get(slug).read(), null);
@@ -1156,6 +1171,15 @@ class IrregularRelease(TestCase):
                 self.assertEqual((len(quiz.TITLES), len(quiz.DESCRIPTIONS)), (15, 15))
                 self.assertRaises(ValueError, lab.guide_bytes, listed + quiz.ENTRY.encode())
                 self.assertRaises(ValueError, lab.guide_bytes, listed.replace(b'korenanda/thumbnail.png', b'wrong.jpg'))
+                import hashigo_lab as ladder
+                latest = ladder.rewrite(lab.GUIDE, listed)
+                self.assertEqual(lab.guide_bytes(latest), old)
+                self.assertEqual(latest.count(b'id="title-100m_hashigo"'), 1)
+                self.assertIn(lab.SLOT + ladder.ENTRY.encode(), latest)
+                self.assertIn((ladder.SITE + 'assets/home.jpg').encode(), latest)
+                self.assertEqual((len(ladder.TITLES), len(ladder.DESCRIPTIONS)), (15, 15))
+                self.assertRaises(ValueError, lab.guide_bytes, latest + ladder.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, latest.replace(b'100m_hashigo/assets/home.jpg', b'wrong.jpg'))
                 self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
                 self.assertNotIn(b'/santa_-flyingdisc/', current)
                 previous_url = current.replace(b'/santa_flyingdisc/', b'/santa_-flyingdisc/')

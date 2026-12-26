@@ -394,6 +394,7 @@ def check_live(fetch=public_file, *, listed=False, story=False):
         counts.probe_public_count(page, 'irregular')
         counts.probe_public_count(page, 'santa_-flyingdisc')
         counts.probe_public_count(page, 'korenanda')
+        counts.probe_public_count(page, '100m_hashigo')
     if revision in (scores.TITLE_REV, MODEL_REV, CAMP_REV, SOUND_REV, WARRIOR_REV, WALK_REV, STRIKE_REV, SORTIE_REV):
         print('Verified Running Farmer title, #首獲り百姓, ?v=title1 and score HTML/JPEG pairs for',
               ', '.join(scores.SAMPLES))
