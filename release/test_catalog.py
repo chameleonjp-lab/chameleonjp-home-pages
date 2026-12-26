@@ -635,13 +635,33 @@ class RunningFarmer(TestCase):
     def test_farmer_sortie_rejects_stale_modules_and_missing_additions(self):
         import kubitori as k
         _, before = k.strike_manifest()
-        rev, after = k.manifest()
+        rev, after = k.sortie_manifest()
         self.assertEqual(rev, k.SORTIE_REV)
         self.assertEqual(after.keys() - before.keys(), {'src/core/sortie.mjs', 'src/i18n/sortie.mjs'})
         self.assertEqual({key for key in before if before[key] != after[key]},
                          k.SORTIE_MODULES | {'index.html'})
         self.assertEqual(len(k.SORTIE_MODULES), 13)
         for key in k.SORTIE_FILES:
+            with self.subTest(key=key), patch.object(k, 'manifest', k.sortie_manifest):
+                pins = {k.PREFIX + name: value for name, value in after.items()}
+                pins[k.DIRECTORY] = k.SERVED
+                if key in before:
+                    pins[k.PREFIX + key] = before[key]
+                else:
+                    del pins[k.PREFIX + key]
+                self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_muster_rejects_partial_or_stale_uploads(self):
+        import kubitori as k
+        _, before = k.sortie_manifest()
+        rev, after = k.manifest()
+        self.assertEqual(rev, k.MUSTER_REV)
+        self.assertEqual(len(after), 88)
+        self.assertEqual({p for p in after if after[p] != before.get(p)}, k.MUSTER_FILES.keys())
+        self.assertEqual(len(k.MUSTER_FILES), 21)
+        self.assertEqual(len(k.MUSTER_VERSIONS), 22)
+        self.assertEqual(k.MUSTER_VERSIONS[k.IMAGE], 'title1')
+        for key in k.MUSTER_FILES:
             with self.subTest(key=key):
                 pins = {k.PREFIX + name: value for name, value in after.items()}
                 pins[k.DIRECTORY] = k.SERVED
@@ -650,6 +670,32 @@ class RunningFarmer(TestCase):
                 else:
                     del pins[k.PREFIX + key]
                 self.assertRaises(ValueError, k.check_additions, pins)
+
+    def test_farmer_muster_probes_versioned_runtime_files(self):
+        import kubitori as k
+        revision, files = k.manifest()
+        bodies = {name: name.encode() for name in files}
+        pins = {name: k.digest(data) for name, data in bodies.items()}
+        requested = set()
+        bad = None
+
+        def serve(url):
+            if url == 'https://chameleonjp.com/chameleonjp_lab/':
+                return b'lab', b'text/html'
+            requested.add(url)
+            name = url.removeprefix(k.SITE).partition('?')[0] or 'index.html'
+            mime = {'.mjs': b'text/javascript', '.css': b'text/css', '.mp3': b'audio/mpeg',
+                    '.html': b'text/html', '.jpg': b'image/jpeg'}.get(Path(name).suffix)
+            return (b'old' if url == bad else bodies[name]), mime
+
+        with patch.object(k, 'manifest', return_value=(revision, pins)), \
+                patch.object(k, 'SERVED', k.digest(b'lab')), patch.object(k.scores, 'public_checks', return_value=[]):
+            k.check_live(serve)
+            expected = {k.SITE + key + '?v=' + version for key, version in k.MUSTER_VERSIONS.items()}
+            self.assertEqual({url for url in requested if '?' in url}, expected)
+            for key in ('src/app.mjs', 'src/render/paint.mjs', 'styles/style.css'):
+                bad = k.SITE + key + '?v=' + k.MUSTER_VERSIONS[key]
+                self.assertRaises(ValueError, k.check_live, serve)
 
     def test_live_game_rejects_partial_rollouts_or_non_js_modules(self):
         import kubitori as k
