@@ -1,5 +1,5 @@
 {
-  "commit": "3a214ea6919b2184229156b1cf2a0b10f1f16007",
+  "commit": "941018d30561981bc245e1253a1b32381b373d2f",
   "files": {
     "L.json": "540dac60276a9672e75e5d38a68532665c6fc29d531e6937322f680f8a92873f",
     "R.json": "c30577974c5fb94cab3bdd54a3e2284fffcad1a6e1b63b9b78a6f02ca941d693",
@@ -8,14 +8,14 @@
     "THREE-LICENSE.txt": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
     "arts.webp": "9c99d1c1b0ec4ff7c99b7bffa400b90ffe76b4071f46ff21df48b29383536616",
     "book.json": "21c816f714f5b73718699e9a8348b9b4f5a9dcb877316e62566eadda92849b93",
-    "guide.mp4": "d25a5a4b7392c564cdf37955a43eabd541abe451c5fad738f07492e4264ad69e",
-    "guide.webp": "8cb70130f95f216794ad76c8ce7ab300bfa65bfb6efc01c5522792edd7fccb2f",
-    "index.html": "ed5d3c53332f027dc157cc34a897d53d4407075ca02b003d5fa304cb371a84a5",
-    "plan.html": "4a07e1152932addeb30bb2bb0f925f8d16a12fba7daec4dbaa6e43c5cb9a3ecd",
+    "guide.mp4": "91a81f19c0bcc890e27434d1b21a917b298aeefce51435d311bb7f691c477329",
+    "guide.webp": "ca440690c14e05faeef7599e3fd009eda296ccc0afc3c0dbdeaf75a3a7b6a293",
+    "index.html": "4c234f12520abe9f16215f7979ceea28b2d7a6ae88a3cd66fe33e836df1345ec",
+    "plan.html": "7fcd7613d4e52889f6433afe2f0fb56837e7e298997eee998f5e3b0f1d1caa5d",
     "samples.webp": "71e2f1685a4b677aba9c70c45c659381ab8cd4bbd23f1496556f751e71259d75",
-    "studio.js": "6fbca55758a5ad388dd30aa481dc3c97e2fd860b3d22d20d4326289eaae6fe11",
-    "style.css": "333e41befcd2de8529c15d0e21fdb9a72d1b3f6188727c1d661b59e502cc979c",
-    "technique.mp4": "ca32090b417bfb00002179c28c5b5833fbef69d738ea59e51e322fbf8d2c1109",
-    "technique.webp": "20cbeb3e01ba060f170b3a38ae6a849e62f495c81c9456499599cb484c9dd215"
+    "studio.js": "39872c3ef9dbda94f1587029d809c57844da2ada706d03944349f8d2d562cac4",
+    "style.css": "52f2afd2b740f05c06b05214bd915fbd9aefe5b7a32ebb42bcc609dfe4c2f45c",
+    "technique.mp4": "ed5885b8eae3709c9fbdfc60c42da9c3fcefcc9c7936270a794e8ca69a7012eb",
+    "technique.webp": "908be1d84c379c8b17cdc6046360f009c7e95b45ea52945a2b6d856863c5b9b9"
   }
 }
