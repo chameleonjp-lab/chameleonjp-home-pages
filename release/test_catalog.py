@@ -1222,5 +1222,71 @@ class SantaRelease(TestCase):
             self.assertFalse((Path(tmp) / santa.NAME).exists())
 
 
+class NailStudio(TestCase):
+    def test_inventory_is_exact_and_isolated(self):
+        import nail_art as nails
+        _, files = nails.manifest()
+        self.assertEqual(nails.SITE, 'https://chameleonjp.com/nail_art/')
+        other = {'index.html': 'unchanged', 'nail_art_other/index.html': 'other'}
+        site = {**other, **{nails.PREFIX + k: v for k, v in files.items()}}
+        for key in [*files, 'src/start.js', '.openai/hosting.json', '../index.html']:
+            with self.assertRaises(ValueError):
+                nails.check_additions({**site, nails.PREFIX + key: '0' * 64})
+        nails.check_additions(site)
+        self.assertEqual(site, other)
+
+    def test_only_verified_dist_is_copied(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile
+        import nail_art as nails
+        rev, files = nails.manifest()
+        pins = {key: sha256(key.encode()).hexdigest() for key in files}
+        for error in ('missing', 'changed', 'extra', None):
+            buf = BytesIO()
+            prefix = f'nail_art-{rev}/'
+            with ZipFile(buf, 'w') as z:
+                z.writestr(prefix + 'src/dev.js', 'never served')
+                for key in files:
+                    if error == 'missing' and key == 'THREE-LICENSE.txt':
+                        continue
+                    z.writestr(prefix + 'dist/' + key, 'wrong' if error == 'changed' else key)
+                if error == 'extra':
+                    z.writestr(prefix + 'dist/../wrong', 'extra')
+            with TemporaryDirectory() as tmp, patch.object(nails, 'manifest', return_value=(rev, pins)):
+                root = Path(tmp)
+                if error:
+                    self.assertRaises(ValueError, nails.install, root, lambda _: buf.getvalue())
+                    self.assertFalse(list(root.iterdir()))
+                else:
+                    nails.install(root, lambda _: buf.getvalue())
+                    self.assertEqual({p.name: p.read_text() for p in (root / nails.NAME).iterdir()},
+                                     {k: k for k in files})
+
+    def test_live_root_mime_and_full_size_models(self):
+        from hashlib import sha256
+        import nail_art as nails
+        rev, files = nails.manifest()
+        body = b'x' * 5215544
+        self.assertGreater(nails.MAX_FILE, len(body))
+        with patch.object(nails.subprocess, 'check_output', return_value=body + b'\n200 model/gltf-binary'):
+            self.assertEqual(nails.public_file(nails.SITE + 'Salon_L.glb'), (body, b'model/gltf-binary'))
+        pins = {key: sha256(key.encode()).hexdigest() for key in files}
+
+        def fetch(url):
+            key = url.removeprefix(nails.SITE) or 'index.html'
+            mime = {'.js': b'text/javascript', '.css': b'text/css', '.html': b'text/html'}
+            return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
+
+        with patch.object(nails, 'manifest', return_value=(rev, pins)), patch.object(nails.time, 'sleep'):
+            nails.verify_live(fetch)
+            for key in ('', 'studio.js', 'Salon_R.glb'):
+                def wrong(url):
+                    if url == nails.SITE + key:
+                        return (b'studio.js' if key == 'studio.js' else b'old'), b'text/html'
+                    return fetch(url)
+                self.assertRaises(ValueError, nails.verify_live, wrong)
+
+
 if __name__ == '__main__':
     main()

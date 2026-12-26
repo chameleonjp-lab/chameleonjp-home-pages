@@ -1,0 +1,15 @@
+{
+  "commit": "8be1004e6170098caf85c8af8577b7a74b8f74fc",
+  "files": {
+    "L.json": "2ec589e0c3fc1855ebb6c39b7b340945795eadf01d7e922e830a85d3c33a1c36",
+    "R.json": "92153ef6f71d35e5465794dcdb6bad3a8d7f00d3020266707a638f712d573768",
+    "Salon_L.glb": "11310bf9361e90d02ae72d2f1a6dbd4780519011033281fcbc82ce59125b5895",
+    "Salon_R.glb": "e6de9e9ad0014143fd6d3608d4fa88e0d5a7abce1c999637d3ddb8cf433f4bf5",
+    "THREE-LICENSE.txt": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+    "book.json": "21c816f714f5b73718699e9a8348b9b4f5a9dcb877316e62566eadda92849b93",
+    "index.html": "000d02938b7e455aa1ddc8a4bf8dd07605f7c290d001efece2d719b1889e648c",
+    "plan.html": "d1c2332be76040b341a4795c0e88ecf02eb1182f72faa572700945622cf2cee3",
+    "studio.js": "d06a9744dc98b577aae23a816d97f4b316faa900e0014836458f7939c8bc686d",
+    "style.css": "42c1aee300275b96cd732a2c5dc12fcdb16f1b1a28a4eda0a7a3de86a3f4ecd9"
+  }
+}
