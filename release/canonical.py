@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import santa_lab
 import subprocess
 import tempfile
 from hashlib import sha256
@@ -17,7 +18,7 @@ DIRECTORY = LAB + 'index.html'
 CATALOG = LAB + 'lab-catalog.js'
 SENDER = LAB + 'play-start.js'
 LIQUID = 'liquid_reversi/src/game/play-count.js'
-LAB_REV = '24e3901ea71bf766eb600441c82abad5e5e36e9e'
+LAB_REV = 'cecf0c32119746515feade7be579d5709bcaca5e'
 LIQUID_REV = '53be2df517f918ef6b4d7f4bcaa9eb4a0c776d0c'
 PINS = json.loads((HERE / 'canonical.json').read_bytes())
 
@@ -36,7 +37,7 @@ RENAMED = {
     'Medjedshin_ha_mamotteru': 'medjedshin_ha_mamotteru',
 }
 GAMES = {row[0] for row in json.loads((HERE / 'games.json').read_bytes())}
-GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular'})
+GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME})
 
 
 def digest(data):
@@ -70,7 +71,7 @@ def public_games(rows):
 def routes():
     rows = public_games(json.loads((HERE / 'lab-listing-stats.json').read_bytes())['games'])
     result = {r['game_slug']: r['game_url'] for r in rows}
-    for slug in ('kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular'):
+    for slug in ('kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME):
         result[slug] = f'{SITE}/{slug}/'
     return result
 
@@ -129,6 +130,7 @@ def transform(key, body, sources):
     elif key == DIRECTORY:
         text = canonical_links(text).replace('lab-catalog.js?v=' + PINS['previous'][CATALOG][:12],
                                              'lab-catalog.js?v=' + PINS['published'][CATALOG][:12])
+        text = santa_lab.rewrite(key, text.encode()).decode()
     elif key == LAB + 'ranking.html':
         from render import lab_text
         source = sources[key].decode().replace('</head>', '<meta name="lab-public-statistics" content="1">\n</head>', 1)
@@ -156,6 +158,9 @@ def stage(root, sources):
         files[path] = updated
     for path, data in files.items():
         path.write_bytes(data)
+    starts = (root / santa_lab.PREFIX / 'js/starts.js').read_text()
+    if '/' + SENDER + '?v=' + PINS['published'][SENDER][:12] not in starts:
+        raise ValueError('Santa must use the reviewed common sender')
     for url in set(routes().values()):
         if not (root / url.removeprefix(SITE + '/') / 'index.html').is_file():
             raise ValueError('Missing canonical game: ' + url)
@@ -224,7 +229,7 @@ def verify_live():
     for name in ('settings/index.html', 'continue/index.html'):
         pending[name] = digest((HERE / 'continue/index.html').read_bytes())
     pending[LAB] = pending[DIRECTORY]
-    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876'):
+    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876', pending[SENDER][:12]):
         pending[SENDER + '?v=' + suffix] = pending[SENDER]
     pending[CATALOG + '?v=' + pending[CATALOG][:12]] = pending[CATALOG]
     pending[LAB + 'ranking-files.mjs?v=2'] = pending[LAB + 'ranking-files.mjs']

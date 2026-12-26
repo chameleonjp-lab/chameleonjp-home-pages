@@ -1015,9 +1015,10 @@ class IrregularRelease(TestCase):
         import irregular_lab as i
         import kubitori_counts
         import usagi_lab
+        import santa_lab
         # Exercise only the checked-in counter code, without loading the site.
         code = kubitori_counts.DETAIL_COUNT
-        for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY]]:
+        for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY]]:
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
@@ -1042,7 +1043,7 @@ class IrregularRelease(TestCase):
             return liveCounters;
           }
           const a=tab(), b=tab();
-          for (const slug of ['irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+          for (const slug of ['santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
             value=undefined;
             calls.length=0;
             assert.equal(await a.get(slug).read(), null);
@@ -1103,6 +1104,13 @@ class IrregularRelease(TestCase):
                 self.assertEqual(new.count(b'id="title-usagi_no_hoshihiroi"'), 1)
                 self.assertEqual(lab.guide_bytes(previous), old)
                 self.assertEqual(lab.guide_bytes(new), old)
+                import santa_lab as santa
+                current = santa.rewrite(lab.GUIDE, new)
+                self.assertEqual(lab.guide_bytes(current), old)
+                self.assertEqual(current.count(b'id="title-santa_-flyingdisc"'), 1)
+                self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
+                self.assertRaises(ValueError, lab.guide_bytes, current + santa.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, current.replace(b'preview.jpg', b'wrong.jpg'))
                 self.assertRaises(ValueError, lab.guide_bytes, new + i.ENTRY.encode())
                 self.assertRaises(ValueError, lab.guide_bytes, new.replace(b'/irregular/', b'/wrong/'))
 
@@ -1153,6 +1161,21 @@ class IrregularRelease(TestCase):
 
 
 class SantaRelease(TestCase):
+    def test_santa_has_a_separate_action_card_and_counter(self):
+        import santa_lab as s
+        import canonical
+        self.assertEqual(len(s.TITLES), 15)
+        self.assertEqual(len(s.DESCRIPTIONS), 15)
+        self.assertEqual(s.ITEM['title'], '12月26日のサンタ')
+        self.assertTrue(s.ITEM['playOnly'])
+        self.assertEqual(canonical.routes()[s.NAME], s.SITE)
+        previous = '\n'.join(old for old, _ in s.EDITS[s.DIRECTORY]).encode()
+        current = s.rewrite(s.DIRECTORY, previous)
+        self.assertIn(b'makeLiveCounter("santa_-flyingdisc", "disc-santa")', current)
+        self.assertIn(b'[farmer, bunny, irregular, santa]', current)
+        self.assertEqual(s.rewrite(s.DIRECTORY, current, reverse=True), previous)
+        self.assertRaises(ValueError, s.rewrite, s.DIRECTORY, previous + previous)
+
     def test_only_reviewed_runtime(self):
         import santa
         _, files = santa.manifest()
@@ -1160,7 +1183,7 @@ class SantaRelease(TestCase):
         self.assertTrue(santa.EFFECTS <= files.keys())
         site = {santa.PREFIX + key: digest for key, digest in files.items()}
         for key in ('tests/sound.cjs', santa.MUSIC, *santa.EFFECTS, 'index.html', 'js/result.js',
-                    'assets/images/delivery.webp', 'assets/images/preview.jpg', 'vendor/three.min.js', 'vendor/mochiy.woff'):
+                    'assets/images/delivery.webp', 'assets/images/preview.jpg', 'js/starts.js', 'vendor/three.min.js', 'vendor/mochiy.woff'):
             with self.assertRaises(ValueError):
                 santa.check_additions({**site, santa.PREFIX + key: '0' * 64})
         site['index.html'] = 'unchanged'

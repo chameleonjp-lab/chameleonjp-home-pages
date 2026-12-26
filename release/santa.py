@@ -1,4 +1,4 @@
-"""Manual, pinned release for 12月26日のサンタ. No project Pages or Lab registration."""
+"""Manual, pinned release for 12月26日のサンタ. No project Pages."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import BytesIO
@@ -15,12 +15,13 @@ from kubitori import public_file
 NAME = 'santa_-flyingdisc'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
+IMAGE = 'assets/images/preview.jpg'
 MUSIC = 'assets/audio/snow-swing.mp3'
 EFFECTS = {f'assets/audio/{name}.mp3' for name in ('disc', 'glass', 'cat', 'laugh', 'angry')}
 REQUIRED = {'index.html', 'css/style.css', MUSIC, *EFFECTS,
-            'assets/images/delivery.webp', 'assets/images/preview.jpg',
+            'assets/images/delivery.webp', IMAGE,
             'vendor/three.min.js', 'vendor/three-LICENSE.txt', 'vendor/mochiy.woff', 'vendor/Mochiy-OFL.txt',
-            *(f'js/{module}.js' for module in ('assets', 'audio', 'game', 'gift', 'physics', 'result', 'santa', 'scene'))}
+            *(f'js/{module}.js' for module in ('assets', 'audio', 'game', 'gift', 'physics', 'result', 'santa', 'scene', 'starts'))}
 ASSET = re.compile(r'assets/(?:images/\w+\.webp|motions/\w+\.json)', re.ASCII)
 
 
@@ -55,7 +56,7 @@ def install(root, fetch=download):
                 raise ValueError('Santa content mismatch: ' + key)
     if (f'rel="canonical" href="{SITE}"'.encode() not in data['index.html']
             or b'js/audio.js' not in data['index.html'] or MUSIC.encode() not in data['js/audio.js']
-            or b'js/result.js' not in data['index.html']
+            or b'js/result.js' not in data['index.html'] or b'js/starts.js' not in data['index.html']
             or f'name="twitter:image" content="{SITE}assets/images/preview.jpg"'.encode() not in data['index.html']):
         raise ValueError('Unexpected Santa entry point, music or sharing metadata')
     target = root / NAME

@@ -12,6 +12,7 @@ from lab_update import DIRECTORY, GUIDE, SLOT, digest
 import story_hidden
 import usagi
 import irregular_lab
+import santa_lab
 
 SENDER = kubitori_counts.SENDER
 SENDER_HASH = 'adcb85af67f9a413fe1f450e5c341b55ae9615b7f6d01c0023df1766a4518425'
@@ -198,6 +199,8 @@ def validate_base(key, body):
 
 
 def original(key, body):
+    if key == GUIDE:
+        body = santa_lab.original_guide(body)
     body = irregular_lab.remove(key, body)
     if usagi.NAME.encode() not in body:
         return body
@@ -226,13 +229,15 @@ def stage(root, *, preview=False):
             data = origin.transform(data)
         validate_base(key, data)
         updated = irregular_lab.add(key, rewrite(key, data))
+        if key == GUIDE:
+            updated = santa_lab.rewrite(key, updated)
         if original(key, updated) != data:
             raise ValueError('Usagi listing is not reversible')
         staged[key] = updated
     if not preview:
         for key, data in staged.items():
             (root / key).write_bytes(data)
-    print('Verified Usagi and Irregular Lab listings, guide and sender', {k:digest(v) for k,v in staged.items()})
+    print('Verified Usagi, Irregular and Santa Lab listings, guide and sender', {k:digest(v) for k,v in staged.items()})
 
 
 def verify_live():
@@ -244,14 +249,16 @@ def verify_live():
         time.sleep(pause)
         try:
             data, mime = usagi.public_file('https://chameleonjp.com/' + GUIDE)
-            if mime == b'text/html' and irregular_lab.remove(GUIDE, data) != data and original(GUIDE, data) != data:
+            prior = santa_lab.original_guide(data)
+            if (mime == b'text/html' and prior != data and irregular_lab.remove(GUIDE, prior) != prior
+                    and original(GUIDE, data) != data):
                 pending.clear()
         except (ValueError, OSError, subprocess.SubprocessError):
             pass
         if not pending:
             try:
                 stats = json.loads(read_public(PUBLISHED))['stats']
-                for slug in (usagi.NAME, 'irregular'):
+                for slug in (usagi.NAME, 'irregular', santa_lab.NAME):
                     row = stats.get(slug, {})
                     if (set(row) != {'total_play_count'} or type(row['total_play_count']) is not int
                             or row['total_play_count'] < 0):
@@ -259,6 +266,6 @@ def verify_live():
                     print('Verified Lab public snapshot', slug, row['total_play_count'], 'plays')
             except (ValueError, OSError, KeyError, TypeError):
                 print('::warning::Lab aggregate unavailable, check the verified counts feed')
-            print('Verified Usagi and Irregular Lab cards, guide and play sender on chameleonjp.com')
+            print('Verified Usagi, Irregular and Santa Lab cards, guide and play sender on chameleonjp.com')
             return
-    raise ValueError('Usagi or Irregular Lab not current: ' + ', '.join(pending))
+    raise ValueError('Usagi, Irregular or Santa Lab not current: ' + ', '.join(pending))
