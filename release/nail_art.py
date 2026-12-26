@@ -17,7 +17,7 @@ REQUIRED = {'index.html', 'style.css', 'studio.js', 'plan.html', 'book.json',
             'Salon_L.glb', 'Salon_R.glb', 'L.json', 'R.json', 'THREE-LICENSE.txt',
             'arts.webp', 'samples.webp', 'guide.mp4', 'guide.webp',
             'technique.mp4', 'technique.webp'}
-MAX_FILE = 8 * 1024 * 1024  # Each high-resolution hand is about 5 MiB.
+MAX_FILE = 8 * 1024 * 1024  # Each high-resolution hand is about 6.3 MiB.
 
 
 def manifest():
