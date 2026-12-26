@@ -6,7 +6,7 @@ import re
 
 EXTRA={"inu_to_amayadori","kubitori_hyakushou"}
 COUNT_ONLY=EXTRA | {"head_spinner"}
-NEW_COUNTERS = {"usagi_no_hoshihiroi", "irregular"}
+NEW_COUNTERS = {"usagi_no_hoshihiroi", "irregular", "santa_-flyingdisc"}
 SUMMARY={"ranked_players","total_plays","today_plays","last_7_plays","last_30_plays"}
 
 def ordered(rows,k):

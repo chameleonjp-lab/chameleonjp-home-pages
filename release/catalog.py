@@ -152,8 +152,11 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
                           [(current[story_hidden.CATALOG], IRREGULAR_INDEX)] * 2)):
         return
     from canonical import PINS as canonical, CATALOG, DIRECTORY
+    # During the first cutover the public index still has the previous canonical digest.
+    prior = '5b5e2baa9c6ab25f9244e9a843254b5ee22e506b650cf1eb86a1d8f4f919455f'
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
-            and pairs == [(canonical['published'][CATALOG], canonical['published'][DIRECTORY])] * 2):
+            and any(pairs == [(canonical['published'][CATALOG], index)] * 2
+                    for index in (prior, canonical['published'][DIRECTORY]))):
         return
     if pairs != [previous] * 2:
         raise ValueError('Unexpected or mixed public Lab files; date release stopped')
