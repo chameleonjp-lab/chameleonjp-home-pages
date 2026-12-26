@@ -1157,8 +1157,9 @@ class SantaRelease(TestCase):
         import santa
         _, files = santa.manifest()
         self.assertIn('assets/audio/snow-swing.mp3', files)
+        self.assertTrue(santa.EFFECTS <= files.keys())
         site = {santa.PREFIX + key: digest for key, digest in files.items()}
-        for key in ('tests/sound.cjs', santa.MUSIC, 'index.html'):
+        for key in ('tests/sound.cjs', santa.MUSIC, *santa.EFFECTS, 'index.html'):
             with self.assertRaises(ValueError):
                 santa.check_additions({**site, santa.PREFIX + key: '0' * 64})
         site['index.html'] = 'unchanged'
