@@ -1016,9 +1016,11 @@ class IrregularRelease(TestCase):
         import kubitori_counts
         import usagi_lab
         import santa_lab
+        import korenanda_lab
         # Exercise only the checked-in counter code, without loading the site.
         code = kubitori_counts.DETAIL_COUNT
-        for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY]]:
+        for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY],
+                         *korenanda_lab.EDITS[i.DIRECTORY]]:
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
@@ -1043,7 +1045,7 @@ class IrregularRelease(TestCase):
             return liveCounters;
           }
           const a=tab(), b=tab();
-          for (const slug of ['santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+          for (const slug of ['korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
             value=undefined;
             calls.length=0;
             assert.equal(await a.get(slug).read(), null);
@@ -1093,7 +1095,8 @@ class IrregularRelease(TestCase):
         import usagi_lab as u
         import lab_update as lab
         import kubitori_card as farmer
-        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + b'other works'
+        import korenanda_lab as quiz
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + quiz.SLOT.encode() + b'other works'
         with patch.object(farmer, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
             prior = farmer.guide(old)
             guide = farmer.title_edit(lab.GUIDE, prior)
@@ -1108,6 +1111,14 @@ class IrregularRelease(TestCase):
                 current = santa.rewrite(lab.GUIDE, new)
                 self.assertEqual(lab.guide_bytes(current), old)
                 self.assertEqual(current.count(b'id="title-santa_-flyingdisc"'), 1)
+                listed = quiz.rewrite(lab.GUIDE, current)
+                self.assertEqual(lab.guide_bytes(listed), old)
+                self.assertEqual(listed.count(b'id="title-korenanda"'), 1)
+                self.assertIn((quiz.SLOT + quiz.ENTRY).encode(), listed)
+                self.assertIn((quiz.SITE + 'thumbnail.png').encode(), listed)
+                self.assertEqual((len(quiz.TITLES), len(quiz.DESCRIPTIONS)), (15, 15))
+                self.assertRaises(ValueError, lab.guide_bytes, listed + quiz.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, listed.replace(b'korenanda/thumbnail.png', b'wrong.jpg'))
                 self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
                 self.assertNotIn(b'/santa_-flyingdisc/', current)
                 previous_url = current.replace(b'/santa_flyingdisc/', b'/santa_-flyingdisc/')
