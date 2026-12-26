@@ -99,4 +99,4 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## 12月26日のサンタの手動公開
 
-[12月26日のサンタ](https://chameleonjp.com/santa_-flyingdisc/) は作品側での自動公開を行いません。更新時は作品リポジトリのマージ済みコミットと、検証した index.html、css、js、assets、vendor のファイルごとの SHA-256 を release/santa.json に指定して gh-pages 宛てのPRで反映します。実験場のアクション欄と作品一覧に掲載し、開始と再挑戦を1回ずつ集計します。詳細画面にはプレイ回数だけを表示します。公開後は正規URLの入口と共有用サムネイルを含む全配信ファイルを照合します。
+[12月26日のサンタ](https://chameleonjp.com/santa_flyingdisc/) は作品側での自動公開を行いません。更新時は[作品リポジトリ](https://github.com/chameleonjp-lab/santa_flyingdisc)のマージ済みコミットと、検証した index.html、css、js、assets、vendor のファイルごとの SHA-256 を release/santa.json に指定して gh-pages 宛てのPRで反映します。実験場のアクション欄と作品一覧に掲載し、開始と再挑戦を1回ずつ集計します。詳細画面にはプレイ回数だけを表示します。公開後は正規URLの入口と共有用サムネイルを含む全配信ファイルを照合します。

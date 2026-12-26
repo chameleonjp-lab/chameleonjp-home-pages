@@ -18,7 +18,7 @@ DIRECTORY = LAB + 'index.html'
 CATALOG = LAB + 'lab-catalog.js'
 SENDER = LAB + 'play-start.js'
 LIQUID = 'liquid_reversi/src/game/play-count.js'
-LAB_REV = 'cecf0c32119746515feade7be579d5709bcaca5e'
+LAB_REV = '40377362a004c815ee3c3029e5d4d0b8f16898d5'
 LIQUID_REV = '53be2df517f918ef6b4d7f4bcaa9eb4a0c776d0c'
 PINS = json.loads((HERE / 'canonical.json').read_bytes())
 
@@ -71,8 +71,9 @@ def public_games(rows):
 def routes():
     rows = public_games(json.loads((HERE / 'lab-listing-stats.json').read_bytes())['games'])
     result = {r['game_slug']: r['game_url'] for r in rows}
-    for slug in ('kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME):
+    for slug in ('kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular'):
         result[slug] = f'{SITE}/{slug}/'
+    result[santa_lab.GAME_ID] = santa_lab.SITE
     return result
 
 
@@ -229,7 +230,7 @@ def verify_live():
     for name in ('settings/index.html', 'continue/index.html'):
         pending[name] = digest((HERE / 'continue/index.html').read_bytes())
     pending[LAB] = pending[DIRECTORY]
-    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876', pending[SENDER][:12]):
+    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876', '17f465f2fe35', pending[SENDER][:12]):
         pending[SENDER + '?v=' + suffix] = pending[SENDER]
     pending[CATALOG + '?v=' + pending[CATALOG][:12]] = pending[CATALOG]
     pending[LAB + 'ranking-files.mjs?v=2'] = pending[LAB + 'ranking-files.mjs']

@@ -1,5 +1,5 @@
 {
-  "commit": "8768c67da6fe87575bfac2f11f69ce8a5ccb291e",
+  "commit": "eff888dd44b67ee2c02d87b2a21c8839c7e75d68",
   "files": {
     "assets/audio/angry.mp3": "e67d82300d1afa5ff66ae9968ef66a5eb12c81c6b5348927e86613eabe9cd5c8",
     "assets/audio/cat.mp3": "1c58cd80b95c3f6b75a499a63a8065684b77d3a5b867cdc6d93f93a7772d6a52",
@@ -72,7 +72,7 @@
     "assets/motions/watch.json": "8c5c2b44e4472ae75ed85edec472cfc3fc3aac35e851c736c5da7f8d18760349",
     "assets/motions/wind.json": "b8bac6f73c7216369f41c1b26de38559ff034c4e89c17213e99a998b02e7bd1e",
     "css/style.css": "f72f8dd35157e493435d4b5c6afa3b1e5d57b858d58ca5dc3d84114bce21c672",
-    "index.html": "6c61a7a8e8e4e38c93f4a7f9283c6f5ac780edd170207ef5e578a4ced44097f1",
+    "index.html": "f3f216c4ad5032bc8f99d92bf98746e935fddfe355d8ff99c9395377512b1833",
     "js/assets.js": "7cedb8dcd1a2b19b753ccffa6c89c0ae3a25caea954029a3d53c7ec3e87a41f1",
     "js/audio.js": "16ace58a62756c425d036379134836fe451bac4df372eb56febf6e01e95ef448",
     "js/game.js": "f642a2126f2ce036409fd8f9007e910d9d4610a664115a239d707714dff2f94d",
@@ -81,7 +81,7 @@
     "js/result.js": "9b5d9856a9e4708964ed043f652814356de904508d69217fe5ee19aa42933353",
     "js/santa.js": "ac2e3bc9a9a3d62a04411daab675564ad80a9939ca36e97e74d3a1d44771ad22",
     "js/scene.js": "8a15e4f54cfced3aa6c0338861e89a9ffb5d0d990b04cd42f7848d67be9891d5",
-    "js/starts.js": "ca2ef96065c9bfbb02edde5aa10e2ef23005bca8b47c5e66dd2b6afbadb4ca94",
+    "js/starts.js": "de9a2dfc5ae051f8330774c1804f26e51c45345f686e18cb7ffe01dd906bbcaf",
     "vendor/Mochiy-OFL.txt": "a541175ede05bf455a58accc882017cef448baa6843e830f69b388ce29e6b58c",
     "vendor/mochiy.woff": "d774c64a3bbd4b6864c7df92f0db4b6e7dfc7672104c85b0ebfc67a3279ce940",
     "vendor/three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",

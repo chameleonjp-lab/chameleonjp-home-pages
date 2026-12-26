@@ -153,7 +153,7 @@ def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=No
         return
     from canonical import PINS as canonical, CATALOG, DIRECTORY
     # During the first cutover the public index still has the previous canonical digest.
-    prior = '5b5e2baa9c6ab25f9244e9a843254b5ee22e506b650cf1eb86a1d8f4f919455f'
+    prior = '7318ac67e4fc5d6cccbd7c8c8a2fe8c1c0b27a413ea75160e22a012fd36c1dd3'
     if (wanted_index == kubitori.COUNT_ONLY_SERVED and wanted_catalog == DATE_TARGET_CATALOG
             and any(pairs == [(canonical['published'][CATALOG], index)] * 2
                     for index in (prior, canonical['published'][DIRECTORY]))):

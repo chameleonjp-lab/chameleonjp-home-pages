@@ -1109,6 +1109,9 @@ class IrregularRelease(TestCase):
                 self.assertEqual(lab.guide_bytes(current), old)
                 self.assertEqual(current.count(b'id="title-santa_-flyingdisc"'), 1)
                 self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
+                self.assertNotIn(b'/santa_-flyingdisc/', current)
+                previous_url = current.replace(b'/santa_flyingdisc/', b'/santa_-flyingdisc/')
+                self.assertEqual(lab.guide_bytes(previous_url), old)
                 self.assertRaises(ValueError, lab.guide_bytes, current + santa.ENTRY.encode())
                 self.assertRaises(ValueError, lab.guide_bytes, current.replace(b'preview.jpg', b'wrong.jpg'))
                 self.assertRaises(ValueError, lab.guide_bytes, new + i.ENTRY.encode())
@@ -1161,6 +1164,16 @@ class IrregularRelease(TestCase):
 
 
 class SantaRelease(TestCase):
+    def test_santa_rename_keeps_the_counter_and_downloads_the_current_repository(self):
+        import santa
+        rev, _ = santa.manifest()
+        self.assertEqual(santa.GAME_ID, 'santa_-flyingdisc')
+        self.assertEqual(santa.SITE, 'https://chameleonjp.com/santa_flyingdisc/')
+        with patch.object(santa.subprocess, 'check_output', return_value=b'zip') as fetch:
+            self.assertEqual(santa.download(rev), b'zip')
+            self.assertEqual(fetch.call_args.args[0][-1],
+                             f'https://codeload.github.com/chameleonjp-lab/santa_flyingdisc/zip/{rev}')
+
     def test_santa_has_a_separate_action_card_and_counter(self):
         import santa_lab as s
         import canonical
@@ -1168,11 +1181,14 @@ class SantaRelease(TestCase):
         self.assertEqual(len(s.DESCRIPTIONS), 15)
         self.assertEqual(s.ITEM['title'], '12月26日のサンタ')
         self.assertTrue(s.ITEM['playOnly'])
-        self.assertEqual(canonical.routes()[s.NAME], s.SITE)
+        self.assertEqual(canonical.routes()[s.GAME_ID], s.SITE)
+        self.assertNotIn(s.GAME_ID, canonical.GAMES)
         previous = '\n'.join(old for old, _ in s.EDITS[s.DIRECTORY]).encode()
         current = s.rewrite(s.DIRECTORY, previous)
         self.assertIn(b'makeLiveCounter("santa_-flyingdisc", "disc-santa")', current)
         self.assertIn(b'[farmer, bunny, irregular, santa]', current)
+        self.assertIn(b'["santa_flyingdisc/", "assets/images/preview.jpg"]', current)
+        self.assertNotIn(b'/santa_-flyingdisc/', current)
         self.assertEqual(s.rewrite(s.DIRECTORY, current, reverse=True), previous)
         self.assertRaises(ValueError, s.rewrite, s.DIRECTORY, previous + previous)
 
@@ -1197,7 +1213,7 @@ class SantaRelease(TestCase):
         rev, files = santa.manifest()
         out = BytesIO()
         with ZipFile(out, 'w') as bundle:
-            bundle.writestr(f'{santa.NAME}-{rev}/{next(iter(files))}', b'wrong release')
+            bundle.writestr(f'santa_flyingdisc-{rev}/{next(iter(files))}', b'wrong release')
         with TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, 'content mismatch'):
                 santa.install(Path(tmp), lambda _: out.getvalue())

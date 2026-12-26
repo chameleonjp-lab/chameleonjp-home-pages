@@ -12,7 +12,9 @@ from zipfile import ZipFile
 
 from kubitori import public_file
 
-NAME = 'santa_-flyingdisc'
+# The repository and public folder changed together. The Lab counter did not.
+NAME = 'santa_flyingdisc'
+GAME_ID = 'santa_-flyingdisc'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 IMAGE = 'assets/images/preview.jpg'
