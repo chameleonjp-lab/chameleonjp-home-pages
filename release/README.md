@@ -100,3 +100,9 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 ## 12月26日のサンタの手動公開
 
 [12月26日のサンタ](https://chameleonjp.com/santa_flyingdisc/) は作品側での自動公開を行いません。更新時は[作品リポジトリ](https://github.com/chameleonjp-lab/santa_flyingdisc)のマージ済みコミットと、検証した index.html、css、js、assets、vendor のファイルごとの SHA-256 を release/santa.json に指定して gh-pages 宛てのPRで反映します。実験場のアクション欄と作品一覧に掲載し、開始と再挑戦を1回ずつ集計します。詳細画面にはプレイ回数だけを表示します。公開後は正規URLの入口と共有用サムネイルを含む全配信ファイルを照合します。
+
+## Nail Studio の手動公開
+
+[Nail Studio](https://chameleonjp.com/nail_art/) は[作品側](https://github.com/chameleonjp-lab/nail_art)で確認してマージした版の dist だけを配信します。更新時は release/nail_art.json に対象のコミットと配信する10ファイルの SHA-256 を記載し、gh-pages 宛ての PR で照合します。左右の手と寸法、図鑑、検証ページ、Three.js のライセンスを含みます。
+
+配信前に全ファイルの一致を確認し、公開後に入口と各ファイルを再照合します。作品側の Pages、実験場への掲載、集計は設定しません。
