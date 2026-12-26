@@ -217,6 +217,8 @@ if __name__ == '__main__':
             canonical.verify_live()
         # Irregular updates can also arrive via workflow_dispatch.
         if os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
+            import santa
+            santa.verify_live()
             import irregular
             irregular.verify_live()
     else:

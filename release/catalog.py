@@ -14,6 +14,7 @@ import kubitori_scores
 import story_hidden
 import usagi
 import irregular
+import santa
 from head_spinner import REQUIRED, REV, PATH, verified_head
 
 # Verified deployed artifact 17310725176 plus two Galaxy Shark license notices.
@@ -36,7 +37,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False):
+def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False):
     def fail(error):
         raise error
 
@@ -62,6 +63,8 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if disc:
+        santa.check_additions(outside)
     if horror:
         irregular.check_additions(outside)
     if bunny:
@@ -193,6 +196,7 @@ def stage_games(root):
     kubitori_card.install_title(root)
     usagi.install(root)
     irregular.install(root)
+    santa.install(root)
 
 
 if __name__ == '__main__':
@@ -218,7 +222,7 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True)
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
     # Rehearse the exact final transforms and exporter with synthetic scores
