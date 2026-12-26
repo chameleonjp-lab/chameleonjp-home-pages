@@ -19,7 +19,7 @@ REQUIRED = {
     'index.html', 'thumbnail.png', 'css/style.css', 'js/vendor/mp4-muxer.LICENSE',
     'js/vendor/mp4-muxer.js', 'data/quiz.js', 'data/messages.js', 'data/answers.js',
     'js/app.js', 'js/engine.js', 'js/i18n.js', 'js/sound.js', 'js/video.js',
-    *(f'images/{i:02}.jpg' for i in range(1, 151)),
+    *(f'images/{i:02}.jpg' for i in range(1, 465)),
 }
 
 
@@ -35,7 +35,7 @@ def manifest():
 def download(rev):
     return subprocess.check_output([
         'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
-        '--max-filesize', '25000000', '--max-time', '60',
+        '--max-filesize', '60000000', '--max-time', '60',
         f'https://codeload.github.com/chameleonjp-lab/{NAME}/zip/{rev}'
     ], timeout=200)
 
