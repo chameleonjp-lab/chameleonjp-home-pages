@@ -23,7 +23,7 @@ EFFECTS = {f'assets/audio/{name}.mp3' for name in ('disc', 'glass', 'cat', 'laug
 REQUIRED = {'index.html', 'css/style.css', MUSIC, *EFFECTS,
             'assets/images/delivery.webp', IMAGE,
             'vendor/three.min.js', 'vendor/three-LICENSE.txt', 'vendor/mochiy.woff', 'vendor/Mochiy-OFL.txt',
-            *(f'js/{module}.js' for module in ('assets', 'audio', 'game', 'gift', 'physics', 'result', 'santa', 'scene', 'starts'))}
+            *(f'js/{module}.js' for module in ('assets', 'audio', 'game', 'gift', 'i18n', 'locales', 'physics', 'result', 'santa', 'scene', 'starts'))}
 ASSET = re.compile(r'assets/(?:images/\w+\.webp|motions/\w+\.json)', re.ASCII)
 
 
@@ -58,6 +58,8 @@ def install(root, fetch=download):
                 raise ValueError('Santa content mismatch: ' + key)
     if (f'rel="canonical" href="{SITE}"'.encode() not in data['index.html']
             or b'js/audio.js' not in data['index.html'] or MUSIC.encode() not in data['js/audio.js']
+            or b'id="language"' not in data['index.html']
+            or b'js/locales.js' not in data['index.html'] or b'js/i18n.js' not in data['index.html']
             or b'js/result.js' not in data['index.html'] or b'js/starts.js' not in data['index.html']
             or f'name="twitter:image" content="{SITE}assets/images/preview.jpg"'.encode() not in data['index.html']):
         raise ValueError('Unexpected Santa entry point, music or sharing metadata')
