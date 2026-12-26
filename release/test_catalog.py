@@ -249,6 +249,24 @@ class Guard(TestCase):
             self.assertRaises(ValueError, spinner.verified_head)
 
 
+    def test_canonical_lab_cutover_requires_two_matching_pairs(self):
+        import canonical
+        key, before, after = b'catalog', b'previous directory', b'new directory'
+        published = {canonical.CATALOG: canonical.digest(key), canonical.DIRECTORY: canonical.digest(after)}
+
+        def verify(first, second):
+            responses = iter([*first, *second])
+            catalog.verify_date_rollout(None, catalog.DATE_TARGET_CATALOG,
+                                        catalog.kubitori.COUNT_ONLY_SERVED, lambda url: next(responses))
+
+        with patch.object(catalog, 'PREVIOUS_CANONICAL_INDEX', canonical.digest(before)), \
+                patch.dict(canonical.PINS['published'], published):
+            for index in (before, after):
+                verify((key, index), (key, index))
+                self.assertRaises(ValueError, verify, (b'wrong', index), (b'wrong', index))
+            self.assertRaises(ValueError, verify, (key, before), (key, after))
+            self.assertRaises(ValueError, verify, (key, b'unknown'), (key, b'unknown'))
+
     def test_first_date_rollout_requires_the_reviewed_game_on_both_sides(self):
         old_pair, new_pair = (b'old catalog', b'old index'), (b'date catalog', b'date index')
         game, stats = self.manifest.read_bytes(), b'public statistics'
