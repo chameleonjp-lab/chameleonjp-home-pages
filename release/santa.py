@@ -12,6 +12,9 @@ from zipfile import ZipFile
 
 from kubitori import public_file
 
+# GitHub uses the repository name in both the download URL and the ZIP root.
+# Keep the existing Lab ID stable so old clients and pending starts still count.
+REPOSITORY = 'santa_flyingdisc'
 NAME = 'santa_-flyingdisc'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
@@ -39,7 +42,7 @@ def download(rev):
     return subprocess.check_output([
         'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
         '--max-filesize', '20000000', '--max-time', '60',
-        f'https://codeload.github.com/chameleonjp-lab/{NAME}/zip/{rev}'
+        f'https://codeload.github.com/chameleonjp-lab/{REPOSITORY}/zip/{rev}'
     ], timeout=200)
 
 
@@ -48,7 +51,7 @@ def install(root, fetch=download):
     data = {}
     with ZipFile(BytesIO(fetch(rev))) as archive:
         for key, digest in files.items():
-            entry = archive.getinfo(f'{NAME}-{rev}/{key}')
+            entry = archive.getinfo(f'{REPOSITORY}-{rev}/{key}')
             if stat.S_ISLNK(entry.external_attr >> 16) or entry.file_size > 4000000:
                 raise ValueError('Unexpected Santa entry: ' + key)
             data[key] = archive.read(entry)

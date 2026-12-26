@@ -1161,6 +1161,15 @@ class IrregularRelease(TestCase):
 
 
 class SantaRelease(TestCase):
+    def test_santa_rename_keeps_the_counter_and_downloads_the_current_repository(self):
+        import santa
+        rev, _ = santa.manifest()
+        self.assertEqual(santa.NAME, 'santa_-flyingdisc')
+        with patch.object(santa.subprocess, 'check_output', return_value=b'zip') as fetch:
+            self.assertEqual(santa.download(rev), b'zip')
+            self.assertEqual(fetch.call_args.args[0][-1],
+                             f'https://codeload.github.com/chameleonjp-lab/santa_flyingdisc/zip/{rev}')
+
     def test_santa_has_a_separate_action_card_and_counter(self):
         import santa_lab as s
         import canonical
@@ -1197,7 +1206,7 @@ class SantaRelease(TestCase):
         rev, files = santa.manifest()
         out = BytesIO()
         with ZipFile(out, 'w') as bundle:
-            bundle.writestr(f'{santa.NAME}-{rev}/{next(iter(files))}', b'wrong release')
+            bundle.writestr(f'santa_flyingdisc-{rev}/{next(iter(files))}', b'wrong release')
         with TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, 'content mismatch'):
                 santa.install(Path(tmp), lambda _: out.getvalue())
