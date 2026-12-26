@@ -1197,8 +1197,10 @@ class SantaRelease(TestCase):
         _, files = santa.manifest()
         self.assertIn('assets/audio/snow-swing.mp3', files)
         self.assertTrue(santa.EFFECTS <= files.keys())
+        self.assertTrue({'js/i18n.js', 'js/locales.js'} <= files.keys())
         site = {santa.PREFIX + key: digest for key, digest in files.items()}
         for key in ('tests/sound.cjs', santa.MUSIC, *santa.EFFECTS, 'index.html', 'js/result.js',
+                    'js/i18n.js', 'js/locales.js',
                     'assets/images/delivery.webp', 'assets/images/preview.jpg', 'js/starts.js', 'vendor/three.min.js', 'vendor/mochiy.woff'):
             with self.assertRaises(ValueError):
                 santa.check_additions({**site, santa.PREFIX + key: '0' * 64})
