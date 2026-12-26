@@ -1152,5 +1152,32 @@ class IrregularRelease(TestCase):
             self.assertFalse((root / game.NAME).exists())
 
 
+class SantaRelease(TestCase):
+    def test_only_reviewed_runtime(self):
+        import santa
+        _, files = santa.manifest()
+        self.assertIn('assets/audio/snow-swing.mp3', files)
+        site = {santa.PREFIX + key: digest for key, digest in files.items()}
+        for key in ('tests/sound.cjs', santa.MUSIC, 'index.html'):
+            with self.assertRaises(ValueError):
+                santa.check_additions({**site, santa.PREFIX + key: '0' * 64})
+        site['index.html'] = 'unchanged'
+        santa.check_additions(site)
+        self.assertEqual(site, {'index.html': 'unchanged'})
+
+    def test_wrong_archive_writes_nothing(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        import santa
+        rev, files = santa.manifest()
+        out = BytesIO()
+        with ZipFile(out, 'w') as bundle:
+            bundle.writestr(f'{santa.NAME}-{rev}/{next(iter(files))}', b'wrong release')
+        with TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'content mismatch'):
+                santa.install(Path(tmp), lambda _: out.getvalue())
+            self.assertFalse((Path(tmp) / santa.NAME).exists())
+
+
 if __name__ == '__main__':
     main()
