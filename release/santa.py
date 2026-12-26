@@ -16,7 +16,8 @@ NAME = 'santa_-flyingdisc'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 MUSIC = 'assets/audio/snow-swing.mp3'
-REQUIRED = {'index.html', 'css/style.css', MUSIC,
+EFFECTS = {f'assets/audio/{name}.mp3' for name in ('disc', 'glass', 'cat', 'laugh', 'angry')}
+REQUIRED = {'index.html', 'css/style.css', MUSIC, *EFFECTS,
             *(f'js/{module}.js' for module in ('assets', 'audio', 'game', 'gift', 'physics', 'santa', 'scene'))}
 ASSET = re.compile(r'assets/(?:images/\w+\.webp|motions/\w+\.json)', re.ASCII)
 
