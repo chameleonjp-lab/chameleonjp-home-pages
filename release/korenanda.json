@@ -1,5 +1,5 @@
 {
-  "commit": "0369b2199764b13c30fdfb0b506c8ffc73686dcf",
+  "commit": "f06cf4f0cae93303074c6aecbebcf74488e5dfa5",
   "files": {
     "css/style.css": "42d66a383551121a4e5cc6673cb3152a02b2017c63bb74423613fb255f57bebc",
     "data/answers.js": "d1b85f6b951016f40f9eb338e37c4d7d043310aa1a50efe2e19398ac3bf182fc",
@@ -156,7 +156,7 @@
     "images/98.jpg": "ffeb01b82d8529bafb4e94e0c0fa35d98f68e2070b182e60dbd16abd4d359ce1",
     "images/99.jpg": "791f77b1438da1a23aabb50624f6306f34444fe0bd8f49a4dcf97b29a065276e",
     "index.html": "9f387c5e5a9b44ec218e59bef2ed9bab482b4b2920588228c215562ed83c7586",
-    "js/app.js": "d9bc2e8a88d86869210eaec00409b854d7f14b0ecf2265be75f79a8befde9307",
+    "js/app.js": "7c9b639b27e2b1c36158e8eac9ffa2ee76a8a87cdd7b22e0aef71045bdf14a35",
     "js/engine.js": "8be044633e963f1a88d4725e287554f22cbf34dddf63c32647f977bb1728f0ac",
     "js/i18n.js": "aa8f32409040a0f02937997b5e75b95fe65feb3e3c7dce9aa1213338ccc307d8",
     "js/sound.js": "3f5008b50768c1b5aa451f06765213b0f58de7ea6dd27fe2272acd4d9462fe15",
