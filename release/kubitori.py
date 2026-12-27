@@ -267,11 +267,11 @@ def sortie_manifest():
     return SORTIE_REV, {**files, **SORTIE_FILES}
 
 
-# PRs #19 through #21. The title artwork, score pages and shared start counter keep their existing pins.
-MUSTER_REV = '40639c15e4b658fc43c929ced57c64d81b847283'
+# Muster and random sortie result palettes. The title artwork, score pages and shared start counter keep their existing pins.
+MUSTER_REV = '89bbf1cce4c4ed0a6ae7f415632b36dc1feb7538'
 MUSTER_FILES = {
-    'index.html': '15003e6f2b5ab05553e2b54036f1638b0a4befc276bc77b03d459170b8a140e3',
-    'src/app.mjs': '21ae172b0b50f0f0e1a59ae2833a4221704295a7efbe3bbbea7230f9f9c677fa',
+    'index.html': 'c3ad1589bd9dfcf1ed4739ba3b4831bb5bd0407ca610ae4b17cbcfca55ac823b',
+    'src/app.mjs': '182c163ba078166f74b7722fa9c76cd78d5ae9b4f6beda0de84ce4006a17b7a0',
     'src/audio/sound.mjs': 'a1324de97b5df11ef5c11aea100a8ed4643d3fea813128fcaf6e34f255f72823',
     'src/core/checkpoint.mjs': 'aa7791768c59e7f9a32e639213baefa84eb9e8b8f6214c024d7ffaf80734ff76',
     'src/core/defeat.mjs': 'f2e5b8c919d80fb219c20e1ad982196e2b394f090567766717309fdbe193051d',
@@ -288,8 +288,8 @@ MUSTER_FILES = {
     'src/render/paint.mjs': '35a54205e4c6d3e23060c7aaf6a1c270565ac6933b0e54655d238d89bffc0301',
     'src/render/ranges.mjs': '21ea1a2e42e435ce0afdfbe4c78f5ddd337322aa11cbd130547c65e1082ea0e6',
     'src/ui/ending.mjs': 'f657debe1d80a42809c428e3bb734b6a03349f8fde8fb71dff59a28a4173511e',
-    'src/ui/share.mjs': '59fa46782e1c68ca21acfd9879e3d00ac024cb6904251857ab5699e9d97fee25',
-    'styles/language.css': '320e80835969fcc0028b8ef4c4fbcc9a8c8ac883691a47b55c661840bcb15dc1',
+    'src/ui/share.mjs': 'fa5b60206409c74441684512213f3fa22240870ce4ff5844ff0121534a45317d',
+    'styles/language.css': 'c3b6f51f38a95cc0662042cef1c2010116bd9b99e299a00d2e2dc368df4ad507',
     'styles/style.css': 'a2da2f98dcb34a0967eaa4c28d1f79d97ffeae6cb60e62208ba1b235daba3cf9',
 }
 # Every versioned URL referenced by this page, including unchanged imports.
@@ -303,7 +303,9 @@ MUSTER_MODULES = {
 }
 MUSTER_VERSIONS = {
     **dict.fromkeys(MUSTER_MODULES, 'field3'),
-    'src/app.mjs': 'field4',
+    'src/app.mjs': 'field5',
+    'src/ui/share.mjs': 'field5',
+    'styles/language.css': 'field5',
     'src/core/frames.mjs': 'field4',
     'src/i18n/sortie.mjs': 'field4',
     'src/models/warrior.mjs': 'field4',
