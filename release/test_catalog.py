@@ -1353,6 +1353,11 @@ class NailStudio(TestCase):
         import nail_art as nails
         _, files = nails.manifest()
         self.assertEqual(nails.SITE, 'https://chameleonjp.com/nail_art/')
+        self.assertEqual(len(files), 35)
+        self.assertIn('film-controls.css', files)
+        for name in nails.DESIGNS:
+            self.assertIn(f'sets/{name}.webp', files)
+            self.assertIn(f'sets/{name}-small.webp', files)
         other = {'index.html': 'unchanged', 'nail_art_other/index.html': 'other'}
         site = {**other, **{nails.PREFIX + k: v for k, v in files.items()}}
         for key in [*files, 'src/start.js', '.openai/hosting.json', '../index.html']:
@@ -1368,7 +1373,7 @@ class NailStudio(TestCase):
         import nail_art as nails
         rev, files = nails.manifest()
         pins = {key: sha256(key.encode()).hexdigest() for key in files}
-        for error in ('missing', 'changed', 'extra', None):
+        for error in ('missing', 'changed', 'extra', 'missing-set', 'changed-thumb', 'extra-set', None):
             buf = BytesIO()
             prefix = f'nail_art-{rev}/'
             with ZipFile(buf, 'w') as z:
@@ -1376,9 +1381,14 @@ class NailStudio(TestCase):
                 for key in files:
                     if error == 'missing' and key == 'THREE-LICENSE.txt':
                         continue
-                    z.writestr(prefix + 'dist/' + key, 'wrong' if error == 'changed' else key)
+                    if error == 'missing-set' and key == 'sets/glass.webp':
+                        continue
+                    changed = error == 'changed' or (error == 'changed-thumb' and key == 'sets/winter-small.webp')
+                    z.writestr(prefix + 'dist/' + key, 'wrong' if changed else key)
                 if error == 'extra':
                     z.writestr(prefix + 'dist/../wrong', 'extra')
+                if error == 'extra-set':
+                    z.writestr(prefix + 'dist/sets/other.webp', 'extra')
             with TemporaryDirectory() as tmp, patch.object(nails, 'manifest', return_value=(rev, pins)):
                 root = Path(tmp)
                 if error:
@@ -1386,7 +1396,9 @@ class NailStudio(TestCase):
                     self.assertFalse(list(root.iterdir()))
                 else:
                     nails.install(root, lambda _: buf.getvalue())
-                    self.assertEqual({p.name: p.read_text() for p in (root / nails.NAME).iterdir()},
+                    base = root / nails.NAME
+                    self.assertEqual({p.relative_to(base).as_posix(): p.read_text()
+                                      for p in base.rglob('*') if p.is_file()},
                                      {k: k for k in files})
 
     def test_live_root_mime_and_full_size_models(self):
@@ -1406,10 +1418,11 @@ class NailStudio(TestCase):
 
         with patch.object(nails, 'manifest', return_value=(rev, pins)), patch.object(nails.time, 'sleep'):
             nails.verify_live(fetch)
-            for key in ('', 'studio.js', 'Salon_R.glb'):
+            for key in ('', 'studio.js', 'Salon_R.glb', 'film-controls.css',
+                        'sets/glass.webp', 'sets/winter-small.webp'):
                 def wrong(url):
                     if url == nails.SITE + key:
-                        return (b'studio.js' if key == 'studio.js' else b'old'), b'text/html'
+                        return (key.encode() if key.endswith(('.js', '.css')) else b'old'), b'text/html'
                     return fetch(url)
                 self.assertRaises(ValueError, nails.verify_live, wrong)
 

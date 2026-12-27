@@ -13,10 +13,12 @@ from zipfile import ZipFile
 NAME = 'nail_art'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
+DESIGNS = ('winter', 'plaid', 'silk', 'tweed', 'dot', 'glass', 'flower', 'argyle', 'navy')
 REQUIRED = {'index.html', 'style.css', 'studio.js', 'plan.html', 'book.json',
             'Salon_L.glb', 'Salon_R.glb', 'L.json', 'R.json', 'THREE-LICENSE.txt',
             'arts.webp', 'samples.webp', 'guide.mp4', 'guide.webp',
-            'technique.mp4', 'technique.webp'}
+            'technique.mp4', 'technique.webp', 'film-controls.css'}
+REQUIRED.update(f'sets/{design}{suffix}.webp' for design in DESIGNS for suffix in ('', '-small'))
 MAX_FILE = 8 * 1024 * 1024  # Each high-resolution hand is about 6.3 MiB.
 
 
@@ -57,6 +59,7 @@ def install(root, fetch=download):
         raise ValueError('Incomplete Nail Studio archive')
     target = root / NAME
     target.mkdir()
+    (target / 'sets').mkdir()
     for key, body in data.items():
         (target / key).write_bytes(body)
     print('Staged Nail Studio', rev, len(files), 'files')
