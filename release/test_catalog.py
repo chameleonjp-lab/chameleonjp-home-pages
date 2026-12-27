@@ -661,7 +661,8 @@ class RunningFarmer(TestCase):
         self.assertEqual(len(k.MUSTER_FILES), 21)
         self.assertEqual(len(k.MUSTER_VERSIONS), 22)
         self.assertEqual(k.MUSTER_VERSIONS[k.IMAGE], 'title1')
-        self.assertEqual(k.MUSTER_VERSIONS['src/app.mjs'], 'field4')
+        for name in ('src/app.mjs', 'src/ui/share.mjs', 'styles/language.css'):
+            self.assertEqual(k.MUSTER_VERSIONS[name], 'field5')
         for key in k.MUSTER_FILES:
             with self.subTest(key=key):
                 pins = {k.PREFIX + name: value for name, value in after.items()}
@@ -694,7 +695,7 @@ class RunningFarmer(TestCase):
             k.check_live(serve)
             expected = {k.SITE + key + '?v=' + version for key, version in k.MUSTER_VERSIONS.items()}
             self.assertEqual({url for url in requested if '?' in url}, expected)
-            for key in ('src/app.mjs', 'src/render/paint.mjs', 'styles/style.css'):
+            for key in ('src/app.mjs', 'src/ui/share.mjs', 'styles/language.css', 'src/render/paint.mjs', 'styles/style.css'):
                 bad = k.SITE + key + '?v=' + k.MUSTER_VERSIONS[key]
                 self.assertRaises(ValueError, k.check_live, serve)
 
