@@ -1427,5 +1427,83 @@ class NailStudio(TestCase):
                 self.assertRaises(ValueError, nails.verify_live, wrong)
 
 
+class Sruatnec(TestCase):
+    def test_release_is_isolated(self):
+        import sruatnec as race
+        rev, files = race.manifest()
+        self.assertEqual(race.SITE, 'https://chameleonjp.com/sruatnec/')
+        self.assertEqual(len(files), 40)
+        self.assertEqual(len([k for k in files if k.endswith('.glb')]), 4)
+        self.assertGreater(race.MAX_FILE, 8702212)
+        self.assertRaises(ValueError, race.unique, [('x', 1), ('x', 2)])
+        keep = {'index.html': 'home', 'sruatnec_other/index.html': 'other'}
+        packages = {**keep, **{race.PREFIX + k: v for k, v in files.items()}}
+        self.assertRaises(ValueError, race.check_additions, {})
+        for key in (*files, '../index.html', '.openai/hosting.json', 'tools/order.py'):
+            changed = {**packages, race.PREFIX + key: 'wrong'}
+            self.assertRaises(ValueError, race.check_additions, changed)
+        race.check_additions(packages)
+        self.assertEqual(packages, keep)
+
+    def test_stage_only_reviewed_game(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile, ZipInfo
+        import sruatnec as race
+        rev, files = race.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+        prefix = f'sruatnec-{rev}/'
+        for variant in ('missing', 'changed', 'extra', 'link', None):
+            buf = BytesIO()
+            with ZipFile(buf, 'w') as z:
+                z.writestr(prefix + 'tests/test.js', 'test')
+                for key in files:
+                    name = prefix + 'dist/' + key
+                    if key == 'assets/models/Centaur.glb':
+                        if variant == 'missing':
+                            continue
+                        if variant == 'link':
+                            link = ZipInfo(name)
+                            link.external_attr = 0o120777 << 16
+                            z.writestr(link, key)
+                            continue
+                    broken = variant == 'changed' and key == 'js/render/pixels.wasm'
+                    z.writestr(name, 'incorrect' if broken else key)
+                if variant == 'extra':
+                    z.writestr(prefix + 'dist/../extra.js', 'wrong')
+            with TemporaryDirectory() as tmp, patch.object(race, 'manifest', return_value=(rev, pins)):
+                root = Path(tmp)
+                fetch = lambda _: buf.getvalue()
+                if variant:
+                    self.assertRaises(ValueError, race.install, root, fetch)
+                    self.assertFalse(list(root.iterdir()))
+                else:
+                    race.install(root, fetch)
+                    contents = {p.relative_to(root).as_posix(): p.read_text()
+                                for p in root.rglob('*') if p.is_file()}
+                    self.assertEqual(contents, {race.PREFIX + k: k for k in pins})
+
+    def test_public_root_and_files(self):
+        from hashlib import sha256
+        import sruatnec as race
+        rev, files = race.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+
+        def fetch(url):
+            self.assertTrue(url.startswith(race.SITE))
+            key = url.removeprefix(race.SITE) or 'index.html'
+            mime = {'.html': b'text/html', '.css': b'text/css', '.js': b'text/javascript'}
+            return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
+
+        with patch.object(race, 'manifest', return_value=(rev, pins)), patch.object(race.time, 'sleep'):
+            race.verify_live(fetch)
+            for path in ('', 'js/render/runner-worker.js', 'assets/models/Human.glb', 'assets/images/share.jpg'):
+                def stale(url):
+                    if url == race.SITE + path:
+                        return (path.encode() if path.endswith('.js') else b'old'), b'text/html'
+                    return fetch(url)
+                self.assertRaises(ValueError, race.verify_live, stale)
+
+
 if __name__ == '__main__':
     main()
