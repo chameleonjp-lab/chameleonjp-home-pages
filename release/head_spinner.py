@@ -223,6 +223,8 @@ if __name__ == '__main__':
             hashigo.verify_live()
             import nail_art
             nail_art.verify_live()
+            import sruatnec
+            sruatnec.verify_live()
             import santa
             santa.verify_live()
             import irregular
