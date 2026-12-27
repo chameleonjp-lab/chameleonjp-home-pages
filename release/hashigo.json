@@ -1,5 +1,5 @@
 {
-  "commit": "fa2e667d12fb383f698a071cc70e4e13f337127a",
+  "commit": "279af078aacbaa61dff23dce12218cfdc47eca59",
   "files": {
     "assets/fonts/BarlowSemiCondensed-SemiBold.woff": "26debd7d1fc640f25209c2a9c20e79b361fb39e0e9c462fe48ad701beaed6f86",
     "assets/fonts/ZenKakuGothicNew-Black.woff": "1ea85cb3aa5029a573306039defe8bb2b1582269faf8be5886def89b5062f149",
@@ -65,9 +65,9 @@
     "js/home.js": "a3ea152e9730bcdcdc8addbc2a1f9433e2710fddb351f2493468dc1e4940589d",
     "js/lib/meshopt.js": "3416702920bf3276118225af0e0971181a0846697c80935d5de1c8b39e59f216",
     "js/lib/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "js/main.js": "0de1759d3e61b3b18228072495e79a39901ddeb9de39bee749dd4df81b7875c1",
+    "js/main.js": "52924f3bbd1f59e22940df79baded130b1925169b63ef9a96d8ceee453d65664",
     "js/messages.js": "8104a5d2a7bf3f454642c4a360341e55a7a7184bebd1fa5fd0bbd341d64de12e",
-    "js/quality.js": "c3de96c5bdc0c7461d059f274abdf5c82952a406ff81e522967ac392b20cb639",
+    "js/quality.js": "946f7f59cedb7edb60e380748f4cfc3e80252b292e9b517895c5f0ae82e475bd",
     "js/scene/air.js": "8d696e4333e565a1398891c3012006b34463f892ead2162d2d23d494735e0364",
     "js/scene/gfx.js": "6adc84fe9a21c18e4e0f7f8c9a493f1a4e5763c69b1db93eaae3fdf0a1d4537c",
     "js/scene/ground.js": "f9a7559eb2e163fa747b81ab6091c36f5937aa2e7d80fdad34c68abf0b0b9d1c",
