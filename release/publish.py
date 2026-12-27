@@ -71,10 +71,18 @@ def before_render(key,raw):
  restored=PREVIOUS_GAME[key][1]
  return parts[0]+b''.join(((OLD if i in restored else SITE)+'/').encode()+tail for i,tail in enumerate(parts[1:]))
 
+def unique_manifest_pairs(pairs):
+ result={}
+ for key,value in pairs:
+  if key in result:
+   raise ValueError('duplicate manifest key')
+  result[key]=value
+ return result
+
 def readlist():
  manifest={}
  for part in sorted(HERE.glob('files-*.json')):
-  batch=json.loads(part.read_text())
+  batch=json.loads(part.read_text(), object_pairs_hook=unique_manifest_pairs)
   assert not manifest.keys() & batch.keys()
   manifest.update(batch)
  for key,value in manifest.items():
