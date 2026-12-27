@@ -267,11 +267,11 @@ def sortie_manifest():
     return SORTIE_REV, {**files, **SORTIE_FILES}
 
 
-# PR #19. The title artwork, score pages and shared start counter keep their existing pins.
-MUSTER_REV = '564279d1f1794f04a71059bcbad3bb420f0580ce'
+# PR #19 and #20. The title artwork, score pages and shared start counter keep their existing pins.
+MUSTER_REV = 'e3ce1246461456eca5e42fd6ad5f93698e6a5212'
 MUSTER_FILES = {
-    'index.html': '1604c45d2897fc056e63d4f4dbaf6b0a7a268c7b42c5395e518142c2890f5261',
-    'src/app.mjs': '2063376a6f82e5e6fba246aa71452f9dc2c646e9e4fea87ba0afceb97fec9272',
+    'index.html': 'df1bc179b5ec3427cade8532582686c0d5fe0eeada876807bbea6dae13fc8eb5',
+    'src/app.mjs': '7f40cb778675cfc543869eedde83072049ffba86f3ac4b782dfee47655795f86',
     'src/audio/sound.mjs': 'a1324de97b5df11ef5c11aea100a8ed4643d3fea813128fcaf6e34f255f72823',
     'src/core/checkpoint.mjs': 'aa7791768c59e7f9a32e639213baefa84eb9e8b8f6214c024d7ffaf80734ff76',
     'src/core/defeat.mjs': 'f2e5b8c919d80fb219c20e1ad982196e2b394f090567766717309fdbe193051d',
@@ -303,6 +303,7 @@ MUSTER_MODULES = {
 }
 MUSTER_VERSIONS = {
     **dict.fromkeys(MUSTER_MODULES, 'field3'),
+    'src/app.mjs': 'guides1',
     IMAGE: 'title1',
     'src/i18n/share.mjs': 'direct1',
 }

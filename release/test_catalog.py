@@ -661,6 +661,7 @@ class RunningFarmer(TestCase):
         self.assertEqual(len(k.MUSTER_FILES), 21)
         self.assertEqual(len(k.MUSTER_VERSIONS), 22)
         self.assertEqual(k.MUSTER_VERSIONS[k.IMAGE], 'title1')
+        self.assertEqual(k.MUSTER_VERSIONS['src/app.mjs'], 'guides1')
         for key in k.MUSTER_FILES:
             with self.subTest(key=key):
                 pins = {k.PREFIX + name: value for name, value in after.items()}
