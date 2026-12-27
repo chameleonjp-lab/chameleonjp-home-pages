@@ -267,25 +267,25 @@ def sortie_manifest():
     return SORTIE_REV, {**files, **SORTIE_FILES}
 
 
-# PR #19 and #20. The title artwork, score pages and shared start counter keep their existing pins.
-MUSTER_REV = 'e3ce1246461456eca5e42fd6ad5f93698e6a5212'
+# PRs #19 through #21. The title artwork, score pages and shared start counter keep their existing pins.
+MUSTER_REV = '40639c15e4b658fc43c929ced57c64d81b847283'
 MUSTER_FILES = {
-    'index.html': 'df1bc179b5ec3427cade8532582686c0d5fe0eeada876807bbea6dae13fc8eb5',
-    'src/app.mjs': '7f40cb778675cfc543869eedde83072049ffba86f3ac4b782dfee47655795f86',
+    'index.html': '15003e6f2b5ab05553e2b54036f1638b0a4befc276bc77b03d459170b8a140e3',
+    'src/app.mjs': '21ae172b0b50f0f0e1a59ae2833a4221704295a7efbe3bbbea7230f9f9c677fa',
     'src/audio/sound.mjs': 'a1324de97b5df11ef5c11aea100a8ed4643d3fea813128fcaf6e34f255f72823',
     'src/core/checkpoint.mjs': 'aa7791768c59e7f9a32e639213baefa84eb9e8b8f6214c024d7ffaf80734ff76',
     'src/core/defeat.mjs': 'f2e5b8c919d80fb219c20e1ad982196e2b394f090567766717309fdbe193051d',
     'src/core/entry.mjs': 'c979d839c3c8d4484b12940dc27d787180caba291f334a441c2417703f6460fa',
-    'src/core/frames.mjs': '6e62aa66efa0d16a698cd56ca9036549b4621318ac37efde08d60e5aef3a11a3',
+    'src/core/frames.mjs': '15c461bb52efb175205dcc137b5687023b7055388b3b92cd27c04432ac0c5ca6',
     'src/core/sim.mjs': '41969f00abd4a41b6fc2d4d95dfe1337ac2f0b2d7baab470c4f207f560ba2f73',
-    'src/i18n/sortie.mjs': '5ef58b8cdce375834def21bbabaa18dc3a2c348c363eb2c9ca0c9a1aabb9a118',
-    'src/models/warrior.mjs': '17e3839a90ca343c59294c23de128582ea32bdba0d179fb3bc4473a612324817',
-    'src/render/barrage.mjs': 'b69739e4446e56d6f187840b773e58567ca616085f2be81de9936678e8f206ab',
+    'src/i18n/sortie.mjs': 'e7bba9a51c4f43196daee4b4798be43a9229a574662e1a359697223cfa571ec5',
+    'src/models/warrior.mjs': '1f8487ba36d5ab4901d62ff657a90793288d939ef017a669277576b4f659df89',
+    'src/render/barrage.mjs': 'db836d9c45c05030caa1a38392bce7c531e99eace85f66866addd6ca19e548ea',
     'src/render/culling.mjs': '570a851a487896c8cbdd4b55104d390e5a377a6598a34485eee329f91b77d65c',
-    'src/render/land.mjs': '472d49409a11f619f2210f7846a7257aeffbd753359376fc40f7e7d27f16b32c',
-    'src/render/lighting.mjs': 'a9e470965bdb20be62c0ae9ddb1df10e27365b9c31b03b4daa161f6b15d3dda2',
-    'src/render/opening.mjs': '567abe393a346d8f3fa45ecf1c5c7d51c982554256e62e09c5a8fc6e582ea0dd',
-    'src/render/paint.mjs': '235dc1d0a8a04b65c0daeb1330138ba5e9d8b69f58e165c7103270a76c553c9d',
+    'src/render/land.mjs': '56565fbbaa5daf6a43d1f8dc5fcf6e730c532c8a88325c17bf4ae56541f3a4e0',
+    'src/render/lighting.mjs': 'e1ddbb02fa43efb3274ef314fd25e4b3b7695b53088e917140f76e79a34caaf4',
+    'src/render/opening.mjs': '8a2bc278e0e3f0980e4ee871a4bfedca1e0ec3d9ed067ce2bb3975b65f58e143',
+    'src/render/paint.mjs': '35a54205e4c6d3e23060c7aaf6a1c270565ac6933b0e54655d238d89bffc0301',
     'src/render/ranges.mjs': '21ea1a2e42e435ce0afdfbe4c78f5ddd337322aa11cbd130547c65e1082ea0e6',
     'src/ui/ending.mjs': 'f657debe1d80a42809c428e3bb734b6a03349f8fde8fb71dff59a28a4173511e',
     'src/ui/share.mjs': '59fa46782e1c68ca21acfd9879e3d00ac024cb6904251857ab5699e9d97fee25',
@@ -303,7 +303,15 @@ MUSTER_MODULES = {
 }
 MUSTER_VERSIONS = {
     **dict.fromkeys(MUSTER_MODULES, 'field3'),
-    'src/app.mjs': 'guides1',
+    'src/app.mjs': 'field4',
+    'src/core/frames.mjs': 'field4',
+    'src/i18n/sortie.mjs': 'field4',
+    'src/models/warrior.mjs': 'field4',
+    'src/render/barrage.mjs': 'field4',
+    'src/render/land.mjs': 'field4',
+    'src/render/lighting.mjs': 'field4',
+    'src/render/opening.mjs': 'field4',
+    'src/render/paint.mjs': 'field4',
     IMAGE: 'title1',
     'src/i18n/share.mjs': 'direct1',
 }
