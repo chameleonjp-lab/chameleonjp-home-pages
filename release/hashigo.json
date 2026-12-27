@@ -1,5 +1,5 @@
 {
-  "commit": "b9e7595b6af377d720f98a01e90e34fdd3865b96",
+  "commit": "fa2e667d12fb383f698a071cc70e4e13f337127a",
   "files": {
     "assets/fonts/BarlowSemiCondensed-SemiBold.woff": "26debd7d1fc640f25209c2a9c20e79b361fb39e0e9c462fe48ad701beaed6f86",
     "assets/fonts/ZenKakuGothicNew-Black.woff": "1ea85cb3aa5029a573306039defe8bb2b1582269faf8be5886def89b5062f149",
@@ -48,7 +48,7 @@
     "assets/textures/scenery/tree_b_a.webp": "f046a7ac0fcffbf7e38598af294c096dfbac5369462ac69146781ff46f74c15d",
     "assets/textures/scenery/tree_b_n.webp": "c68411da6218b152e40c49ca0a2703b3cb43e18108ad366a7845393df45331ab",
     "assets/textures/scenery/tree_b_s.webp": "b95d980bb68e44dc6b9b1466ec93d519198335792b2a70914d46cb4485b7188e",
-    "css/style.css": "5085626eb8a95d80ca73f27fdeafdea3be54d0ae8e8bfc973304cc10c3527e85",
+    "css/style.css": "b53f3f64612d8ef8a9faaecf44c3aaae2ed8344ce09c78eab8489584e2d73f94",
     "index.html": "b9e6637ad4330dc81e9c36067fa83ff1685ecfa7ae827f6558aa69c8ebb6089a",
     "js/audio/breath.js": "f4e68bcdbdf47433fffcb2d01f9b740635413c67fadf0e07fffb574c9720f883",
     "js/audio/sound.js": "9ab986a47e27a4e910056958a54cf9238af77e0cdbb42711d8f3f24f4eb1ea69",
@@ -57,7 +57,7 @@
     "js/character/cloth.js": "764cbaa77f8d711af5faebe49e4fb13d428104676c01646bc7e3f35ba88f2625",
     "js/character/fingers.js": "8179b0198ee5f431d8290fb3f78b95defd4500ed1c6f7315d2ca5762ccbeddda",
     "js/core/models.js": "98eaf640dbb68ef522a3c24accaaa6a7d3e65bc225b7335412ed1da3c4b3b2a2",
-    "js/core/physics.js": "36cece97acd19bc20f43c49db4305b489d69f8224856879b3e4b1a7b7f92969e",
+    "js/core/physics.js": "4535bb47830b3c3baba722308291d8f3512aa2b0e2b00b6ea71cefcd776cb4dd",
     "js/data/bodydata.js": "27df934a9f763f7e688783cb73ec4e590796050418d873196bdb9c32216c7959",
     "js/data/crewdata.js": "78709fe3868b18ef0b8d53cf15d069ca96b472c2ce1f5aa7a90d9e1bd8cd4eeb",
     "js/data/hidata.js": "44211632fe55f38a7225db9ef77cd95d561a8a87fa191e9a87423a1c2c8c0677",
@@ -65,7 +65,7 @@
     "js/home.js": "a3ea152e9730bcdcdc8addbc2a1f9433e2710fddb351f2493468dc1e4940589d",
     "js/lib/meshopt.js": "3416702920bf3276118225af0e0971181a0846697c80935d5de1c8b39e59f216",
     "js/lib/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-    "js/main.js": "b13b44013dd4592d12dcb5d27ca49f943b1445d763cd64106bfc2de0b9fbd205",
+    "js/main.js": "0de1759d3e61b3b18228072495e79a39901ddeb9de39bee749dd4df81b7875c1",
     "js/messages.js": "8104a5d2a7bf3f454642c4a360341e55a7a7184bebd1fa5fd0bbd341d64de12e",
     "js/quality.js": "c3de96c5bdc0c7461d059f274abdf5c82952a406ff81e522967ac392b20cb639",
     "js/scene/air.js": "8d696e4333e565a1398891c3012006b34463f892ead2162d2d23d494735e0364",
