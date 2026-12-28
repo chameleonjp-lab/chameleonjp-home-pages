@@ -1432,7 +1432,7 @@ class Sruatnec(TestCase):
         import sruatnec as race
         rev, files = race.manifest()
         self.assertEqual(race.SITE, 'https://chameleonjp.com/sruatnec/')
-        self.assertEqual(len(files), 116)
+        self.assertEqual(len(files), 119)
         self.assertEqual(len([k for k in files if k.endswith('.glb')]), 4)
         self.assertEqual(len([k for k in files if k.endswith('.wav')]), 27)
         self.assertEqual(len([k for k in files if k.endswith('.mp3')]), 29)

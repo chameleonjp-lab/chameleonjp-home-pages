@@ -27,6 +27,7 @@ for folder, modules in {
     'actors': 'actor motion celebrate steps lament',
     'audio': 'sound',
     'story': 'tale pictures puppet figures frieze',
+    'mini': 'run picture play',
     'render': 'kernels runner-worker software fast clock ease',
     'world': 'arena obstacles clip circuit carrots life mood scenery sky sparks stands surface',
 }.items():
