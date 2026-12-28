@@ -17,7 +17,7 @@ MAX_FILE = 10 * 1024 * 1024  # The full centaur is 8,702,212 bytes.
 REQUIRED = {
     'index.html', 'css/race.css', 'js/main.js', 'js/navigation.js', 'js/touch.js', 'js/ui.js',
     'assets/images/mark.svg', 'assets/images/olympia.png', 'assets/images/share.jpg',
-    'assets/models/race-order.bin', 'js/render/pixels.wasm', 'vendor/three/LICENSE',
+    'assets/models/race-order.bin', 'assets/models/race-far.bin', 'js/render/pixels.wasm', 'vendor/three/LICENSE',
     'vendor/three/BufferGeometryUtils.js', 'vendor/three/GLTFLoader.js',
     'vendor/three/three.core.min.js', 'vendor/three/three.module.min.js',
 }
@@ -33,7 +33,7 @@ for folder, modules in {
     REQUIRED.update(f'js/{folder}/{m}.js' for m in modules.split())
 REQUIRED.update(f'assets/sounds/{sound}.wav' for sound in (
     'step1 step2 step3 step4 land splash swing butt shove fall snort1 snort2 squeal grunt yelp '
-    'nicker neigh crunch kick gear clunk magic fizzle pant lament sob lyre drum').split())
+    'nicker neigh crunch kick gear clunk magic pant lament sob lyre drum').split())
 REQUIRED.update(f'assets/sounds/{sound}.mp3' for sound in (
     'crowd cheer hooray groan laugh huh hush song race victory dirge '
     'king2 king3 king6 rule promise why home free').split())
