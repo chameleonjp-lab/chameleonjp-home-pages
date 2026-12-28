@@ -15,7 +15,7 @@ PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 MAX_FILE = 10 * 1024 * 1024  # The full centaur is 8,702,212 bytes.
 REQUIRED = {
-    'index.html', 'css/race.css', 'js/main.js', 'js/navigation.js', 'js/ui.js',
+    'index.html', 'css/race.css', 'js/main.js', 'js/navigation.js', 'js/touch.js', 'js/ui.js',
     'assets/images/mark.svg', 'assets/images/olympia.png', 'assets/images/share.jpg',
     'assets/models/race-order.bin', 'js/render/pixels.wasm', 'vendor/three/LICENSE',
     'vendor/three/BufferGeometryUtils.js', 'vendor/three/GLTFLoader.js',
@@ -23,12 +23,17 @@ REQUIRED = {
 }
 REQUIRED.update(f'assets/models/{model}.glb' for model in ('Ruatnec', 'Horse', 'Human', 'Centaur'))
 for folder, modules in {
-    'race': 'race meet strategy pace diagnostic crossing clearance forehead',
-    'actors': 'actor motion celebrate steps',
+    'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots',
+    'actors': 'actor motion celebrate steps lament',
+    'audio': 'sound',
+    'story': 'tale pictures puppet figures',
     'render': 'kernels runner-worker software fast clock',
-    'world': 'arena obstacles clip circuit',
+    'world': 'arena obstacles clip circuit carrots life mood scenery sparks stands surface',
 }.items():
     REQUIRED.update(f'js/{folder}/{m}.js' for m in modules.split())
+REQUIRED.update(f'assets/sounds/{sound}.wav' for sound in (
+    'step1 step2 step3 step4 land splash butt shove fall neigh cheer groan gear clunk crowd '
+    'crunch kick fizzle lament sob dirge lyre drum magic').split())
 
 
 def unique(pairs):
