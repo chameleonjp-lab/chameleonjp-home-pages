@@ -1375,7 +1375,7 @@ class NailStudio(TestCase):
         pins = {key: sha256(key.encode()).hexdigest() for key in files}
         for error in ('missing', 'changed', 'extra', 'missing-set', 'changed-thumb', 'extra-set', None):
             buf = BytesIO()
-            prefix = f'nail_art-{rev}/'
+            prefix = f'{nails.REPO}-{rev}/'
             with ZipFile(buf, 'w') as z:
                 z.writestr(prefix + 'src/dev.js', 'never served')
                 for key in files:
