@@ -26,14 +26,18 @@ for folder, modules in {
     'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots',
     'actors': 'actor motion celebrate steps lament',
     'audio': 'sound',
-    'story': 'tale pictures puppet figures',
+    'story': 'tale pictures puppet figures frieze',
     'render': 'kernels runner-worker software fast clock',
     'world': 'arena obstacles clip circuit carrots life mood scenery sparks stands surface',
 }.items():
     REQUIRED.update(f'js/{folder}/{m}.js' for m in modules.split())
 REQUIRED.update(f'assets/sounds/{sound}.wav' for sound in (
-    'step1 step2 step3 step4 land splash butt shove fall neigh cheer groan gear clunk crowd '
-    'crunch kick fizzle lament sob dirge lyre drum magic').split())
+    'step1 step2 step3 step4 land splash swing butt shove fall snort1 snort2 squeal grunt yelp '
+    'nicker neigh crunch kick gear clunk magic fizzle pant lament sob lyre drum').split())
+REQUIRED.update(f'assets/sounds/{sound}.mp3' for sound in (
+    'crowd cheer hooray groan laugh huh hush song race victory dirge '
+    'king2 king3 king6 rule promise why home free').split())
+REQUIRED.update(f'assets/sounds/tale{page}.mp3' for page in range(1, 12))
 
 
 def unique(pairs):
