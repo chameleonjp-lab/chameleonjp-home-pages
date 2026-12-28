@@ -1,5 +1,5 @@
 {
-  "commit": "463a98a607bee90dcfc175babd5a6d3e9bee671e",
+  "commit": "c6de799d7885c1c0afa997f9307efb2bbb78f345",
   "files": {
     "L.json": "540dac60276a9672e75e5d38a68532665c6fc29d531e6937322f680f8a92873f",
     "R.json": "c30577974c5fb94cab3bdd54a3e2284fffcad1a6e1b63b9b78a6f02ca941d693",
@@ -32,7 +32,7 @@
     "sets/tweed.webp": "70e5976549a144ba1d011507403ecaa7aa4132490a6d8796d98c97c63b45558c",
     "sets/winter-small.webp": "98465dde30479375cf4e51b09147f16b4fff89197df1517329586ada07ae4716",
     "sets/winter.webp": "1ef2e3d6e8febc6c5acdebb2c8226b2682d95f81f735064463ba4dd1b8c97560",
-    "studio.js": "fbb715fecee634d17c2a3b50395a62890a1373dec4b455fefd119670e1ac774b",
+    "studio.js": "48b91c34cd3d30a53c7a8ffd32cfbae5df09b2ab68e580b21fa86b4ced2ac84c",
     "style.css": "6d756a36692c14e1359cb5589fe05b9131c0a19f013d1974e71930c7344d2ecd",
     "technique.mp4": "23ead828e2bbbcb9ec917ff020c45ffe61f570aa72b1062a278cb9b213bba54d",
     "technique.webp": "a7d317d95fa2cf959388b5779076b6d445ce4f2da147740b38064f131ac113db"
