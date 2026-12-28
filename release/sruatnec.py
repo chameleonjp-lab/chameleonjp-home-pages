@@ -27,8 +27,8 @@ for folder, modules in {
     'actors': 'actor motion celebrate steps lament',
     'audio': 'sound',
     'story': 'tale pictures puppet figures frieze',
-    'render': 'kernels runner-worker software fast clock',
-    'world': 'arena obstacles clip circuit carrots life mood scenery sparks stands surface',
+    'render': 'kernels runner-worker software fast clock ease',
+    'world': 'arena obstacles clip circuit carrots life mood scenery sky sparks stands surface',
 }.items():
     REQUIRED.update(f'js/{folder}/{m}.js' for m in modules.split())
 REQUIRED.update(f'assets/sounds/{sound}.wav' for sound in (
@@ -36,7 +36,7 @@ REQUIRED.update(f'assets/sounds/{sound}.wav' for sound in (
     'nicker neigh crunch kick gear clunk magic pant lament sob lyre drum').split())
 REQUIRED.update(f'assets/sounds/{sound}.mp3' for sound in (
     'crowd cheer hooray groan laugh huh hush song race victory dirge '
-    'king2 king3 king6 rule promise why home free').split())
+    'king2 king3 king6 promise why home free').split())
 REQUIRED.update(f'assets/sounds/tale{page}.mp3' for page in range(1, 12))
 
 
