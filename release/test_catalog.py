@@ -1432,8 +1432,9 @@ class Sruatnec(TestCase):
         import sruatnec as race
         rev, files = race.manifest()
         self.assertEqual(race.SITE, 'https://chameleonjp.com/sruatnec/')
-        self.assertEqual(len(files), 40)
+        self.assertEqual(len(files), 80)
         self.assertEqual(len([k for k in files if k.endswith('.glb')]), 4)
+        self.assertEqual(len([k for k in files if k.endswith('.wav')]), 24)
         self.assertGreater(race.MAX_FILE, 8702212)
         self.assertRaises(ValueError, race.unique, [('x', 1), ('x', 2)])
         keep = {'index.html': 'home', 'sruatnec_other/index.html': 'other'}
