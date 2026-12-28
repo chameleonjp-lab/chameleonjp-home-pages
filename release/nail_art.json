@@ -1,5 +1,5 @@
 {
-  "commit": "c6de799d7885c1c0afa997f9307efb2bbb78f345",
+  "commit": "dfc69a42c5504cb4740e35e60b2f8a713a872174",
   "files": {
     "L.json": "540dac60276a9672e75e5d38a68532665c6fc29d531e6937322f680f8a92873f",
     "R.json": "c30577974c5fb94cab3bdd54a3e2284fffcad1a6e1b63b9b78a6f02ca941d693",
@@ -7,12 +7,12 @@
     "Salon_R.glb": "8117c9e9470a539cf3b0bf520f9af68ed8598d5333a24f9d41da44ee76fb7ceb",
     "THREE-LICENSE.txt": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
     "arts.webp": "9c99d1c1b0ec4ff7c99b7bffa400b90ffe76b4071f46ff21df48b29383536616",
-    "book.json": "66d2fe1273fc91f8a75226fc1496ad1dac6ed9c87e5a5da5c1ed68e8ed3b47a8",
+    "book.json": "ea323964a63991de321ef1a4ad9118e037dda44a8762184f25455c2d22c0b61c",
     "film-controls.css": "c9e95c792f37805e9f3ef802012c5f7bc232520d0b1d71f826fe2afd960b5ccd",
-    "guide.mp4": "4ae9726c6314586e250b4b881a632af5aaa4d48804135750f875edb787219a01",
+    "guide.mp4": "514f116a8ed82ea38ec2495ecdab3017720221d0e5c1fd01d7d60cfae9dddd9d",
     "guide.webp": "35ec8f539ebcedb71b77bbf1091bd4366bf664924887032b78348522e58d390b",
-    "index.html": "3f70ffab4009f55b7946d9c71d580172b23e244f3fd371d44f32b2a38dbae32a",
-    "plan.html": "4a045fac01943dd0797f7433d1799ddef065bb25fad59d37c88015ade69d1a3a",
+    "index.html": "0c505537c2671333769dc593663b46638540ce98532a5382f9ba2f3f5106324d",
+    "plan.html": "e5f91f5176aed6b880740df89e3103a1a6ad5c5289a262bdaedbceb40ad879b7",
     "samples.webp": "71e2f1685a4b677aba9c70c45c659381ab8cd4bbd23f1496556f751e71259d75",
     "sets/argyle-small.webp": "a5e5d8d613d6ca5b9ebd64893eb61f3fd0abfbdbc997394ebec7914b66b4b53a",
     "sets/argyle.webp": "03015a50d7a7ce8443ddf5545f459dc4163304a3914570514b953509eba94de1",
@@ -32,9 +32,9 @@
     "sets/tweed.webp": "70e5976549a144ba1d011507403ecaa7aa4132490a6d8796d98c97c63b45558c",
     "sets/winter-small.webp": "98465dde30479375cf4e51b09147f16b4fff89197df1517329586ada07ae4716",
     "sets/winter.webp": "1ef2e3d6e8febc6c5acdebb2c8226b2682d95f81f735064463ba4dd1b8c97560",
-    "studio.js": "48b91c34cd3d30a53c7a8ffd32cfbae5df09b2ab68e580b21fa86b4ced2ac84c",
+    "studio.js": "bb66a5dfca2083109066c5576586b5349f90ae9bca5171ad34ab946dc81f5b3a",
     "style.css": "6d756a36692c14e1359cb5589fe05b9131c0a19f013d1974e71930c7344d2ecd",
-    "technique.mp4": "23ead828e2bbbcb9ec917ff020c45ffe61f570aa72b1062a278cb9b213bba54d",
+    "technique.mp4": "2bc2c3450d9f29da98cea6b290005ef355bc561d1e843bfc241ffda30d1c4ebf",
     "technique.webp": "a7d317d95fa2cf959388b5779076b6d445ce4f2da147740b38064f131ac113db"
   }
 }
