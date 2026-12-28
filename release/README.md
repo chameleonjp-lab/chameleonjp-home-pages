@@ -107,8 +107,8 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 配信前に `python3 -B release/test_catalog.py NailStudio` で一覧の過不足、内容の不一致、公開後の照合処理を検査します。全ファイルが一致した場合だけ配信対象に加えます。公開後は GitHub Pages の「Verify Head Spinner release」で入口と全35ファイルを再照合します。作品側の Pages、実験場への掲載、集計は設定しません。
 
-## スロウケンタの公開
+## スロウタンケの公開
 
-[スロウケンタ](https://chameleonjp.com/sruatnec/) は[ゲーム本体](https://github.com/chameleonjp-lab/sruatnec)の main にマージした版から、dist 内の116ファイルだけを配信します。エディターや開発用のツールは配信しません。更新時はマージ後のコミットとファイルごとの SHA-256 を `release/sruatnec.json` に記載し、ファイルの構成を変えたときは `release/sruatnec.py` の一覧を合わせます。
+[スロウタンケ](https://chameleonjp.com/sruatnec/) は[ゲーム本体](https://github.com/chameleonjp-lab/sruatnec)の main にマージした版から、dist 内の119ファイルだけを配信します。エディターや開発用のツールは配信しません。更新時はマージ後のコミットとファイルごとの SHA-256 を `release/sruatnec.json` に記載し、ファイルの構成を変えたときは `release/sruatnec.py` の一覧を合わせます。
 
-`python3 -B release/test_catalog.py Sruatnec` で配信範囲と照合処理を確認します。gh-pages への反映後は GitHub Pages の検証で、入口と116ファイルすべてを新ドメインから読み直します。
+`python3 -B release/test_catalog.py Sruatnec` で配信範囲と照合処理を確認します。gh-pages への反映後は GitHub Pages の検証で、入口と119ファイルすべてを新ドメインから読み直します。

@@ -11,6 +11,7 @@ import time
 from zipfile import ZipFile
 
 NAME = 'nail_art'
+REPO = 'my_nail_is'  # Renamed on GitHub; the public path stays /nail_art/.
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 DESIGNS = ('winter', 'plaid', 'silk', 'tweed', 'dot', 'glass', 'flower', 'argyle', 'navy')
@@ -35,14 +36,14 @@ def download(rev):
     return subprocess.check_output([
         'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
         '--max-filesize', '25000000', '--max-time', '60',
-        f'https://codeload.github.com/chameleonjp-lab/{NAME}/zip/{rev}'
+        f'https://codeload.github.com/chameleonjp-lab/{REPO}/zip/{rev}'
     ], timeout=200)
 
 
 def install(root, fetch=download):
     rev, files = manifest()
     data = {}
-    source = f'{NAME}-{rev}/dist/'
+    source = f'{REPO}-{rev}/dist/'
     with ZipFile(BytesIO(fetch(rev))) as archive:
         for entry in archive.infolist():
             if not entry.filename.startswith(source) or entry.is_dir():

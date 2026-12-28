@@ -1375,7 +1375,7 @@ class NailStudio(TestCase):
         pins = {key: sha256(key.encode()).hexdigest() for key in files}
         for error in ('missing', 'changed', 'extra', 'missing-set', 'changed-thumb', 'extra-set', None):
             buf = BytesIO()
-            prefix = f'nail_art-{rev}/'
+            prefix = f'{nails.REPO}-{rev}/'
             with ZipFile(buf, 'w') as z:
                 z.writestr(prefix + 'src/dev.js', 'never served')
                 for key in files:
@@ -1432,7 +1432,7 @@ class Sruatnec(TestCase):
         import sruatnec as race
         rev, files = race.manifest()
         self.assertEqual(race.SITE, 'https://chameleonjp.com/sruatnec/')
-        self.assertEqual(len(files), 116)
+        self.assertEqual(len(files), 119)
         self.assertEqual(len([k for k in files if k.endswith('.glb')]), 4)
         self.assertEqual(len([k for k in files if k.endswith('.wav')]), 27)
         self.assertEqual(len([k for k in files if k.endswith('.mp3')]), 29)
