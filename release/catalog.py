@@ -17,6 +17,7 @@ import irregular
 import santa
 import nail_art
 import sruatnec
+import ohmygod
 import korenanda
 import hashigo
 from head_spinner import REQUIRED, REV, PATH, verified_head
@@ -41,7 +42,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False):
+def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False):
     def fail(error):
         raise error
 
@@ -67,6 +68,8 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if voices:
+        ohmygod.check_additions(outside)
     if race:
         sruatnec.check_additions(outside)
     if ladder:
@@ -216,6 +219,7 @@ def stage_games(root):
     korenanda.install(root)
     hashigo.install(root)
     sruatnec.install(root)
+    ohmygod.install(root)
 
 
 if __name__ == '__main__':
@@ -241,7 +245,7 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True)
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
     # Rehearse the exact final transforms and exporter with synthetic scores
