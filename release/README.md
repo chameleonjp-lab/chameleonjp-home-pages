@@ -109,6 +109,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## スロウタンケの公開
 
-[スロウタンケ](https://chameleonjp.com/sruatnec/) は[ゲーム本体](https://github.com/chameleonjp-lab/sruatnec)の main にマージした版から、dist 内の119ファイルだけを配信します。エディターや開発用のツールは配信しません。更新時はマージ後のコミットとファイルごとの SHA-256 を `release/sruatnec.json` に記載し、ファイルの構成を変えたときは `release/sruatnec.py` の一覧を合わせます。
+[スロウタンケ](https://chameleonjp.com/sruatnec/) は[ゲーム本体](https://github.com/chameleonjp-lab/sruatnec)の main にマージした版から、dist 内の125ファイルだけを配信します。エディターや開発用のツールは配信しません。更新時はマージ後のコミットとファイルごとの SHA-256 を `release/sruatnec.json` に記載し、ファイルの構成を変えたときは `release/sruatnec.py` の一覧を合わせます。
 
-`python3 -B release/test_catalog.py Sruatnec` で配信範囲と照合処理を確認します。gh-pages への反映後は GitHub Pages の検証で、入口と119ファイルすべてを新ドメインから読み直します。
+`python3 -B release/test_catalog.py Sruatnec` で配信範囲と照合処理を確認します。gh-pages への反映後は GitHub Pages の検証で、入口と125ファイルすべてを新ドメインから読み直します。

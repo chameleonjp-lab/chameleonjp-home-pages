@@ -13,7 +13,7 @@ from zipfile import ZipFile
 NAME = 'sruatnec'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
-MAX_FILE = 10 * 1024 * 1024  # The full centaur is 8,702,212 bytes.
+MAX_FILE = 10 * 1024 * 1024  # The full centaur is 9,648,612 bytes.
 REQUIRED = {
     'index.html', 'css/race.css', 'js/main.js', 'js/navigation.js', 'js/touch.js', 'js/ui.js',
     'assets/images/mark.svg', 'assets/images/olympia.png', 'assets/images/share.jpg',
@@ -21,10 +21,10 @@ REQUIRED = {
     'vendor/three/BufferGeometryUtils.js', 'vendor/three/GLTFLoader.js',
     'vendor/three/three.core.min.js', 'vendor/three/three.module.min.js',
 }
-REQUIRED.update(f'assets/models/{model}.glb' for model in ('Ruatnec', 'Horse', 'Human', 'Centaur'))
+REQUIRED.update(f'assets/models/{model}.glb' for model in ('Ruatnec', 'Horse', 'Human', 'Centaur', 'King', 'Wizard'))
 for folder, modules in {
-    'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots',
-    'actors': 'actor motion celebrate steps lament',
+    'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots backstage',
+    'actors': 'actor motion celebrate steps lament palace atelier staff',
     'audio': 'sound',
     'story': 'tale pictures puppet figures frieze',
     'mini': 'run picture play',
