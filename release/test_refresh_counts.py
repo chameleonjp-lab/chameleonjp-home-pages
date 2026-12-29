@@ -40,7 +40,7 @@ class Refresh(TestCase):
         self.assertEqual(projected["summary"]["total_plays"],d["summary"]["total_plays"])
 
     def test_new_games_start_at_zero_then_require_period_and_cannot_disappear(self):
-        for slug in ('usagi_no_hoshihiroi', 'irregular', 'santa_-flyingdisc', 'korenanda', '100m_hashigo'):
+        for slug in ('usagi_no_hoshihiroi', 'irregular', 'santa_-flyingdisc', 'korenanda', '100m_hashigo', 'sruatnec'):
             with self.subTest(slug=slug):
                 self.check_new_counter(slug)
 
@@ -141,7 +141,8 @@ class CanonicalRelease(TestCase):
         old = PAST["games"]
         new = site.public_games(old)
         self.assertEqual(site.public_games(new), new)
-        self.assertEqual(len(site.routes()), 69)
+        self.assertEqual(len(site.routes()), 70)
+        self.assertEqual(site.routes()["sruatnec"], "https://chameleonjp.com/sruatnec/")
         self.assertEqual(site.routes()["100m_hashigo"], "https://chameleonjp.com/100m_hashigo/")
         self.assertEqual(site.routes()["korenanda"], "https://chameleonjp.com/korenanda/")
         self.assertEqual(set(site.routes().values()), {site.SITE + "/" + name + "/" for name in site.GAMES})

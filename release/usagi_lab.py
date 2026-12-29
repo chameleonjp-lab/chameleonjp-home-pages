@@ -15,6 +15,7 @@ import irregular_lab
 import santa_lab
 import korenanda_lab
 import hashigo_lab
+import sruatnec_lab
 
 SENDER = kubitori_counts.SENDER
 SENDER_HASH = 'adcb85af67f9a413fe1f450e5c341b55ae9615b7f6d01c0023df1766a4518425'
@@ -202,7 +203,7 @@ def validate_base(key, body):
 
 def original(key, body):
     if key == GUIDE:
-        body = santa_lab.original_guide(korenanda_lab.original_guide(hashigo_lab.original_guide(body)))
+        body = santa_lab.original_guide(korenanda_lab.original_guide(hashigo_lab.original_guide(sruatnec_lab.original_guide(body))))
     body = irregular_lab.remove(key, body)
     if usagi.NAME.encode() not in body:
         return body
@@ -233,14 +234,14 @@ def stage(root, *, preview=False):
         updated = irregular_lab.add(key, rewrite(key, data))
         if key == GUIDE:
             updated = korenanda_lab.rewrite(key, santa_lab.rewrite(key, updated))
-            updated = hashigo_lab.rewrite(key, updated)
+            updated = sruatnec_lab.rewrite(key, hashigo_lab.rewrite(key, updated))
         if original(key, updated) != data:
             raise ValueError('Usagi listing is not reversible')
         staged[key] = updated
     if not preview:
         for key, data in staged.items():
             (root / key).write_bytes(data)
-    print('Verified Usagi, Irregular, Santa, Korenanda and 100 m Ladder Lab listings, guide and sender', {k:digest(v) for k,v in staged.items()})
+    print('Verified Usagi, Irregular, Santa, Korenanda, 100 m Ladder and Ruatnec Lab listings, guide and sender', {k:digest(v) for k,v in staged.items()})
 
 
 def verify_live():
@@ -252,9 +253,9 @@ def verify_live():
         time.sleep(pause)
         try:
             data, mime = usagi.public_file('https://chameleonjp.com/' + GUIDE)
-            prior = santa_lab.original_guide(korenanda_lab.original_guide(hashigo_lab.original_guide(data)))
+            prior = santa_lab.original_guide(korenanda_lab.original_guide(hashigo_lab.original_guide(sruatnec_lab.original_guide(data))))
             if (mime == b'text/html' and santa_lab.ENTRY.encode() in data and korenanda_lab.ENTRY.encode() in data
-                    and hashigo_lab.ENTRY.encode() in data
+                    and hashigo_lab.ENTRY.encode() in data and sruatnec_lab.ENTRY.encode() in data
                     and prior != data and irregular_lab.remove(GUIDE, prior) != prior
                     and original(GUIDE, data) != data):
                 pending.clear()
@@ -263,7 +264,7 @@ def verify_live():
         if not pending:
             try:
                 stats = json.loads(read_public(PUBLISHED))['stats']
-                for slug in (usagi.NAME, 'irregular', santa_lab.GAME_ID, korenanda_lab.NAME, hashigo_lab.NAME):
+                for slug in (usagi.NAME, 'irregular', santa_lab.GAME_ID, korenanda_lab.NAME, hashigo_lab.NAME, sruatnec_lab.NAME):
                     row = stats.get(slug, {})
                     if (set(row) != {'total_play_count'} or type(row['total_play_count']) is not int
                             or row['total_play_count'] < 0):
@@ -271,6 +272,6 @@ def verify_live():
                     print('Verified Lab public snapshot', slug, row['total_play_count'], 'plays')
             except (ValueError, OSError, KeyError, TypeError):
                 print('::warning::Lab aggregate unavailable, check the verified counts feed')
-            print('Verified Usagi, Irregular, Santa, Korenanda and 100 m Ladder Lab cards, guide and play sender on chameleonjp.com')
+            print('Verified Usagi, Irregular, Santa, Korenanda, 100 m Ladder and Ruatnec Lab cards, guide and play sender on chameleonjp.com')
             return
-    raise ValueError('Usagi, Irregular, Santa, Korenanda or 100 m Ladder Lab not current: ' + ', '.join(pending))
+    raise ValueError('Usagi, Irregular, Santa, Korenanda, 100 m Ladder or Ruatnec Lab not current: ' + ', '.join(pending))

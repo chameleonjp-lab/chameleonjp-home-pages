@@ -6,6 +6,7 @@ import shutil
 import santa_lab
 import korenanda_lab
 import hashigo_lab
+import sruatnec_lab
 import subprocess
 import tempfile
 from hashlib import sha256
@@ -20,7 +21,7 @@ DIRECTORY = LAB + 'index.html'
 CATALOG = LAB + 'lab-catalog.js'
 SENDER = LAB + 'play-start.js'
 LIQUID = 'liquid_reversi/src/game/play-count.js'
-LAB_REV = 'd49b5a7581c89de4bed472d18cf5f5b70bb59177'
+LAB_REV = 'e2efa8b471e754c40118892b15e2a65a436de95a'
 LIQUID_REV = '53be2df517f918ef6b4d7f4bcaa9eb4a0c776d0c'
 PINS = json.loads((HERE / 'canonical.json').read_bytes())
 
@@ -39,7 +40,7 @@ RENAMED = {
     'Medjedshin_ha_mamotteru': 'medjedshin_ha_mamotteru',
 }
 GAMES = {row[0] for row in json.loads((HERE / 'games.json').read_bytes())}
-GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME, korenanda_lab.NAME, hashigo_lab.NAME})
+GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME, korenanda_lab.NAME, hashigo_lab.NAME, sruatnec_lab.NAME})
 
 
 def digest(data):
@@ -78,6 +79,7 @@ def routes():
     result[santa_lab.GAME_ID] = santa_lab.SITE
     result[korenanda_lab.NAME] = korenanda_lab.SITE
     result[hashigo_lab.NAME] = hashigo_lab.SITE
+    result[sruatnec_lab.NAME] = sruatnec_lab.SITE
     return result
 
 
@@ -136,7 +138,7 @@ def transform(key, body, sources):
         text = canonical_links(text).replace('lab-catalog.js?v=' + PINS['previous'][CATALOG][:12],
                                              'lab-catalog.js?v=' + PINS['published'][CATALOG][:12])
         listed = korenanda_lab.rewrite(key, santa_lab.rewrite(key, text.encode()))
-        text = hashigo_lab.rewrite(key, listed).decode()
+        text = sruatnec_lab.rewrite(key, hashigo_lab.rewrite(key, listed)).decode()
     elif key == LAB + 'ranking.html':
         from render import lab_text
         source = sources[key].decode().replace('</head>', '<meta name="lab-public-statistics" content="1">\n</head>', 1)
@@ -169,7 +171,10 @@ def stage(root, sources):
         raise ValueError('Santa must use the reviewed common sender')
     quiz = (root / korenanda_lab.PREFIX / 'js/app.js').read_text()
     ladder = (root / hashigo_lab.PREFIX / 'js/main.js').read_text()
-    if '/' + SENDER + '?v=' + PINS['published'][SENDER][:12] not in ladder:
+    race = (root / sruatnec_lab.PREFIX / 'js/starts.js').read_text()
+    if '/' + SENDER + '?v=' + PINS['published'][SENDER][:12] not in race:
+        raise ValueError('Ruatnec must use the reviewed common sender')
+    if '/' + SENDER + '?v=513566cb6b75' not in ladder:
         raise ValueError('100 m Ladder must use the reviewed common sender')
     if '/' + SENDER + '?v=7c43f48cf941' not in quiz:
         raise ValueError('Korenanda must use the reviewed common sender')
