@@ -1353,7 +1353,9 @@ class NailStudio(TestCase):
         import nail_art as nails
         _, files = nails.manifest()
         self.assertEqual(nails.SITE, 'https://chameleonjp.com/nail_art/')
-        self.assertEqual(len(files), 35)
+        self.assertEqual(len(files), 60)
+        for i in range(25):
+            self.assertIn(f'tips/{i}.webp', files)
         self.assertIn('film-controls.css', files)
         for name in nails.DESIGNS:
             self.assertIn(f'sets/{name}.webp', files)
@@ -1373,7 +1375,8 @@ class NailStudio(TestCase):
         import nail_art as nails
         rev, files = nails.manifest()
         pins = {key: sha256(key.encode()).hexdigest() for key in files}
-        for error in ('missing', 'changed', 'extra', 'missing-set', 'changed-thumb', 'extra-set', None):
+        for error in ('missing', 'changed', 'extra', 'missing-set', 'changed-thumb', 'extra-set',
+                      'missing-tip', 'changed-tip', 'extra-tip', None):
             buf = BytesIO()
             prefix = f'{nails.REPO}-{rev}/'
             with ZipFile(buf, 'w') as z:
@@ -1383,10 +1386,14 @@ class NailStudio(TestCase):
                         continue
                     if error == 'missing-set' and key == 'sets/glass.webp':
                         continue
-                    changed = error == 'changed' or (error == 'changed-thumb' and key == 'sets/winter-small.webp')
+                    if error == 'missing-tip' and key == 'tips/0.webp':
+                        continue
+                    changed = (error == 'changed-tip' and key == 'tips/23.webp') or error == 'changed' or (error == 'changed-thumb' and key == 'sets/winter-small.webp')
                     z.writestr(prefix + 'dist/' + key, 'wrong' if changed else key)
                 if error == 'extra':
                     z.writestr(prefix + 'dist/../wrong', 'extra')
+                if error == 'extra-tip':
+                    z.writestr(prefix + 'dist/tips/25.webp', 'extra')
                 if error == 'extra-set':
                     z.writestr(prefix + 'dist/sets/other.webp', 'extra')
             with TemporaryDirectory() as tmp, patch.object(nails, 'manifest', return_value=(rev, pins)):
@@ -1419,7 +1426,7 @@ class NailStudio(TestCase):
         with patch.object(nails, 'manifest', return_value=(rev, pins)), patch.object(nails.time, 'sleep'):
             nails.verify_live(fetch)
             for key in ('', 'studio.js', 'Salon_R.glb', 'film-controls.css',
-                        'sets/glass.webp', 'sets/winter-small.webp'):
+                        'sets/glass.webp', 'sets/winter-small.webp', 'tips/24.webp'):
                 def wrong(url):
                     if url == nails.SITE + key:
                         return (key.encode() if key.endswith(('.js', '.css')) else b'old'), b'text/html'

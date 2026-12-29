@@ -20,6 +20,7 @@ REQUIRED = {'index.html', 'style.css', 'studio.js', 'plan.html', 'book.json',
             'arts.webp', 'samples.webp', 'guide.mp4', 'guide.webp',
             'technique.mp4', 'technique.webp', 'film-controls.css'}
 REQUIRED.update(f'sets/{design}{suffix}.webp' for design in DESIGNS for suffix in ('', '-small'))
+REQUIRED.update(f'tips/{i}.webp' for i in range(25))
 MAX_FILE = 8 * 1024 * 1024  # Each high-resolution hand is about 6.3 MiB.
 
 
@@ -61,6 +62,7 @@ def install(root, fetch=download):
     target = root / NAME
     target.mkdir()
     (target / 'sets').mkdir()
+    (target / 'tips').mkdir()
     for key, body in data.items():
         (target / key).write_bytes(body)
     print('Staged Nail Studio', rev, len(files), 'files')
