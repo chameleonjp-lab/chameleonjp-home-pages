@@ -15,7 +15,7 @@ PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 MAX_FILE = 10 * 1024 * 1024  # The full centaur is 9,648,612 bytes.
 REQUIRED = {
-    'index.html', 'css/race.css', 'js/main.js', 'js/navigation.js', 'js/touch.js', 'js/ui.js',
+    'index.html', 'css/race.css', 'js/main.js', 'js/menu.js', 'js/navigation.js', 'js/touch.js', 'js/ui.js',
     'assets/images/mark.svg', 'assets/images/olympia.png', 'assets/images/share.jpg',
     'assets/models/race-order.bin', 'assets/models/race-far.bin', 'js/render/pixels.wasm', 'vendor/three/LICENSE',
     'vendor/three/BufferGeometryUtils.js', 'vendor/three/GLTFLoader.js',
