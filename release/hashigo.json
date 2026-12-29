@@ -1,5 +1,5 @@
 {
-  "commit": "c34db7dfc54fae88e2ce41681b6c110d7db540f7",
+  "commit": "48c4abfea5918679c882bb486ed0d911b0b603e4",
   "files": {
     "assets/fonts/BarlowSemiCondensed-SemiBold.woff": "26debd7d1fc640f25209c2a9c20e79b361fb39e0e9c462fe48ad701beaed6f86",
     "assets/fonts/ZenKakuGothicNew-Black.woff": "1ea85cb3aa5029a573306039defe8bb2b1582269faf8be5886def89b5062f149",
@@ -49,7 +49,7 @@
     "assets/textures/scenery/tree_b_n.webp": "c68411da6218b152e40c49ca0a2703b3cb43e18108ad366a7845393df45331ab",
     "assets/textures/scenery/tree_b_s.webp": "b95d980bb68e44dc6b9b1466ec93d519198335792b2a70914d46cb4485b7188e",
     "css/style.css": "7bc25ed877148e7b2f3800c36edfede0ef43e4e05888e22c5bf077dc737bacad",
-    "index.html": "8a31c00929c2d2c01c7d539546eca20e192d9caf71de0b228228e044f5069a5b",
+    "index.html": "38daa891d58222f0302cfee0f064ff8ffcb184312012cc79b091e372f2a7b583",
     "js/audio/band.js": "22e56c5505f5aaac4578e83afb01f3f7354d03b08f485c9b6332922571baadb0",
     "js/audio/breath.js": "f4e68bcdbdf47433fffcb2d01f9b740635413c67fadf0e07fffb574c9720f883",
     "js/audio/fanfare.js": "c5657d01a5a0dcc6211a553158e9bcef061cda642613274045f02f50ce6f5493",
@@ -80,7 +80,7 @@
     "js/scene/water.js": "aa8bdc17370fd92f96703d7b1ee0d24a79927c4b65599c7ab0b379334a0599a3",
     "js/scene/world.js": "023d26d5c9932d439aa1303233cbc3cd3b7a147588c6b3dced0f55d16510fef9",
     "js/share.js": "c57622c42676f66a4441393913b513c1b28dd02ee526563794cb1ced5d41b1f7",
-    "js/vr.js": "a81cdc313373be1a2f57abcc85f137c259964fa34680b7f9ed20b547de9d8567",
+    "js/vr.js": "7e4a0462cea9b9b1f65cb9d3b060f2157c6dd3cb66785a2c329ce030773e50a3",
     "licenses/LICENSE-Rocketbox.txt": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352",
     "licenses/LICENSE-meshoptimizer.txt": "d1bc307ff896c7fc65e3ff4823cc478194f7a5bc6436f99534ebede4d9e2017a",
     "licenses/LICENSE-three.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
