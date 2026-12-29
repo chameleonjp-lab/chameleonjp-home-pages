@@ -1,4 +1,4 @@
-"""Serve a reviewed Nail Studio dist/ unchanged at /nail_art/ only."""
+"""Serve the verified Nail Studio build and forward previous bookmarks."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import BytesIO
@@ -10,10 +10,19 @@ import subprocess
 import time
 from zipfile import ZipFile
 
-NAME = 'nail_art'
-REPO = 'my_nail_is'  # Renamed on GitHub; the public path stays /nail_art/.
+NAME = REPO = 'my_nail_is'
+OLD = 'nail_art'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
+REDIRECT = ('''<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nail Studio の移転先</title>
+<link rel="canonical" href="''' + SITE + '''">
+<script>location.replace("/''' + PREFIX + '''" + location.search + location.hash)</script>
+</head><body><p>Nail Studio のアドレスが変わりました。</p>
+<a href="/''' + PREFIX + '''">新しいページを開く</a></body></html>
+''').encode('utf-8')
 DESIGNS = ('winter', 'plaid', 'silk', 'tweed', 'dot', 'glass', 'flower', 'argyle', 'navy')
 REQUIRED = {'index.html', 'style.css', 'studio.js', 'plan.html', 'book.json',
             'Salon_L.glb', 'Salon_R.glb', 'L.json', 'R.json', 'THREE-LICENSE.txt',
@@ -65,6 +74,9 @@ def install(root, fetch=download):
     (target / 'tips').mkdir()
     for key, body in data.items():
         (target / key).write_bytes(body)
+    legacy = root / OLD
+    legacy.mkdir()
+    (legacy / 'index.html').write_bytes(REDIRECT)
     print('Staged Nail Studio', rev, len(files), 'files')
 
 
@@ -73,6 +85,10 @@ def check_additions(outside):
     actual = {k[len(PREFIX):]: outside[k] for k in outside if k.startswith(PREFIX)}
     if actual != files:
         raise ValueError('Nail Studio inventory or digest mismatch')
+    old = {k: v for k, v in outside.items() if k.startswith(OLD + '/')}
+    if old != {OLD + '/index.html': sha256(REDIRECT).hexdigest()}:
+        raise ValueError('Unexpected legacy Nail Studio path or redirect')
+    del outside[OLD + '/index.html']
     for key in actual:
         del outside[PREFIX + key]
 
@@ -94,12 +110,17 @@ def verify_live(fetch=public_file):
     rev, files = manifest()
     types = {'.js': (b'application/javascript', b'text/javascript'),
              '.html': (b'text/html',), '.css': (b'text/css',)}
-    pending = ['', *files]
+    pending = ['', *files, None]
+
+    def address(path):
+        return SITE.removesuffix(PREFIX) + OLD + '/' if path is None else SITE + path
 
     def matches(path):
         key = path or 'index.html'
         try:
-            body, mime = fetch(SITE + path)
+            body, mime = fetch(address(path))
+            if path is None:
+                return mime == b'text/html' and body == REDIRECT
             return (mime in types.get(Path(key).suffix, (mime,)) and
                     sha256(body).hexdigest() == files[key])
         except (ValueError, OSError, subprocess.SubprocessError):
@@ -110,6 +131,6 @@ def verify_live(fetch=public_file):
         with ThreadPoolExecutor(4) as pool:
             pending = [p for p, ok in zip(pending, pool.map(matches, pending)) if not ok]
         if not pending:
-            print('Verified Nail Studio', SITE, rev, len(files), 'files and root')
+            print('Verified Nail Studio', SITE, rev, len(files), 'files, root and previous URL')
             return
-    raise ValueError('Nail Studio not current: ' + ', '.join(SITE + p for p in pending))
+    raise ValueError('Nail Studio not current: ' + ', '.join(address(p) for p in pending))

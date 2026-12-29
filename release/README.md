@@ -103,9 +103,9 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## Nail Studio の手動公開
 
-[Nail Studio](https://chameleonjp.com/nail_art/) は[作品側](https://github.com/chameleonjp-lab/my_nail_is)で確認してマージした版の dist だけを配信します。更新時は `release/nail_art.json` に対象のコミットと配信する60ファイルの SHA-256 を記載し、gh-pages 宛ての PR で照合します。左右の手と寸法、図鑑、見本の画像、動画2本、検証ページ、Three.js のライセンスに加え、動画の操作欄用の `film-controls.css` と `sets/` の9作品分の画像を含みます。各作品の一覧用の縮小画像と4つの状態を収めた詳細画像を、それぞれ照合します。立体デザインの見本は `tips/0.webp` から `tips/24.webp` までの25枚です。
+[Nail Studio](https://chameleonjp.com/my_nail_is/) は[作品側](https://github.com/chameleonjp-lab/my_nail_is)で確認してマージした版の dist だけを配信します。更新時は `release/nail_art.json` に対象のコミットと配信する60ファイルの SHA-256 を記載し、gh-pages 宛ての PR で照合します。左右の手と寸法、図鑑、見本の画像、動画2本、検証ページ、Three.js のライセンスに加え、動画の操作欄用の `film-controls.css` と `sets/` の9作品分の画像を含みます。各作品の一覧用の縮小画像と4つの状態を収めた詳細画像を、それぞれ照合します。立体デザインの見本は `tips/0.webp` から `tips/24.webp` までの25枚です。
 
-配信前に `python3 -B release/test_catalog.py NailStudio` で一覧の過不足、内容の不一致、公開後の照合処理を検査します。全ファイルが一致した場合だけ配信対象に加えます。公開後は GitHub Pages の「Verify Head Spinner release」で入口と全60ファイルを再照合します。作品側の Pages、実験場への掲載、集計は設定しません。
+配信前に `python3 -B release/test_catalog.py NailStudio` で一覧の過不足、内容の不一致、公開後の照合処理を検査します。全ファイルが一致した場合だけ配信対象に加えます。公開後は GitHub Pages の「Verify Head Spinner release」で入口、全60ファイルと旧URLの転送ページを再照合します。旧URLの /nail_art/ からはクエリと作品IDを保って新しいページへ移動します。ドメインと保存領域は共通です。作品側の Pages、実験場への掲載、集計は設定しません。
 
 ## スロウタンケの公開
 
