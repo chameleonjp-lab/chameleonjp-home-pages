@@ -21,7 +21,7 @@ DIRECTORY = LAB + 'index.html'
 CATALOG = LAB + 'lab-catalog.js'
 SENDER = LAB + 'play-start.js'
 LIQUID = 'liquid_reversi/src/game/play-count.js'
-LAB_REV = 'e2efa8b471e754c40118892b15e2a65a436de95a'
+LAB_REV = '7aecdfa46c9912cc88a217037aa400420170e89e'
 LIQUID_REV = '53be2df517f918ef6b4d7f4bcaa9eb4a0c776d0c'
 PINS = json.loads((HERE / 'canonical.json').read_bytes())
 
