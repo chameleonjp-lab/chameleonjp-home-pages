@@ -1,5 +1,5 @@
 {
-  "commit": "c0a365ec20c43bff777f58cb6569596e9dbce728",
+  "commit": "465d6effef843dce5047ac86c89918656865f49d",
   "files": {
     "L.json": "540dac60276a9672e75e5d38a68532665c6fc29d531e6937322f680f8a92873f",
     "R.json": "c30577974c5fb94cab3bdd54a3e2284fffcad1a6e1b63b9b78a6f02ca941d693",
@@ -11,7 +11,7 @@
     "film-controls.css": "c9e95c792f37805e9f3ef802012c5f7bc232520d0b1d71f826fe2afd960b5ccd",
     "guide.mp4": "514f116a8ed82ea38ec2495ecdab3017720221d0e5c1fd01d7d60cfae9dddd9d",
     "guide.webp": "35ec8f539ebcedb71b77bbf1091bd4366bf664924887032b78348522e58d390b",
-    "index.html": "c34baa71ece6eaa8d3b4538058d207cf2c6d91522b5a93623072a38b930dfa31",
+    "index.html": "29401f8ce072e18d61788f4b28f51ee29cce43afecd2ed7ffea7b91a468688c2",
     "plan.html": "e5f91f5176aed6b880740df89e3103a1a6ad5c5289a262bdaedbceb40ad879b7",
     "samples.webp": "71e2f1685a4b677aba9c70c45c659381ab8cd4bbd23f1496556f751e71259d75",
     "sets/argyle-small.webp": "8fd885945d67d24a0c32332db661f593f7055dc087b511e1a069034c692a75be",
@@ -32,8 +32,8 @@
     "sets/tweed.webp": "ae7298cd652300362fa4de3bdddc16681840b9362609b29db24a957f96286d70",
     "sets/winter-small.webp": "3e954920fd8c4d91c518c7b060e5c9e9cc6cec292f91ce2dd201901fee18e701",
     "sets/winter.webp": "972d69434f817fe2d1046be19f996d89b36a92acde843a770674c0c1bdfc638b",
-    "studio.js": "308e0342f942bd7b53e98c853c03817ec3db52d34f65219237b0720d9eb0e986",
-    "style.css": "d27fc0ccd8d5078c4e5e291ae4df8520ede14cc81aaff466293fbb48c5235475",
+    "studio.js": "d6cf065f10c4d3b48986341199202b28af8b0ad2e2200b5bec763eb7b688e6c1",
+    "style.css": "2b04ed455774b12f9f0a3cc92a6dfb609e7f0d81ac35d197663361bf1beca891",
     "technique.mp4": "2bc2c3450d9f29da98cea6b290005ef355bc561d1e843bfc241ffda30d1c4ebf",
     "technique.webp": "a7d317d95fa2cf959388b5779076b6d445ce4f2da147740b38064f131ac113db",
     "tips/0.webp": "1db9dd2404101ea74e099b9e9be2a50b17de5ef2c63f8196dab2c2c802ba5e47",
