@@ -26,7 +26,7 @@ REQUIRED.update(f'js/words/{language}.js' for language in (
     'ja en es pt-BR zh-Hans fr de ko ru it zh-Hant id tr vi th').split())
 REQUIRED.update(f'assets/models/{model}.glb' for model in ('Ruatnec', 'Horse', 'Human', 'Centaur', 'King', 'Wizard'))
 for folder, modules in {
-    'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots backstage',
+    'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots backstage swipe',
     'actors': 'actor motion celebrate steps lament palace atelier staff',
     'audio': 'sound',
     'story': 'tale pictures puppet figures frieze',
