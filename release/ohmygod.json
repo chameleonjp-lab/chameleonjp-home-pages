@@ -1,0 +1,28 @@
+{
+  "commit": "ed8b39480518cf944c6f7c269ecefc6fa49b8c4a",
+  "files": {
+    "assets/audio/actor-1.js": "283f54cc7f2ca808ba9ad89b3b845c78b84c67b1e37a8831e5a1810983eb4264",
+    "assets/audio/actor-2.js": "0fb55df0bdcc32ebd2493245006f13a7c3adf8db70da0789b44ecd3c99dbc3b5",
+    "assets/audio/actor-3.js": "0eebae942c496601f8dd1e327c69be643b7087aae91aea5dd7a2a7219e05feb6",
+    "assets/audio/actor-4.js": "82c9d0cb51379947a74e7d09019de6b5d6724c817f74b0000fcdb3e452d9841c",
+    "assets/audio/actor-5.js": "06b4b67aa0908ca02657385b0c376c39dc70ee43b7a0995cffdf1c3d2b536246",
+    "assets/audio/actor-6.js": "857fafc293d56141af3b3d8caba1080b9c56a3905b961ff6008aae2dc91f8a5b",
+    "assets/audio/actor-7.js": "45064a110bff9b689aa47b87a32d8cf1311a5b4f2505c6dfee8227073e428295",
+    "assets/audio/actor-8.js": "56ae0520460d0d311143c5a028a97ff57aa3fea8cde2289e741b742ad501e3df",
+    "assets/audio/actor-9.js": "e60160532c89f732ab848277f162152efcb29e180aae737cc87f4e2aded5708b",
+    "assets/scenes/start-0.webp": "c557b1c63f200b7a16d517898fafff2a39381b73edd813d6a4446175f29b1004",
+    "assets/scenes/start-1.webp": "e1f54a9528feaa67613112c253e1741b6b4d8441f1cd080daf16c5502fcb1ac1",
+    "assets/scenes/start-2.webp": "23f97a27a776e73fb7fff2dbfe378ba34e95d140a2703b4753a35e4dae19405a",
+    "assets/scenes/start-3.webp": "434f5f6f81f2f3a86812d83fd5025645662a516ebd8b49322b42851bb69b8136",
+    "assets/scenes/start-4.webp": "53c2b569385803441a09de8ab15bd12c6f55662cc481a46b79dc1a5b07c93ff8",
+    "assets/scenes/start-5.webp": "1c15e0ea39b33488854db61c6453c4ef94edbe7c5948746ddb51d70bd5ca610f",
+    "assets/scenes/start-6.webp": "8293814693687cbaf75d21bddb8dcd7e426c86a5a938a9bd8d64e83b1514c87f",
+    "assets/scenes/start-7.webp": "c8eceb4c009330ccd61e8e82aa0eb19965893dd7378763071dd589bcfca779b8",
+    "assets/scenes/start-8.webp": "93089a3dda59cf64d6b63010847931514d9b826ab76ca98bf8a1173a0ab18f42",
+    "css/game.css": "0a812d4bc885acee714421990824e6d0a597404341d71ea57cc9cd1b7285d5a0",
+    "index.html": "b36b911af2c0bb821e5039058fcff27267824ba140a8da916f50de2ad8366905",
+    "js/game.js": "8b3b9f719ee83c5cb9ec37145db818a1ffd8bdef66b52c8facf780e75eb6f735",
+    "vendor/three/three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+    "vendor/three/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+  }
+}

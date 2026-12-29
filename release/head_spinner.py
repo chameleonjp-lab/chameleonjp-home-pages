@@ -225,6 +225,8 @@ if __name__ == '__main__':
             nail_art.verify_live()
             import sruatnec
             sruatnec.verify_live()
+            import ohmygod
+            ohmygod.verify_live()
             import santa
             santa.verify_live()
             import irregular

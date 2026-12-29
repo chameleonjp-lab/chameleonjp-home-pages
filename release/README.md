@@ -112,3 +112,9 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 [スロウタンケ](https://chameleonjp.com/sruatnec/) は[ゲーム本体](https://github.com/chameleonjp-lab/sruatnec)の main にマージした版から、dist 内の125ファイルだけを配信します。エディターや開発用のツールは配信しません。更新時はマージ後のコミットとファイルごとの SHA-256 を `release/sruatnec.json` に記載し、ファイルの構成を変えたときは `release/sruatnec.py` の一覧を合わせます。
 
 `python3 -B release/test_catalog.py Sruatnec` で配信範囲と照合処理を確認します。gh-pages への反映後は GitHub Pages の検証で、入口と125ファイルすべてを新ドメインから読み直します。
+
+## Oh My God の公開
+
+[Oh My God](https://chameleonjp.com/ohmygod/) は[ゲーム本体](https://github.com/chameleonjp-lab/ohmygod)の main にマージした版から、dist の23ファイルだけを配信します。9人分の音声、9場面の最初の画像、画面と動作に必要なファイルを含みます。テストと開発記録は配信対象外です。
+
+更新時はマージ後のコミットと各ファイルの SHA-256 を `release/ohmygod.json` に記録します。構成が変わった場合は `release/ohmygod.py` のファイル一覧も照合します。`python3 -B release/test_catalog.py OhMyGod` で配信範囲を検査し、公開後には入口と23ファイルを新ドメインから再取得して確認します。

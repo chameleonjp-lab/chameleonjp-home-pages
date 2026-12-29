@@ -1514,5 +1514,84 @@ class Sruatnec(TestCase):
                 self.assertRaises(ValueError, race.verify_live, stale)
 
 
+class OhMyGod(TestCase):
+    def test_release_is_isolated(self):
+        import ohmygod as game
+        rev, files = game.manifest()
+        self.assertEqual(game.SITE, 'https://chameleonjp.com/ohmygod/')
+        self.assertEqual(len(files), 23)
+        self.assertEqual(len([k for k in files if k.startswith('assets/audio/')]), 9)
+        self.assertEqual(len([k for k in files if k.endswith('.webp')]), 9)
+        self.assertRaises(ValueError, game.unique, [('x', 1), ('x', 2)])
+        keep = {'index.html': 'home', 'ohmygod_other/index.html': 'other'}
+        packages = {**keep, **{game.PREFIX + k: v for k, v in files.items()}}
+        self.assertRaises(ValueError, game.check_additions, {})
+        for key in (*files, '../index.html', '.openai/hosting.json', 'tools/order.py'):
+            changed = {**packages, game.PREFIX + key: 'wrong'}
+            self.assertRaises(ValueError, game.check_additions, changed)
+        game.check_additions(packages)
+        self.assertEqual(packages, keep)
+
+    def test_stage_only_reviewed_game(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile, ZipInfo
+        import ohmygod as game
+        rev, files = game.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+        prefix = f'ohmygod-{rev}/'
+        for variant in ('missing', 'changed', 'extra', 'link', None):
+            buf = BytesIO()
+            with ZipFile(buf, 'w') as z:
+                z.writestr(prefix + 'tests/test.js', 'test')
+                for key in files:
+                    name = prefix + 'dist/' + key
+                    if key == 'assets/audio/actor-3.js':
+                        if variant == 'missing':
+                            continue
+                        if variant == 'link':
+                            link = ZipInfo(name)
+                            link.external_attr = 0o120777 << 16
+                            z.writestr(link, key)
+                            continue
+                    broken = variant == 'changed' and key == 'js/game.js'
+                    z.writestr(name, 'incorrect' if broken else key)
+                if variant == 'extra':
+                    z.writestr(prefix + 'dist/../extra.js', 'wrong')
+            with TemporaryDirectory() as tmp, patch.object(game, 'manifest', return_value=(rev, pins)):
+                root = Path(tmp)
+                fetch = lambda _: buf.getvalue()
+                if variant:
+                    self.assertRaises(ValueError, game.install, root, fetch)
+                    self.assertFalse(list(root.iterdir()))
+                else:
+                    game.install(root, fetch)
+                    contents = {p.relative_to(root).as_posix(): p.read_text()
+                                for p in root.rglob('*') if p.is_file()}
+                    self.assertEqual(contents, {game.PREFIX + k: k for k in pins})
+
+    def test_public_root_and_files(self):
+        from hashlib import sha256
+        import ohmygod as game
+        rev, files = game.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+
+        def fetch(url):
+            self.assertTrue(url.startswith(game.SITE))
+            key = url.removeprefix(game.SITE) or 'index.html'
+            mime = {'.html': b'text/html', '.css': b'text/css', '.js': b'text/javascript',
+                    '.webp': b'image/webp', '.txt': b'text/plain'}
+            return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
+
+        with patch.object(game, 'manifest', return_value=(rev, pins)), patch.object(game.time, 'sleep'):
+            game.verify_live(fetch)
+            for path in ('', 'js/game.js', 'assets/audio/actor-1.js', 'assets/scenes/start-8.webp'):
+                def stale(url):
+                    if url == game.SITE + path:
+                        return (path.encode() if path.endswith('.js') else b'old'), b'text/html'
+                    return fetch(url)
+                self.assertRaises(ValueError, game.verify_live, stale)
+
+
 if __name__ == '__main__':
     main()
