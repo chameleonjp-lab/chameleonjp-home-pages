@@ -1123,10 +1123,11 @@ class IrregularRelease(TestCase):
         import santa_lab
         import korenanda_lab
         import hashigo_lab
+        import sruatnec_lab
         # Exercise only the checked-in counter code, without loading the site.
         code = kubitori_counts.DETAIL_COUNT
         for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY],
-                         *korenanda_lab.EDITS[i.DIRECTORY], *hashigo_lab.EDITS[i.DIRECTORY]]:
+                         *korenanda_lab.EDITS[i.DIRECTORY], *hashigo_lab.EDITS[i.DIRECTORY], *sruatnec_lab.EDITS[i.DIRECTORY]]:
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
@@ -1151,7 +1152,7 @@ class IrregularRelease(TestCase):
             return liveCounters;
           }
           const a=tab(), b=tab();
-          for (const slug of ['100m_hashigo','korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+          for (const slug of ['sruatnec','100m_hashigo','korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
             value=undefined;
             calls.length=0;
             assert.equal(await a.get(slug).read(), null);
@@ -1234,6 +1235,15 @@ class IrregularRelease(TestCase):
                 self.assertEqual((len(ladder.TITLES), len(ladder.DESCRIPTIONS)), (15, 15))
                 self.assertRaises(ValueError, lab.guide_bytes, latest + ladder.ENTRY.encode())
                 self.assertRaises(ValueError, lab.guide_bytes, latest.replace(b'100m_hashigo/assets/home.jpg', b'wrong.jpg'))
+                import sruatnec_lab as race
+                updated = race.rewrite(lab.GUIDE, latest)
+                self.assertEqual(lab.guide_bytes(updated), old)
+                self.assertEqual(updated.count(b'id="title-sruatnec"'), 1)
+                self.assertIn(lab.SLOT + race.ENTRY.encode(), updated)
+                self.assertIn((race.SITE + 'assets/images/share.jpg').encode(), updated)
+                self.assertEqual((len(race.TITLES), len(race.DESCRIPTIONS)), (15, 15))
+                self.assertRaises(ValueError, lab.guide_bytes, updated + race.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, updated.replace(b'sruatnec/assets/images/share.jpg', b'wrong.jpg'))
                 self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
                 self.assertNotIn(b'/santa_-flyingdisc/', current)
                 previous_url = current.replace(b'/santa_flyingdisc/', b'/santa_-flyingdisc/')
@@ -1450,7 +1460,7 @@ class Sruatnec(TestCase):
         import sruatnec as race
         rev, files = race.manifest()
         self.assertEqual(race.SITE, 'https://chameleonjp.com/sruatnec/')
-        self.assertEqual(len(files), 142)
+        self.assertEqual(len(files), 143)
         self.assertEqual(len([k for k in files if k.endswith('.glb')]), 6)
         self.assertEqual(len([k for k in files if k.endswith('.wav')]), 27)
         self.assertEqual(len([k for k in files if k.endswith('.mp3')]), 29)

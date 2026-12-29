@@ -160,7 +160,7 @@ def probe_public_count(page, slug='kubitori_hyakushou'):
 
     name = {'kubitori_hyakushou': 'Running Farmer', 'usagi_no_hoshihiroi': 'Usagi',
             'irregular': 'Irregular', 'santa_-flyingdisc': 'Santa', 'korenanda': 'Korenanda',
-            '100m_hashigo': '100 m Ladder'}[slug]
+            '100m_hashigo': '100 m Ladder', 'sruatnec': 'Ruatnec'}[slug]
     from canonical import PINS as canonical
     if digest(page) not in (FRESH, canonical['published'][DIRECTORY]):
         raise ValueError('Unexpected Running Farmer directory')
