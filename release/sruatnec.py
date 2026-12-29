@@ -21,6 +21,9 @@ REQUIRED = {
     'vendor/three/BufferGeometryUtils.js', 'vendor/three/GLTFLoader.js',
     'vendor/three/three.core.min.js', 'vendor/three/three.module.min.js',
 }
+REQUIRED.add('js/words.js')
+REQUIRED.update(f'js/words/{language}.js' for language in (
+    'ja en es pt-BR zh-Hans fr de ko ru it zh-Hant id tr vi th').split())
 REQUIRED.update(f'assets/models/{model}.glb' for model in ('Ruatnec', 'Horse', 'Human', 'Centaur', 'King', 'Wizard'))
 for folder, modules in {
     'race': 'race meet strategy pace diagnostic crossing clearance forehead reactions carrots backstage',
