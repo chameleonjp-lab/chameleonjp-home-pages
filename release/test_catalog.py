@@ -1352,7 +1352,7 @@ class NailStudio(TestCase):
     def test_inventory_is_exact_and_isolated(self):
         import nail_art as nails
         _, files = nails.manifest()
-        self.assertEqual(nails.SITE, 'https://chameleonjp.com/nail_art/')
+        self.assertEqual(nails.SITE, 'https://chameleonjp.com/my_nail_is/')
         self.assertEqual(len(files), 60)
         for i in range(25):
             self.assertIn(f'tips/{i}.webp', files)
@@ -1361,7 +1361,12 @@ class NailStudio(TestCase):
             self.assertIn(f'sets/{name}.webp', files)
             self.assertIn(f'sets/{name}-small.webp', files)
         other = {'index.html': 'unchanged', 'nail_art_other/index.html': 'other'}
+        from hashlib import sha256
         site = {**other, **{nails.PREFIX + k: v for k, v in files.items()}}
+        self.assertRaises(ValueError, nails.check_additions, dict(site))
+        site['nail_art/index.html'] = sha256(nails.REDIRECT).hexdigest()
+        for old_path in ('nail_art/index.html', 'nail_art/studio.js'):
+            self.assertRaises(ValueError, nails.check_additions, {**site, old_path: '0' * 64})
         for key in [*files, 'src/start.js', '.openai/hosting.json', '../index.html']:
             with self.assertRaises(ValueError):
                 nails.check_additions({**site, nails.PREFIX + key: '0' * 64})
@@ -1403,6 +1408,8 @@ class NailStudio(TestCase):
                     self.assertFalse(list(root.iterdir()))
                 else:
                     nails.install(root, lambda _: buf.getvalue())
+                    self.assertEqual((root / 'nail_art/index.html').read_bytes(), nails.REDIRECT)
+                    self.assertIn(b'location.replace("/my_nail_is/" + location.search + location.hash)', nails.REDIRECT)
                     base = root / nails.NAME
                     self.assertEqual({p.relative_to(base).as_posix(): p.read_text()
                                       for p in base.rglob('*') if p.is_file()},
@@ -1419,12 +1426,16 @@ class NailStudio(TestCase):
         pins = {key: sha256(key.encode()).hexdigest() for key in files}
 
         def fetch(url):
+            if url == 'https://chameleonjp.com/nail_art/':
+                return nails.REDIRECT, b'text/html'
             key = url.removeprefix(nails.SITE) or 'index.html'
             mime = {'.js': b'text/javascript', '.css': b'text/css', '.html': b'text/html'}
             return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
 
         with patch.object(nails, 'manifest', return_value=(rev, pins)), patch.object(nails.time, 'sleep'):
             nails.verify_live(fetch)
+            self.assertRaises(ValueError, nails.verify_live, lambda url:
+                              (b'old', b'text/html') if url.endswith('/nail_art/') else fetch(url))
             for key in ('', 'studio.js', 'Salon_R.glb', 'film-controls.css',
                         'sets/glass.webp', 'sets/winter-small.webp', 'tips/24.webp'):
                 def wrong(url):
