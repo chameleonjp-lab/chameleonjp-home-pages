@@ -1249,6 +1249,9 @@ class IrregularRelease(TestCase):
                 self.assertRaises(ValueError, lab.guide_bytes, updated.replace(b'sruatnec/assets/images/share.jpg', b'wrong.jpg'))
                 latest = bell.rewrite(lab.GUIDE, updated)
                 self.assertEqual(lab.guide_bytes(latest), old)
+                self.assertIn(bell.GUIDE_LINK.encode(), latest)
+                self.assertEqual(lab.guide_bytes(latest.replace(bell.GUIDE_LINK.encode(), b'')), old)
+                self.assertRaises(ValueError, lab.guide_bytes, latest.replace(b'?lang=', b'?stale='))
                 self.assertEqual(latest.count(('id="title-' + bell.NAME + '"').encode()), 1)
                 self.assertIn((bell.SLOT + bell.ENTRY).encode(), latest)
                 self.assertIn((bell.SITE + 'share/joya-bell.jpg').encode(), latest)
@@ -1468,6 +1471,27 @@ class NailStudio(TestCase):
 
 
 class Joya(TestCase):
+    def test_languages_reach_game_from_guide(self):
+        import joya_lab as b
+        run = """
+        const listeners = {}, link = {};
+        let locale;
+        const window = {LabI18n:{getLanguage:()=>locale}};
+        const document = {
+          querySelector:q=>q === '#title-"""+ b.NAME +""" a' ? link : null,
+          addEventListener:(e,f)=>listeners[e]=f
+        };
+        """ + b.GUIDE_LINK.split('<script>')[1].split('</script>')[0] + """
+        for (locale of 'ja en es pt-BR zh-Hans fr de ko ru it zh-Hant id tr vi th ja'.split(' ')){
+          for (const type of ['DOMContentLoaded', 'lab-language-change']) {
+            link.href = '';
+            listeners[type]();
+            if (link.href !== '""" + b.SITE + """?lang='+locale) throw Error(type + ' ' + locale);
+          }
+        }"""
+        subprocess.run([os.environ.get('LAB_TEST_NODE','node'), '--input-type=module'],
+                       text=True, input=run, check=True, timeout=10)
+
     def test_release_rejects_unapproved_assets_and_private_preview(self):
         from hashlib import sha256
         from io import BytesIO

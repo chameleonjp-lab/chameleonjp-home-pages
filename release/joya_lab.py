@@ -24,8 +24,22 @@ ENTRY = f'''        <li itemprop="mentions" itemscope itemtype="https://schema.o
 '''
 SLOT = '<h2 id="timing">タイミング</h2>\n      <ul>\n'
 LANGUAGES = ('</title>', '</title>' + WORDS)
+# Keep the static link usable without scripts. Only the guide needs this
+# binding. The interactive directory already calls farmerUrl on every change.
+GUIDE_LINK = f'''
+  <script>
+    (() => {{
+      function updateBellLink() {{
+        const link = document.querySelector('#title-{NAME} a');
+        const lang = window.LabI18n?.getLanguage?.();
+        if (link && lang) link.href = "{SITE}?lang=" + encodeURIComponent(lang);
+      }}
+      document.addEventListener("lab-language-change", updateBellLink);
+      document.addEventListener("DOMContentLoaded", updateBellLink, {{once:true}});
+    }})();
+  </script>'''
 EDITS = {
-    GUIDE: [LANGUAGES, (SLOT, SLOT + ENTRY)],
+    GUIDE: [(LANGUAGES[0], LANGUAGES[1] + GUIDE_LINK), (SLOT, SLOT + ENTRY)],
     DIRECTORY: [
         LANGUAGES,
         ('    const GAME_THUMBNAILS = new Map([\n',
@@ -58,6 +72,9 @@ def rewrite(key, body, *, reverse=False):
 def original_guide(body):
     if NAME.encode() not in body:
         return body
+    # The first public edition had exactly the same listing, without this handler.
+    if GUIDE_LINK.encode() not in body and body.count(WORDS.encode()) == 1:
+        body = body.replace(WORDS.encode(), (WORDS + GUIDE_LINK).encode(), 1)
     prior = rewrite(GUIDE, body, reverse=True)
     if NAME.encode() in prior or rewrite(GUIDE, prior) != body:
         raise ValueError('Cannot restore guide before Joya')
