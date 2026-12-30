@@ -111,11 +111,22 @@ jobs:
             echo "Release superseded; the next check will select a new pair"
             exit 0
           fi
-          pending=$(gh run list -R "$repo" -w pages.yml -b gh-pages --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')
-          if [[ "$pending" != 0 ]]; then
-            echo "Pages busy; the next natural check will refresh the pair"
-            exit 0
-          fi
+          # A simultaneous game release can have selected the previous counts.
+          # Allow five minutes for that release to finish, then use the normal
+          # receiver checks below. Never replace an active deployment.
+          for attempt in {0..20}; do
+            pending=$(gh run list -R "$repo" -w pages.yml -b gh-pages --limit 10 --json status -q '[.[] | select(.status != "completed")] | length')
+            [[ "$pending" =~ ^[0-9]+$ ]] || exit 1
+            if [[ "$pending" == 0 ]]; then
+              break
+            fi
+            if [[ "$attempt" == 20 ]]; then
+              echo "::error::Pages still busy after five minutes. No release requested. Retry on the next check."
+              exit 1
+            fi
+            echo "Pages busy. Checking again in 15 seconds."
+            sleep 15
+          done
           # Read the receiver contract from the exact gh-pages commit selected above.
           # A look-alike input declaration is not proof of the package/ref guard.
           tree=$(gh api "repos/$repo/git/commits/$HOME_SHA" --jq .tree.sha)
