@@ -227,6 +227,8 @@ if __name__ == '__main__':
             sruatnec.verify_live()
             import joya
             joya.verify_live()
+            import pdca
+            pdca.verify_live()
             import ohmygod
             ohmygod.verify_live()
             import santa

@@ -18,6 +18,7 @@ import santa
 import nail_art
 import sruatnec
 import joya
+import pdca
 import ohmygod
 import korenanda
 import hashigo
@@ -43,7 +44,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False, bell=False):
+def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False, bell=False, cycle=False):
     def fail(error):
         raise error
 
@@ -69,6 +70,8 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if cycle:
+        pdca.check_additions(outside)
     if bell:
         joya.check_additions(outside)
     if voices:
@@ -223,6 +226,7 @@ def stage_games(root):
     hashigo.install(root)
     sruatnec.install(root)
     joya.install(root)
+    pdca.install(root)
     ohmygod.install(root)
 
 
@@ -249,7 +253,7 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True, bell=True)
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True, bell=True, cycle=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
     # Rehearse the exact final transforms and exporter with synthetic scores

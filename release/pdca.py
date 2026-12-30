@@ -1,0 +1,144 @@
+"""Publish the PDCA game directly under /pdca_cycle/."""
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import stat
+import subprocess
+import time
+from zipfile import ZipFile
+
+NAME = 'pdca_cycle'
+PREFIX = NAME + '/'
+SITE = 'https://chameleonjp.com/' + PREFIX
+MAX_FILE = 3 * 1024 * 1024
+REQUIRED = {
+    'css/style.css',
+    'data/lang.js',
+    'data/lines.js',
+    'data/voice.js',
+    'data/words.js',
+    'data/words/de.js',
+    'data/words/es.js',
+    'data/words/fr.js',
+    'data/words/id.js',
+    'data/words/it.js',
+    'data/words/ko.js',
+    'data/words/pt-BR.js',
+    'data/words/ru.js',
+    'data/words/th.js',
+    'data/words/tr.js',
+    'data/words/vi.js',
+    'data/words/zh-CN.js',
+    'data/words/zh-TW.js',
+    'index.html',
+    'js/comment.js',
+    'js/core.js',
+    'js/gripe.js',
+    'js/i18n.js',
+    'js/main.js',
+    'js/movie.js',
+    'js/tune.js',
+}
+
+
+def unique(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError('Repeated entry in pdca.json')
+    return fields
+
+
+def manifest():
+    pin = json.loads(Path(__file__).with_suffix('.json').read_bytes(), object_pairs_hook=unique)
+    rev, files = pin['commit'], pin['files']
+    if (set(pin) != {'commit', 'files'} or not re.fullmatch('[a-f0-9]{40}', rev) or
+            files.keys() != REQUIRED or
+            any(not re.fullmatch('[a-f0-9]{64}', v) for v in files.values())):
+        raise ValueError('Invalid pdca release')
+    return rev, files
+
+
+def download(rev):
+    return subprocess.check_output([
+        'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
+        '--max-filesize', '33554432', '--max-time', '60',
+        f'https://codeload.github.com/chameleonjp-lab/{NAME}/zip/{rev}'
+    ], timeout=200)
+
+
+def install(root, fetch=download):
+    rev, files = manifest()
+    source = f'{NAME}-{rev}/'
+    data = {}
+    with ZipFile(BytesIO(fetch(rev))) as archive:
+        for item in archive.infolist():
+            if not item.filename.startswith(source) or item.is_dir():
+                continue
+            key = item.filename[len(source):]
+            if key == 'README.md':
+                continue
+            if (key not in files or key in data or item.file_size > MAX_FILE or
+                    stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)):
+                raise ValueError('Unexpected pdca entry: ' + key)
+            body = archive.read(item)
+            if sha256(body).hexdigest() != files[key]:
+                raise ValueError('Mismatched pdca content: ' + key)
+            data[key] = body
+    if data.keys() != REQUIRED:
+        raise ValueError('Incomplete pdca archive')
+    target = root / NAME
+    target.mkdir()
+    for key, body in data.items():
+        dest = target / key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+    print('Staged pdca', rev, len(files), 'files')
+
+
+def check_additions(outside):
+    _, files = manifest()
+    actual = {k[len(PREFIX):]: value for k, value in outside.items() if k.startswith(PREFIX)}
+    if actual != files:
+        raise ValueError('Unexpected pdca inventory')
+    for key in actual:
+        del outside[PREFIX + key]
+
+
+def public_file(url):
+    output = subprocess.check_output([
+        'curl', '-q', '--proto', '=https', '-fsS', '--max-filesize', str(MAX_FILE),
+        '--max-time', '25', '-w', '\\n%{http_code} %{content_type}', url
+    ], timeout=30)
+    body, info = output.rsplit(b'\n', 1)
+    status, _, mime = info.partition(b' ')
+    if status != b'200':
+        raise ValueError('Unexpected status for ' + url)
+    return body, mime.split(b';', 1)[0].strip().lower()
+
+
+def verify_live(fetch=public_file):
+    rev, files = manifest()
+    types = {'.js': (b'application/javascript', b'text/javascript'),
+             '.html': (b'text/html',), '.css': (b'text/css',), '.jpg': (b'image/jpeg',)}
+    pending = ['', *files]
+
+    def matches(path):
+        key = path or 'index.html'
+        try:
+            body, mime = fetch(SITE + path)
+            return (mime in types.get(Path(key).suffix, (mime,)) and
+                    sha256(body).hexdigest() == files[key])
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return False
+
+    for delay in (0, 6, 15, 30):
+        time.sleep(delay)
+        with ThreadPoolExecutor(4) as pool:
+            pending = [p for p, ok in zip(pending, pool.map(matches, pending)) if not ok]
+        if not pending:
+            print('Verified pdca', SITE, rev, len(files), 'files and root')
+            return
+    raise ValueError('pdca not current: ' + ', '.join(SITE + p for p in pending))
