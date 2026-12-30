@@ -295,11 +295,13 @@ class Gate(TestCase):
 class LabCounterParity(TestCase):
     def test_published_action_games_keep_their_identity_and_count_only_shape(self):
         from review_candidate import review, SUMMARY
-        for target in ('irregular', 'usagi_no_hoshihiroi'):
+        for target in ('irregular', 'usagi_no_hoshihiroi', 'santa_-flyingdisc', 'korenanda',
+                       '100m_hashigo', 'sruatnec', 'bonnoumekkyaku_joyanokane'):
             with self.subTest(target=target):
                 fixed = ['head_spinner', 'inu_to_amayadori', 'kubitori_hyakushou']
                 def row(name):
-                    return dict(game_slug=name, game_url='https://chameleonjp.com/' + name + '/')
+                    path = 'santa_flyingdisc' if name == 'santa_-flyingdisc' else name
+                    return dict(game_slug=name, game_url='https://chameleonjp.com/' + path + '/')
                 base = dict(schema_version=1, generated_at='2026-12-23T05:00:00Z',
                             summary=dict.fromkeys(SUMMARY, 0), games=[row(name) for name in fixed],
                             stats={name:dict(total_play_count=0) for name in fixed},
