@@ -1,0 +1,31 @@
+{
+  "commit": "7436a831233fd24929f8538fd077d7463f97ee20",
+  "files": {
+    "css/style.css": "c29575ed44694b8fb98035180b649439304c69c6dbdfd9c67760f1ed8eb0df46",
+    "data/lang.js": "adf8ba982dfdb1f15e99c61814298b0604e956e1026b0cd4b24c129e46746134",
+    "data/lines.js": "ad29d537e207b82d0c5b4eecb35feb78e14a11584faa318548c9d43adb0d5d03",
+    "data/voice.js": "0e9eebe3781b50ed18785a2d77cbc3ea8503643ec9cf7683d3f4e09bf64d9ef4",
+    "data/words.js": "f10a81e1b450e7a9b32ecec3742015e66bb26976adb904f61be158edf2c330cd",
+    "data/words/de.js": "55ff7a1cac5e242a8aada7f4d8d8fbe1de5788dc3550da797e17816acc528b24",
+    "data/words/es.js": "30c7d11962f5d24a5177f19d6b4ea6b2967a2546c5fc225906737f7632a08f68",
+    "data/words/fr.js": "b1137b2105a9c090c83a5c36d549fd980ad32c4db7a5c108a50c783a62e8d2e2",
+    "data/words/id.js": "4196fdadf4fe093c9c7e348de251cc11d3d222a440265948c4218bbeed596def",
+    "data/words/it.js": "477cc8f7f2862a991633b2765dc66aa23e9385f645f22b0e7533657cd4bec152",
+    "data/words/ko.js": "1f139c77974cade56f022f1e9ed82bd1b7d69c268a69a593433f30c257c8cdac",
+    "data/words/pt-BR.js": "095af2138c85bb584fbf42b23bb3cc724d676db1b1e86606e8b0193a2545f5c5",
+    "data/words/ru.js": "0d1774e3304d0b0b053a2c039e45a68a6e6cd6bfc2b94356c683352814d6c33f",
+    "data/words/th.js": "f3a42bc72942c3a0477e75f80de289beff14e1698200d81e21e5642eed671660",
+    "data/words/tr.js": "d27f1b928d56da7ee3ff20da09a23467ae4208562a4b857a3c9e54d48af65dd3",
+    "data/words/vi.js": "401dd53ea52a71c8bf8752748250ad2d530d0f32b99ff46a9d72772cdd318d0a",
+    "data/words/zh-CN.js": "56755a2396ccc4bde745a9eae302849d83511e76786c0359fd9d9218c4e31f63",
+    "data/words/zh-TW.js": "ba0dbe3e521885cd21ab11803796dd097de80c15d80940835f9cd5c092b48065",
+    "index.html": "9af59dcccd70a374d0c8be6cc4776c323fe0f4c3a5e16aff9640e0cfe905df94",
+    "js/comment.js": "d0fc41d1f23a4ad5f478e7217572dd8abee4cdd068f6449e85d83c461fea8dae",
+    "js/core.js": "f73e11cc2bc714ada436d3407601b2465c8645db245ebb6c9d50081cf836d434",
+    "js/gripe.js": "65e3e48d96a4eab4fc1b01f39b6c15aaebad5ebbc42509b8062e17606419f907",
+    "js/i18n.js": "0940dad31e0d586e22c5e7a26a0154ab361b9e6ebb3b9736642978c320db0a00",
+    "js/main.js": "bc897e33a3e2299afda7d51009b622717bc9c7af4b43eea436544b29ffd58fcd",
+    "js/movie.js": "b0f665ec1f3f0f6e63161ea1d2ce781408a15b4eb1a06a522ee8f27e72b812e1",
+    "js/tune.js": "0f610260b6f396dc17bd3d463dbf82c73c36de23469b4dce3da2557534de594f"
+  }
+}
