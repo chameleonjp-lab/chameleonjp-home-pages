@@ -336,5 +336,44 @@ class LabCounterParity(TestCase):
                         self.assertRaises(ValueError, review, live, bad)
 
 
+
+class PagesBusy(TestCase):
+    def test_overlap_rechecks_and_respects_the_time_limit(self):
+        import subprocess
+        from textwrap import dedent
+        path = Path(__file__).resolve().parents[1] / '.github/workflows/head-spinner.yml'
+        body = path.read_text().split('          # Read the receiver contract', 1)[0]
+        start = body.find('          for attempt in {0..20}; do')
+        self.assertNotEqual(start, -1)
+        check = dedent(body[start:])
+        # Exercise the actual shell loop without fetching, sleeping or deploying.
+        fixture = r"""
+set -euo pipefail
+repo=example
+waits=0
+gh() {
+  [[ "$1" == run && "$2" == list ]] || return 2
+  if [[ "$mode" == bad ]]; then echo invalid
+  elif (( waits < busy )); then echo 1
+  else echo 0
+  fi
+}
+sleep() { [[ "$1" == 15 ]] || exit 2; waits=$((waits+1)); }
+"""
+        for busy, mode, result in [(0, 'ok', 'ready:0'), (2, 'ok', 'ready:2'),
+                                   (20, 'ok', 'ready:20'), (21, 'ok', '::error::'),
+                                   (0, 'bad', None)]:
+            with self.subTest(busy=busy, mode=mode):
+                proc = subprocess.run(['/bin/bash', '-c', fixture + check + '\necho "ready:$waits"'],
+                                      env={'busy':str(busy), 'mode':mode, 'PATH':'/nonexistent'},
+                                      text=True, capture_output=True, timeout=4)
+                if busy > 20 or result is None:
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertNotIn('ready:', proc.stdout)
+                else:
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                if result is not None:
+                    self.assertIn(result, proc.stdout)
+
 if __name__ == '__main__':
     main(verbosity=2)
