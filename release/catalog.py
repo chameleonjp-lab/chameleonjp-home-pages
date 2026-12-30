@@ -17,6 +17,7 @@ import irregular
 import santa
 import nail_art
 import sruatnec
+import joya
 import ohmygod
 import korenanda
 import hashigo
@@ -42,7 +43,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False):
+def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False, bell=False):
     def fail(error):
         raise error
 
@@ -68,6 +69,8 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if bell:
+        joya.check_additions(outside)
     if voices:
         ohmygod.check_additions(outside)
     if race:
@@ -122,8 +125,8 @@ DATE_GAME_RECEIPT = '499c56dfe93958fbb872e4eec931f6a3e9c877abd5b5454bf5d30dc7941
 DATE_PUBLIC_STATS = 'e55a9c4802636688a6c20d6c2f019d5d63785519dcbd0c0ce0b5861eacc507e6'
 DATE_LAB = 'https://chameleonjp.com/chameleonjp_lab/'
 DATE_GAME = 'https://chameleonjp.com/head_spinner/release.json'
-# Public index before Ruatnec, paired with the unchanged canonical catalog.
-PREVIOUS_CANONICAL_INDEX = 'f319ebbd75831946846e3915eedc289ec486200e337fee08d5bcc13202cc9af3'
+# Public index before Joya, paired with the unchanged canonical catalog.
+PREVIOUS_CANONICAL_INDEX = '15b7206945930cdb887a37136059f1d1b043bc5bfa2f27d7ba2b436c994fba5c'
 
 
 def verify_date_rollout(root, wanted_catalog, wanted_index, read, *, previous=None, game_receipt=None):
@@ -219,6 +222,7 @@ def stage_games(root):
     korenanda.install(root)
     hashigo.install(root)
     sruatnec.install(root)
+    joya.install(root)
     ohmygod.install(root)
 
 
@@ -245,7 +249,7 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True)
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True, bell=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
     # Rehearse the exact final transforms and exporter with synthetic scores

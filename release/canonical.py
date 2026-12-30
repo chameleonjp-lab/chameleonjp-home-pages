@@ -7,6 +7,7 @@ import santa_lab
 import korenanda_lab
 import hashigo_lab
 import sruatnec_lab
+import joya_lab
 import subprocess
 import tempfile
 from hashlib import sha256
@@ -21,7 +22,7 @@ DIRECTORY = LAB + 'index.html'
 CATALOG = LAB + 'lab-catalog.js'
 SENDER = LAB + 'play-start.js'
 LIQUID = 'liquid_reversi/src/game/play-count.js'
-LAB_REV = '7aecdfa46c9912cc88a217037aa400420170e89e'
+LAB_REV = '8f9986805bb2e96084f3617b901f48f63cdf23bc'
 LIQUID_REV = '53be2df517f918ef6b4d7f4bcaa9eb4a0c776d0c'
 PINS = json.loads((HERE / 'canonical.json').read_bytes())
 
@@ -40,7 +41,7 @@ RENAMED = {
     'Medjedshin_ha_mamotteru': 'medjedshin_ha_mamotteru',
 }
 GAMES = {row[0] for row in json.loads((HERE / 'games.json').read_bytes())}
-GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME, korenanda_lab.NAME, hashigo_lab.NAME, sruatnec_lab.NAME})
+GAMES.update({'head_spinner', 'kubitori_hyakushou', 'inu_to_amayadori', 'usagi_no_hoshihiroi', 'irregular', santa_lab.NAME, korenanda_lab.NAME, hashigo_lab.NAME, sruatnec_lab.NAME, joya_lab.NAME})
 
 
 def digest(data):
@@ -80,6 +81,7 @@ def routes():
     result[korenanda_lab.NAME] = korenanda_lab.SITE
     result[hashigo_lab.NAME] = hashigo_lab.SITE
     result[sruatnec_lab.NAME] = sruatnec_lab.SITE
+    result[joya_lab.NAME] = joya_lab.SITE
     return result
 
 
@@ -138,7 +140,8 @@ def transform(key, body, sources):
         text = canonical_links(text).replace('lab-catalog.js?v=' + PINS['previous'][CATALOG][:12],
                                              'lab-catalog.js?v=' + PINS['published'][CATALOG][:12])
         listed = korenanda_lab.rewrite(key, santa_lab.rewrite(key, text.encode()))
-        text = sruatnec_lab.rewrite(key, hashigo_lab.rewrite(key, listed)).decode()
+        listed = sruatnec_lab.rewrite(key, hashigo_lab.rewrite(key, listed))
+        text = joya_lab.rewrite(key, listed).decode()
     elif key == LAB + 'ranking.html':
         from render import lab_text
         source = sources[key].decode().replace('</head>', '<meta name="lab-public-statistics" content="1">\n</head>', 1)
@@ -172,7 +175,10 @@ def stage(root, sources):
     quiz = (root / korenanda_lab.PREFIX / 'js/app.js').read_text()
     ladder = (root / hashigo_lab.PREFIX / 'js/main.js').read_text()
     race = (root / sruatnec_lab.PREFIX / 'js/starts.js').read_text()
-    if '/' + SENDER + '?v=' + PINS['published'][SENDER][:12] not in race:
+    bell = (root / joya_lab.PREFIX / 'game/starts.js').read_text()
+    if '/' + SENDER + '?v=' + PINS['published'][SENDER][:12] not in bell:
+        raise ValueError('Joya must use the reviewed common sender')
+    if '/' + SENDER + '?v=438e30a15e27' not in race:
         raise ValueError('Ruatnec must use the reviewed common sender')
     if '/' + SENDER + '?v=513566cb6b75' not in ladder:
         raise ValueError('100 m Ladder must use the reviewed common sender')
@@ -246,7 +252,7 @@ def verify_live():
     for name in ('settings/index.html', 'continue/index.html'):
         pending[name] = digest((HERE / 'continue/index.html').read_bytes())
     pending[LAB] = pending[DIRECTORY]
-    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876', '17f465f2fe35', '94bd501c11a6', '7c43f48cf941', pending[SENDER][:12]):
+    for suffix in ('kubitori1', 'amayadori1', 'adcb85af67f9', 'b6915d96a876', '17f465f2fe35', '94bd501c11a6', '7c43f48cf941', '513566cb6b75', '438e30a15e27', pending[SENDER][:12]):
         pending[SENDER + '?v=' + suffix] = pending[SENDER]
     pending[CATALOG + '?v=' + pending[CATALOG][:12]] = pending[CATALOG]
     pending[LAB + 'ranking-files.mjs?v=2'] = pending[LAB + 'ranking-files.mjs']

@@ -1124,10 +1124,12 @@ class IrregularRelease(TestCase):
         import korenanda_lab
         import hashigo_lab
         import sruatnec_lab
+        import joya_lab
         # Exercise only the checked-in counter code, without loading the site.
         code = kubitori_counts.DETAIL_COUNT
         for old, new in [*origin._RULES, *usagi_lab.COUNT_EDITS, *i.EDITS[i.DIRECTORY], *santa_lab.EDITS[i.DIRECTORY],
-                         *korenanda_lab.EDITS[i.DIRECTORY], *hashigo_lab.EDITS[i.DIRECTORY], *sruatnec_lab.EDITS[i.DIRECTORY]]:
+                         *korenanda_lab.EDITS[i.DIRECTORY], *hashigo_lab.EDITS[i.DIRECTORY], *sruatnec_lab.EDITS[i.DIRECTORY],
+                         *joya_lab.EDITS[i.DIRECTORY]]:
             if old in code:
                 code = code.replace(old, new, 1)
         self.assertIn(i.RETRY_EDIT[1], code)
@@ -1152,7 +1154,7 @@ class IrregularRelease(TestCase):
             return liveCounters;
           }
           const a=tab(), b=tab();
-          for (const slug of ['sruatnec','100m_hashigo','korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
+          for (const slug of ['bonnoumekkyaku_joyanokane','sruatnec','100m_hashigo','korenanda','santa_-flyingdisc','irregular','usagi_no_hoshihiroi','kubitori_hyakushou']) {
             value=undefined;
             calls.length=0;
             assert.equal(await a.get(slug).read(), null);
@@ -1203,7 +1205,8 @@ class IrregularRelease(TestCase):
         import lab_update as lab
         import kubitori_card as farmer
         import korenanda_lab as quiz
-        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + quiz.SLOT.encode() + b'other works'
+        import joya_lab as bell
+        old = b'<title>Lab</title>' + lab.SLOT + lab.CARD + quiz.SLOT.encode() + bell.SLOT.encode() + b'other works'
         with patch.object(farmer, 'GUIDE_SERVED', lab.digest(old)), patch.object(lab, 'GUIDE_AFTER', lab.digest(old)):
             prior = farmer.guide(old)
             guide = farmer.title_edit(lab.GUIDE, prior)
@@ -1244,6 +1247,15 @@ class IrregularRelease(TestCase):
                 self.assertEqual((len(race.TITLES), len(race.DESCRIPTIONS)), (15, 15))
                 self.assertRaises(ValueError, lab.guide_bytes, updated + race.ENTRY.encode())
                 self.assertRaises(ValueError, lab.guide_bytes, updated.replace(b'sruatnec/assets/images/share.jpg', b'wrong.jpg'))
+                latest = bell.rewrite(lab.GUIDE, updated)
+                self.assertEqual(lab.guide_bytes(latest), old)
+                self.assertEqual(latest.count(('id="title-' + bell.NAME + '"').encode()), 1)
+                self.assertIn((bell.SLOT + bell.ENTRY).encode(), latest)
+                self.assertIn((bell.SITE + 'share/joya-bell.jpg').encode(), latest)
+                self.assertEqual((len(bell.TITLES), len(bell.DESCRIPTIONS)), (15, 15))
+                self.assertTrue(bell.ITEM['playOnly'])
+                self.assertRaises(ValueError, lab.guide_bytes, latest + bell.ENTRY.encode())
+                self.assertRaises(ValueError, lab.guide_bytes, latest.replace(b'joya-bell.jpg', b'changed.jpg'))
                 self.assertIn((santa.SITE + santa.IMAGE).encode(), current)
                 self.assertNotIn(b'/santa_-flyingdisc/', current)
                 previous_url = current.replace(b'/santa_flyingdisc/', b'/santa_-flyingdisc/')
@@ -1453,6 +1465,73 @@ class NailStudio(TestCase):
                         return (key.encode() if key.endswith(('.js', '.css')) else b'old'), b'text/html'
                     return fetch(url)
                 self.assertRaises(ValueError, nails.verify_live, wrong)
+
+
+class Joya(TestCase):
+    def test_release_rejects_unapproved_assets_and_private_preview(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile
+        import joya
+        rev, files = joya.manifest()
+        self.assertEqual(len(files), 61)
+        self.assertEqual(len([k for k in files if k.startswith('lang/')]), 15)
+        self.assertEqual([k for k in files if k.endswith('.jpg')], ['share/joya-bell.jpg'])
+        self.assertRaises(ValueError, joya.unique, [('A', 1), ('A', 1)])
+        inventory = {joya.PREFIX + k: v for k, v in files.items()}
+        for key in (*files, 'demo.js', '../index.html'):
+            self.assertRaises(ValueError, joya.check_additions, {**inventory, joya.PREFIX + key: 'bad'})
+        inventory['index.html'] = 'unchanged'
+        joya.check_additions(inventory)
+        self.assertEqual(inventory, {'index.html': 'unchanged'})
+        for mode in ('missing', 'bad', 'extra', 'preview', 'wrong-share', 'ok'):
+            batch = {k:k.encode() for k in files}
+            batch['index.html'] = (
+                f'rel="canonical" href="{joya.SITE}" property="og:url" content="{joya.SITE}" '
+                f'property="og:image" content="{joya.SITE}share/joya-bell.jpg" '
+                f'name="twitter:image" content="{joya.SITE}share/joya-bell.jpg"').encode()
+            batch['game/share.js'] = b'wrong' if mode == 'wrong-share' else joya.SITE.encode()
+            if mode == 'preview':
+                batch['game/game.js'] = b'previewEnding'
+            pins = {k:sha256(b).hexdigest() for k,b in batch.items()}
+            if mode == 'missing':
+                del batch['lang/ja.js']
+            if mode == 'bad':
+                batch['game/starts.js'] = b'changed'
+            if mode == 'extra':
+                batch['../unexpected.js'] = b'unexpected'
+            buf = BytesIO()
+            prefix = f'{joya.NAME}-{rev}/'
+            with ZipFile(buf, 'w') as z:
+                z.writestr(prefix + 'tests/sample.mjs', b'not for release')
+                z.writestr(prefix + 'dist/.nojekyll', b'')
+                for k,b in batch.items():
+                    z.writestr(prefix + 'dist/' + k,b)
+            with TemporaryDirectory() as tmp, patch.object(joya,'manifest',return_value=(rev,pins)):
+                root = Path(tmp)
+                if mode != 'ok':
+                    self.assertRaises(ValueError, joya.install, root, lambda _:buf.getvalue())
+                    self.assertFalse(list(root.iterdir()))
+                else:
+                    joya.install(root, lambda _:buf.getvalue())
+                    self.assertEqual({p.relative_to(root / joya.NAME).as_posix():p.read_bytes()
+                                      for p in root.rglob('*') if p.is_file()}, batch)
+
+    def test_bell_and_thumbnail_readback(self):
+        from hashlib import sha256
+        import joya
+        rev, files = joya.manifest()
+        pins = {k:sha256(k.encode()).hexdigest() for k in files}
+        def fetch(url):
+            self.assertTrue(url.startswith(joya.SITE))
+            name = url[len(joya.SITE):] or 'index.html'
+            mime = {'.html':b'text/html', '.css':b'text/css', '.js':b'text/javascript', '.jpg':b'image/jpeg'}
+            return name.encode(), mime.get(Path(name).suffix,b'application/octet-stream')
+        with patch.object(joya, 'manifest',return_value=(rev,pins)), patch.object(joya.time,'sleep'):
+            joya.verify_live(fetch)
+            for path in ('', 'game/starts.js', 'share/joya-bell.jpg'):
+                wrong = lambda url:(b'wrong',b'text/html') if url == joya.SITE + path else fetch(url)
+                self.assertRaises(ValueError, joya.verify_live, wrong)
 
 
 class Sruatnec(TestCase):
