@@ -120,3 +120,11 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 [Oh My God](https://chameleonjp.com/ohmygod/) は[ゲーム本体](https://github.com/chameleonjp-lab/ohmygod)の main にマージした版から、dist の23ファイルだけを配信します。9人分の音声、9場面の最初の画像、画面と動作に必要なファイルを含みます。テストと開発記録は配信対象外です。
 
 更新時はマージ後のコミットと各ファイルの SHA-256 を `release/ohmygod.json` に記録します。構成が変わった場合は `release/ohmygod.py` のファイル一覧も照合します。`python3 -B release/test_catalog.py OhMyGod` で配信範囲を検査し、公開後には入口と23ファイルを新ドメインから再取得して確認します。
+
+## 除夜の鐘の公開
+
+[煩悩滅却の一打　除夜の鐘](https://chameleonjp.com/bonnoumekkyaku_joyanokane/) は [ゲーム本体](https://github.com/chameleonjp-lab/bonnoumekkyaku_joyanokane) の main にマージした版を使います。配信する61ファイルとコミットを joya.json に固定し、joya.py で照合します。Sites 専用の演出確認ボタンや開発用のテストは配信しません。
+
+実験場の「タイミング」と作品一覧に15言語で掲載します。センサーの確認を終え、利用者が綱を引いた時点で一打につき1回と数えます。再挑戦でも同じです。許可の確認、画面の復帰、結果の再表示、画像の共有では加算しません。共通の送信処理で同じ開始記録の重複を防ぎ、実験場には回数だけを掲載します。
+
+更新時は python3 -B release/test_catalog.py と python3 -B release/test_refresh_counts.py を実行します。公開後はゲームのトップと61ファイル、実験場の作品詳細と公開集計を照合します。
