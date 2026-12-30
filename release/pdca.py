@@ -36,11 +36,14 @@ REQUIRED = {
     'index.html',
     'js/comment.js',
     'js/core.js',
+    'js/flat.js',
     'js/gripe.js',
     'js/i18n.js',
     'js/main.js',
     'js/movie.js',
     'js/tune.js',
+    'vendor/THREE-LICENSE.txt',
+    'vendor/three.min.js',
 }
 
 
@@ -78,7 +81,7 @@ def install(root, fetch=download):
             if not item.filename.startswith(source) or item.is_dir():
                 continue
             key = item.filename[len(source):]
-            if key == 'README.md':
+            if key in {'README.md', 'tests/browser.cjs', 'tests/words.cjs'}:
                 continue
             if (key not in files or key in data or item.file_size > MAX_FILE or
                     stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)):
@@ -122,11 +125,13 @@ def public_file(url):
 def verify_live(fetch=public_file):
     rev, files = manifest()
     types = {'.js': (b'application/javascript', b'text/javascript'),
-             '.html': (b'text/html',), '.css': (b'text/css',), '.jpg': (b'image/jpeg',)}
-    pending = ['', *files]
+             '.html': (b'text/html',), '.css': (b'text/css',), '.txt': (b'text/plain',)}
+    # Also verify the exact asset URLs used by the progress screen.
+    boot_files = [name for name in files if name.endswith(('.css', '.js')) and not name.startswith('data/words/')]
+    pending = ['', *files, *(name + '?v=3' for name in boot_files)]
 
     def matches(path):
-        key = path or 'index.html'
+        key = path.partition('?')[0] or 'index.html'
         try:
             body, mime = fetch(SITE + path)
             return (mime in types.get(Path(key).suffix, (mime,)) and
@@ -139,6 +144,7 @@ def verify_live(fetch=public_file):
         with ThreadPoolExecutor(4) as pool:
             pending = [p for p, ok in zip(pending, pool.map(matches, pending)) if not ok]
         if not pending:
-            print('Verified pdca', SITE, rev, len(files), 'files and root')
+            print('Verified pdca', SITE, rev, len(files), 'files and root plus', len(boot_files), 'versioned URLs')
             return
     raise ValueError('pdca not current: ' + ', '.join(SITE + p for p in pending))
+
