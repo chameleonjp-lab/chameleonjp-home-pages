@@ -1,5 +1,5 @@
 {
-  "commit": "182d631a923ac0fe33e70b58bbaafd802f679073",
+  "commit": "b1b804cec49c19ed0f4b9d20c09b3a1dfde0fad5",
   "files": {
     "assets/fonts/LICENSE-VT323.txt": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298",
     "assets/fonts/LICENSE.txt": "a0e37147ea540c0a2f46039aac2c8fa42b0457018cb49bcd6a5771619c46a7a7",
@@ -129,7 +129,7 @@
     "src/config.js": "c39696722b3023042e21fbb496e46eec11ce88c6ba5d4b6cfd28908662403d3b",
     "src/core/audio.js": "2a5ca793e6a0efe5d931844f110c1738872d44c97f9c0d53e353bab2ddf91347",
     "src/core/flow.js": "114a4c03c85541c1528e9d300061386f104948c375411b1c6578b098c6578ec5",
-    "src/core/input.js": "95a1ba1087fc3137b24ae10e5bb0d52865d3cc3e9fa1fb5b44b5a17382e7ebe8",
+    "src/core/input.js": "6ad92cd3c0931896cf45e1189efd8b4db088c0edc0ffc361f86b58abb5ec11a0",
     "src/core/loop.js": "2e4a1ebbdc13b6a760dd02952739e7d7e04d361344ecc05266e6dbdbf6bf4ae0",
     "src/core/net.js": "7392e53981bfddb42003d647a3a072ae05546da911e7f9fec837c175d8420163",
     "src/core/record.js": "5b22781ae921721b5e3ee6f6549831951f06d209cff3d81d5c7bffcc7c814322",
