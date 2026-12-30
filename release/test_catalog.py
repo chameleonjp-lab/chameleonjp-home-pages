@@ -661,8 +661,8 @@ class RunningFarmer(TestCase):
         self.assertEqual(len(k.MUSTER_FILES), 21)
         self.assertEqual(len(k.MUSTER_VERSIONS), 22)
         self.assertEqual(k.MUSTER_VERSIONS[k.IMAGE], 'title1')
-        self.assertEqual(k.MUSTER_VERSIONS['styles/style.css'], 'field7')
-        self.assertEqual(k.MUSTER_VERSIONS['src/app.mjs'], 'field7')
+        self.assertEqual(k.MUSTER_VERSIONS['styles/style.css'], 'keys9')
+        self.assertEqual(k.MUSTER_VERSIONS['src/app.mjs'], 'keys8')
         for name in ('src/core/frames.mjs', 'src/models/warrior.mjs',
                      'src/render/barrage.mjs', 'src/render/culling.mjs', 'src/render/land.mjs',
                      'src/render/opening.mjs', 'src/render/paint.mjs'):
