@@ -128,7 +128,7 @@ def verify_live(fetch=public_file):
              '.html': (b'text/html',), '.css': (b'text/css',), '.txt': (b'text/plain',)}
     # Also verify the exact asset URLs used by the progress screen.
     boot_files = [name for name in files if name.endswith(('.css', '.js')) and not name.startswith('data/words/')]
-    pending = ['', *files, *(name + '?v=3' for name in boot_files)]
+    pending = ['', *files, *(name + '?v=4' for name in boot_files)]
 
     def matches(path):
         key = path.partition('?')[0] or 'index.html'
