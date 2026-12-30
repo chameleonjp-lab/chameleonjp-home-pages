@@ -268,9 +268,9 @@ def sortie_manifest():
 
 
 # Muster and random sortie result palettes. The title artwork, score pages and shared start counter keep their existing pins.
-MUSTER_REV = 'fcace33c1d01c5fd7d92908dcbbed3f4613f64e8'
+MUSTER_REV = '9bd49b46ece79e9bac16f80a19c3faa6ede3bc38'
 MUSTER_FILES = {
-    'index.html': '60e6bb95ed9e79506be9b63627e29013744207ae7f2d7a44323bbacdc09aeb8d',
+    'index.html': '9e917a32949fec937d85520071a87b6975f09412a964399838f9ee62a69cacb5',
     'src/app.mjs': 'f0d69b984e1e2d200ba95fe554a9dc6bd92e8edaab19dd935d1e1d6f1f347760',
     'src/audio/sound.mjs': 'a1324de97b5df11ef5c11aea100a8ed4643d3fea813128fcaf6e34f255f72823',
     'src/core/checkpoint.mjs': 'aa7791768c59e7f9a32e639213baefa84eb9e8b8f6214c024d7ffaf80734ff76',
@@ -290,7 +290,7 @@ MUSTER_FILES = {
     'src/ui/ending.mjs': 'f657debe1d80a42809c428e3bb734b6a03349f8fde8fb71dff59a28a4173511e',
     'src/ui/share.mjs': 'fa5b60206409c74441684512213f3fa22240870ce4ff5844ff0121534a45317d',
     'styles/language.css': 'c3b6f51f38a95cc0662042cef1c2010116bd9b99e299a00d2e2dc368df4ad507',
-    'styles/style.css': '73b8a3844a9149ec46cf816f5a667c0a142d5304165067b8c59dfcffe5c37b4d',
+    'styles/style.css': '3218faf940ed8006b9fb30206318f6cfdb8b04624374e073423a58ce9f368518',
 }
 # Every versioned URL referenced by this page, including unchanged imports.
 MUSTER_MODULES = {
@@ -306,7 +306,7 @@ MUSTER_VERSIONS = {
     'src/app.mjs': 'keys8',
     'src/ui/share.mjs': 'field5',
     'styles/language.css': 'field5',
-    'styles/style.css': 'keys8',
+    'styles/style.css': 'keys9',
     'src/core/frames.mjs': 'field6',
     'src/i18n/sortie.mjs': 'field4',
     'src/models/warrior.mjs': 'field6',
