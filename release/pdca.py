@@ -51,6 +51,7 @@ REQUIRED = {
     'js/i18n.js',
     'js/ideas.js',
     'js/ideas2.js',
+    'js/koma.js',
     'js/main.js',
     'js/movie.js',
     'js/story.js',
@@ -141,7 +142,7 @@ def verify_live(fetch=public_file):
              '.html': (b'text/html',), '.css': (b'text/css',), '.txt': (b'text/plain',)}
     # Also verify the exact asset URLs used by the progress screen.
     boot_files = [name for name in files if name.endswith(('.css', '.js')) and not name.startswith('data/words/')]
-    pending = ['', *files, *(name + '?v=10' for name in boot_files)]
+    pending = ['', *files, *(name + '?v=11' for name in boot_files)]
 
     def matches(path):
         key = path.partition('?')[0] or 'index.html'
