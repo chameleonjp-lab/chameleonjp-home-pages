@@ -40,6 +40,8 @@ REQUIRED = {
     'js/gif.js',
     'js/gripe.js',
     'js/i18n.js',
+    'js/ideas.js',
+    'js/ideas2.js',
     'js/main.js',
     'js/movie.js',
     'js/tune.js',
@@ -82,7 +84,7 @@ def install(root, fetch=download):
             if not item.filename.startswith(source) or item.is_dir():
                 continue
             key = item.filename[len(source):]
-            if key in {'README.md', 'tests/browser.cjs', 'tests/words.cjs'}:
+            if key in {'README.md', 'tests/browser.cjs', 'tests/movie.cjs', 'tests/words.cjs'}:
                 continue
             if (key not in files or key in data or item.file_size > MAX_FILE or
                     stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)):
@@ -129,7 +131,7 @@ def verify_live(fetch=public_file):
              '.html': (b'text/html',), '.css': (b'text/css',), '.txt': (b'text/plain',)}
     # Also verify the exact asset URLs used by the progress screen.
     boot_files = [name for name in files if name.endswith(('.css', '.js')) and not name.startswith('data/words/')]
-    pending = ['', *files, *(name + '?v=7' for name in boot_files)]
+    pending = ['', *files, *(name + '?v=8' for name in boot_files)]
 
     def matches(path):
         key = path.partition('?')[0] or 'index.html'
