@@ -235,7 +235,7 @@ def stage_games(root):
 
 if __name__ == '__main__':
     from lab_update import COUNT_ONLY_SERVED, DIRECTORY, PINS, GUIDE, GUIDE_SERVED, LIST_HEAD_SPINNER, digest
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head())
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), controls=True)
     served = {**{k:v['served'] for k,v in PINS['files'].items()},GUIDE:GUIDE_SERVED}
     if LIST_HEAD_SPINNER:
         served[DIRECTORY] = COUNT_ONLY_SERVED
