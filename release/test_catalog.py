@@ -1667,7 +1667,7 @@ class Jimaku(TestCase):
         import jimaku as game
         rev, files = game.manifest()
         self.assertEqual(game.SITE, 'https://chameleonjp.com/jimaku_challenge/')
-        self.assertEqual(len(files), 88)
+        self.assertEqual(len(files), 89)
         self.assertEqual(len([k for k in files if k.endswith('.mp4')]), 23)
         self.assertEqual(len([k for k in files if k.endswith('.mjs')]), 14)
         self.assertEqual(len(game.DUBS), 14)
@@ -1675,6 +1675,7 @@ class Jimaku(TestCase):
             for template in ('ui/{}.json', 'stories/{}.json', 'audio/{}.bin'):
                 self.assertIn(template.format(locale), files)
         self.assertIn('ui/ja.json', files)
+        self.assertIn('stories/ja.json', files)
         self.assertIn('assets/bulletin.m4a', files)
         self.assertRaises(ValueError, game.unique, [('x', 1), ('x', 2)])
         keep = {'index.html': 'home', 'jimaku_challenge_other/index.html': 'other'}

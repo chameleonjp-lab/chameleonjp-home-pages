@@ -131,6 +131,6 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 
 ## 字幕チャレンジの公開
 
-[字幕チャレンジ](https://chameleonjp.com/jimaku_challenge/) は[ゲーム本体](https://github.com/chameleonjp-lab/jimaku_challenge)の main にマージした版から、dist 内の88ファイルだけを配信します。ニュース動画23本、音声確認用の短い音声、画像、画面、字幕・採点・保存・広告の処理、動画ライブラリとライセンスを含みます。15言語の画面、14言語の吹替音声と採点用原稿、速報音と音声クレジットも配信します。選んだ言語だけを読み込みます。検査用ページは配信しません。
+[字幕チャレンジ](https://chameleonjp.com/jimaku_challenge/) は[ゲーム本体](https://github.com/chameleonjp-lab/jimaku_challenge)の main にマージした版から、dist 内の89ファイルだけを配信します。ニュース動画23本、音声確認用の短い音声、画像、画面、字幕・採点・保存・広告の処理、動画ライブラリとライセンスを含みます。15言語の画面、14言語の吹替音声と採点用原稿、結果に表示する日本語の原稿、速報音と音声クレジットも配信します。選んだ言語だけを読み込みます。検査用ページは配信しません。
 
 更新時は release/jimaku.json にコミットと各ファイルの SHA-256 を記録し、構成が変わる場合は release/jimaku.py の一覧と照合します。公開前は python3 -B release/test_catalog.py Jimaku、公開後は python3 -B release/jimaku.py で、入口と全ファイルの内容と配信形式を確認します。
