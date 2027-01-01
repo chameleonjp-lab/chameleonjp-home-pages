@@ -678,13 +678,14 @@ class RunningFarmer(TestCase):
         _, before = k.sortie_manifest()
         rev, after = k.manifest()
         self.assertEqual(rev, k.MUSTER_REV)
-        self.assertEqual(len(after), 88)
+        self.assertEqual(len(after), 89)
+        self.assertEqual(after.keys() - before.keys(), {'src/ui/result-footer.mjs'})
         self.assertEqual({p for p in after if after[p] != before.get(p)}, k.MUSTER_FILES.keys())
-        self.assertEqual(len(k.MUSTER_FILES), 21)
-        self.assertEqual(len(k.MUSTER_VERSIONS), 22)
+        self.assertEqual(len(k.MUSTER_FILES), 22)
+        self.assertEqual(len(k.MUSTER_VERSIONS), 23)
         self.assertEqual(k.MUSTER_VERSIONS[k.IMAGE], 'title1')
-        self.assertEqual(k.MUSTER_VERSIONS['styles/style.css'], 'keys9')
-        self.assertEqual(k.MUSTER_VERSIONS['src/app.mjs'], 'keys8')
+        for key in ('styles/style.css', 'src/app.mjs', 'src/ui/result-footer.mjs'):
+            self.assertEqual(k.MUSTER_VERSIONS[key], 'record1')
         for name in ('src/core/frames.mjs', 'src/models/warrior.mjs',
                      'src/render/barrage.mjs', 'src/render/culling.mjs', 'src/render/land.mjs',
                      'src/render/opening.mjs', 'src/render/paint.mjs'):
@@ -723,7 +724,8 @@ class RunningFarmer(TestCase):
             k.check_live(serve)
             expected = {k.SITE + key + '?v=' + version for key, version in k.MUSTER_VERSIONS.items()}
             self.assertEqual({url for url in requested if '?' in url}, expected)
-            for key in ('src/app.mjs', 'src/ui/share.mjs', 'styles/language.css', 'src/render/paint.mjs', 'styles/style.css'):
+            for key in ('src/app.mjs', 'src/ui/result-footer.mjs', 'src/ui/share.mjs',
+                        'styles/language.css', 'src/render/paint.mjs', 'styles/style.css'):
                 bad = k.SITE + key + '?v=' + k.MUSTER_VERSIONS[key]
                 self.assertRaises(ValueError, k.check_live, serve)
 
