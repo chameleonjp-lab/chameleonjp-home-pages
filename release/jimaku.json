@@ -1,5 +1,5 @@
 {
-  "commit": "36e564ad216333d441fc0f090e64eeb55b70bb6d",
+  "commit": "7b7fe97deb801e5643eedc7e3fd1c7a239c655a6",
   "files": {
     "ad-slot.mjs": "af9158752a4725c3da84101c424e1cace7338a0240b66bc6c3e6012fe7eb399d",
     "assets/bulletin.m4a": "4ab6858ddb8d775b9a13fadab89cd6bcdbad51ecf7d912eca2ec2a3e7cb03ce5",
@@ -23,9 +23,9 @@
     "assets/news-17.mp4": "4c0231cd4eebc6d86002f08ae074991a18706971bd1d90237158fa921556460b",
     "assets/news-18.mp4": "5e0140b0f80338e6a0564ea447ec92128fa04f27ca0015c145887f73f92436b7",
     "assets/news-19.mp4": "1314b093043535a872b8e9e729781be14f8a9f0c311c0474d6cf40be460fab43",
-    "assets/news-20.mp4": "1fff2a3e30718be0118daa64abcf228c3f4ee2a7d00c38ff009dbb3d1ab85525",
+    "assets/news-20.mp4": "40bb15b60b6fc3d74d0540dec25184f4e3696e880f76e922461f7c686a2745ef",
     "assets/news-21.mp4": "192f05d70d29549355c3b1063a663de7a0996665692ad26ab80f9bb8d2556436",
-    "assets/news-22.mp4": "d5e0c83e7126ad29959edfde33bef2277e4c281fa50b495e67c9b6a7a10de65b",
+    "assets/news-22.mp4": "501718a8b34446256a58f769d5a352991f5a7f3f00c5314dd0dd3f1479ed4ebd",
     "assets/news-23.mp4": "e35bec5c6c4a8b940e235aa980619c355dc5c80f93c893beede9968d26db21b2",
     "assets/poster.jpg": "7814a65cd6213b3acc377fc0aa41f892be5e39f5e159afe85b9a195b389e200e",
     "audio/de.bin": "133ddb0d1c46e1a4947be7f659aa80f5ad264abb6b5be948a4155e6de938f047",
