@@ -1,5 +1,5 @@
 {
-  "commit": "41c719151a25dae3fdb1f1e9d782b036e164a9e1",
+  "commit": "8a5c77a892a611f7534d2bb10d66aa0aad3c1c4f",
   "files": {
     "assets/art/and.webp": "507fbc859c60d0c244e293d9706f8977a3e03e5bf3312569932a764072f2ed61",
     "assets/art/ant.webp": "f1b06ef4fe40271e9170c2a3d23e852a01b55e5b841d97fabccec26f9a173b53",
@@ -212,7 +212,7 @@
     "src/audio/finale.js": "78416cf7f4f66bce7bb2c5853d989c60e37e826806ce6d5a1af6c7e63c317250",
     "src/audio/spiked.js": "b1ab65d3a68b501befa6b9159bb42e800c7477ddc2de2792672a912d0c0b137c",
     "src/audio/story.js": "0839612b379533309217cf071ee29f7950b8b69f3c111a3a31edc07a30565c33",
-    "src/core/input.js": "8530219b31d1495e207558e27f7c15798b834bb59bc17aa7dc9919f4392104c8",
+    "src/core/input.js": "febce9634c738aeb173a7a7b74117d5285ec16c012c1816e2cc2449bb01df602",
     "src/core/nights.js": "eb2afed4be5a6b539206576ad21e04d6e7a3659347deba6ce4887c6d7e1aee4d",
     "src/core/save.js": "18ca50e1bd8788937ea9ec7b8f1db25648c541de70d81db876ff2745ddabcef5",
     "src/core/sim.js": "6e1f7a560a862c6c6d04295d78636a1141dfdac60c4667b65d962c0f2e8704eb",
