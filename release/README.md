@@ -128,3 +128,9 @@ python3 release/test_catalog.py で正例・拒否例を実行。通常の publi
 実験場の「タイミング」と作品一覧に15言語で掲載します。センサーの確認を終え、利用者が綱を引いた時点で一打につき1回と数えます。再挑戦でも同じです。許可の確認、画面の復帰、結果の再表示、画像の共有では加算しません。共通の送信処理で同じ開始記録の重複を防ぎ、実験場には回数だけを掲載します。
 
 更新時は python3 -B release/test_catalog.py と python3 -B release/test_refresh_counts.py を実行します。公開後はゲームのトップと61ファイル、実験場の作品詳細と公開集計を照合します。
+
+## 生字幕の公開
+
+[生字幕](https://chameleonjp.com/jimaku_challenge/) は[ゲーム本体](https://github.com/chameleonjp-lab/jimaku_challenge)の main にマージした版から、dist 内の40ファイルだけを配信します。ニュース動画23本、音声確認用の短い音声、画像、画面、字幕・採点・保存・広告の処理、動画ライブラリとライセンスを含みます。開発用の検査ページと原稿は配信しません。
+
+更新時は release/jimaku.json にコミットと各ファイルの SHA-256 を記録し、構成が変わる場合は release/jimaku.py の一覧と照合します。公開前は python3 -B release/test_catalog.py Jimaku、公開後は python3 -B release/jimaku.py で、入口と全ファイルの内容と配信形式を確認します。
