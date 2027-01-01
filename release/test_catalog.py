@@ -1660,6 +1660,94 @@ class Sruatnec(TestCase):
                 self.assertRaises(ValueError, race.verify_live, stale)
 
 
+class Jimaku(TestCase):
+    def test_release_is_isolated(self):
+        import jimaku as game
+        rev, files = game.manifest()
+        self.assertEqual(game.SITE, 'https://chameleonjp.com/jimaku_challenge/')
+        self.assertEqual(len(files), 40)
+        self.assertEqual(len([k for k in files if k.endswith('.mp4')]), 23)
+        self.assertEqual(len([k for k in files if k.endswith('.mjs')]), 11)
+        self.assertRaises(ValueError, game.unique, [('x', 1), ('x', 2)])
+        keep = {'index.html': 'home', 'jimaku_challenge_other/index.html': 'other'}
+        packages = {**keep, **{game.PREFIX + k: v for k, v in files.items()}}
+        self.assertRaises(ValueError, game.check_additions, {})
+        for key in (*files, '../index.html', '.openai/hosting.json', 'tools/order.py'):
+            changed = {**packages, game.PREFIX + key: 'wrong'}
+            self.assertRaises(ValueError, game.check_additions, changed)
+        game.check_additions(packages)
+        self.assertEqual(packages, keep)
+
+    def test_no_unreviewed_sources(self):
+        import jimaku as game
+        rev, files = game.manifest()
+        for bad in ('dist/test.html', 'assets/news-24.mp4', '../index.html', 'answer.txt'):
+            pin = json.dumps(dict(commit=rev, files={**files, bad: '0' * 64})).encode()
+            with patch.object(Path, 'read_bytes', return_value=pin):
+                self.assertRaises(ValueError, game.manifest)
+
+    def test_stage_only_reviewed_game(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from zipfile import ZipFile, ZipInfo
+        import jimaku as game
+        rev, files = game.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+        prefix = f'jimaku_challenge-{rev}/'
+        for variant in ('missing', 'changed', 'extra', 'link', None):
+            buf = BytesIO()
+            with ZipFile(buf, 'w') as z:
+                z.writestr(prefix + 'tests/export-browser.html', 'test')
+                for key in files:
+                    name = prefix + 'dist/' + key
+                    if key == 'assets/news-23.mp4':
+                        if variant == 'missing':
+                            continue
+                        if variant == 'link':
+                            link = ZipInfo(name)
+                            link.external_attr = 0o120777 << 16
+                            z.writestr(link, key)
+                            continue
+                    broken = variant == 'changed' and key == 'game.js'
+                    z.writestr(name, 'incorrect' if broken else key)
+                if variant == 'extra':
+                    z.writestr(prefix + 'dist/../extra.js', 'wrong')
+            with TemporaryDirectory() as tmp, patch.object(game, 'manifest', return_value=(rev, pins)):
+                root = Path(tmp)
+                fetch = lambda _: buf.getvalue()
+                if variant:
+                    self.assertRaises(ValueError, game.install, root, fetch)
+                    self.assertFalse(list(root.iterdir()))
+                else:
+                    game.install(root, fetch)
+                    contents = {p.relative_to(root).as_posix(): p.read_text()
+                                for p in root.rglob('*') if p.is_file()}
+                    self.assertEqual(contents, {game.PREFIX + k: k for k in pins})
+
+    def test_public_root_and_files(self):
+        from hashlib import sha256
+        import jimaku as game
+        rev, files = game.manifest()
+        pins = {k: sha256(k.encode()).hexdigest() for k in files}
+
+        def fetch(url):
+            self.assertTrue(url.startswith(game.SITE))
+            key = url.removeprefix(game.SITE) or 'index.html'
+            mime = {'.html': b'text/html', '.css': b'text/css', '.js': b'text/javascript',
+                    '.mjs': b'application/javascript', '.txt': b'text/plain',
+                    '.mp4': b'video/mp4', '.m4a': b'audio/mp4', '.jpg': b'image/jpeg'}
+            return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
+
+        with patch.object(game, 'manifest', return_value=(rev, pins)), patch.object(game.time, 'sleep'):
+            game.verify_live(fetch)
+            for path in ('', 'game.js', 'assets/news-23.mp4', 'ad-slot.mjs', 'assets/intro.m4a'):
+                def stale(url):
+                    if url == game.SITE + path:
+                        return (path.encode() if path.endswith(('.js', '.mjs')) else b'old'), b'text/html'
+                    return fetch(url)
+                self.assertRaises(ValueError, game.verify_live, stale)
+
+
 class OhMyGod(TestCase):
     def test_release_is_isolated(self):
         import ohmygod as game
