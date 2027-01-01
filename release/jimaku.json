@@ -1,5 +1,5 @@
 {
-  "commit": "a4722d6abe662ced259abd9b0e5dc6d954cc37d4",
+  "commit": "b4b8fa0c3cb10535fe11d133f211a2236f749eac",
   "files": {
     "ad-slot.mjs": "cbc80df6f1e0c9afc2615d2a8a840b86f48696996078eb368ddf6a46bc061559",
     "assets/intro.m4a": "c365a8559711b24298d10848629cae06cd43c255df75fda96982460909165132",
@@ -32,12 +32,12 @@
     "export-panel.mjs": "d82d4b1585f2bcf70389b237df5d9ab4f1fa45c084c655a6379e752ddc7e58d6",
     "export-video.mjs": "b9ead91ab2a3ab1ace89166e8f092fa2e98c1f4fa48825968dd04f58eed8ca10",
     "game.js": "fa37b3854c56592fbd9d432f4c0e08de331f4b3e43e8bc0370ebb9e5a91813fd",
-    "index.html": "abf606b6ee985573a31f587db8422bb542678a16fa1fb25e02fd23b5e149523d",
+    "index.html": "e048fbb13573cb0bbdad90804e66ae9de959bc25cf673378291434486680e6c4",
     "news.mjs": "17ba03cede6189cd9faf6a6a35ef301c0bb63cb0677f89cbe1a372c354a1a5f5",
     "next-video.mjs": "c4af293d1a58c3933fe128f73b0ff9c4b5a83b28d5cd108191cba16767c3ea3f",
     "rounds.mjs": "3357dea47421f3197579a4f699c9a8a763252ad9fe0469e56d1daba2e5de1b9a",
     "score.mjs": "67252736c94098dec8b96253b1c110cdd67ad7493e754de87aa3c30389aa5b74",
-    "style.css": "7d125c362e0c526cbc33c08348e8fd4a0f5d836504ee89d6ec5b80acd2d0de68",
+    "style.css": "8d2ed2b804c95225784b5fb7c34e0691d9e18d78ac154201ec0de326a80cf1c4",
     "vendor/mediabunny-1.66.8.mjs": "e3792bdb58f6ea8de3d74a30b380057661a7621447a54df21090a0b3c8da8d8b",
     "vendor/mediabunny-license.txt": "596f8759709f9b10011d88a80552122d20e51651e1229f24972092a9161eb71c",
     "words.mjs": "281c6340567dfbf2a35cb0f6f14ab455036dce25f9a13c6d279c1bb633315379"
