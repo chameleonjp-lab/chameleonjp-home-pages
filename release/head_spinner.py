@@ -217,6 +217,9 @@ if __name__ == '__main__':
             canonical.verify_live()
         # Irregular updates can also arrive via workflow_dispatch.
         if os.environ.get('GITHUB_REF') == 'refs/heads/gh-pages':
+            import input_pages
+            from kubitori import public_file
+            input_pages.verify_live(public_file)
             import korenanda
             import hashigo
             korenanda.verify_live()
