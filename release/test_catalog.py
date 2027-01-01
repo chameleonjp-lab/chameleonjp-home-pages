@@ -1667,9 +1667,15 @@ class Jimaku(TestCase):
         import jimaku as game
         rev, files = game.manifest()
         self.assertEqual(game.SITE, 'https://chameleonjp.com/jimaku_challenge/')
-        self.assertEqual(len(files), 40)
+        self.assertEqual(len(files), 88)
         self.assertEqual(len([k for k in files if k.endswith('.mp4')]), 23)
-        self.assertEqual(len([k for k in files if k.endswith('.mjs')]), 11)
+        self.assertEqual(len([k for k in files if k.endswith('.mjs')]), 14)
+        self.assertEqual(len(game.DUBS), 14)
+        for locale in game.DUBS:
+            for template in ('ui/{}.json', 'stories/{}.json', 'audio/{}.bin'):
+                self.assertIn(template.format(locale), files)
+        self.assertIn('ui/ja.json', files)
+        self.assertIn('assets/bulletin.m4a', files)
         self.assertRaises(ValueError, game.unique, [('x', 1), ('x', 2)])
         keep = {'index.html': 'home', 'jimaku_challenge_other/index.html': 'other'}
         packages = {**keep, **{game.PREFIX + k: v for k, v in files.items()}}
@@ -1737,12 +1743,14 @@ class Jimaku(TestCase):
             key = url.removeprefix(game.SITE) or 'index.html'
             mime = {'.html': b'text/html', '.css': b'text/css', '.js': b'text/javascript',
                     '.mjs': b'application/javascript', '.txt': b'text/plain',
-                    '.mp4': b'video/mp4', '.m4a': b'audio/mp4', '.jpg': b'image/jpeg'}
+                    '.mp4': b'video/mp4', '.m4a': b'audio/mp4', '.jpg': b'image/jpeg',
+                    '.bin': b'application/octet-stream', '.json': b'application/json'}
             return key.encode(), mime.get(Path(key).suffix, b'application/octet-stream')
 
         with patch.object(game, 'manifest', return_value=(rev, pins)), patch.object(game.time, 'sleep'):
             game.verify_live(fetch)
-            for path in ('', 'game.js', 'assets/news-23.mp4', 'ad-slot.mjs', 'assets/intro.m4a'):
+            for path in ('', 'game.js', 'assets/news-23.mp4', 'ad-slot.mjs', 'assets/intro.m4a',
+                         'assets/bulletin.m4a', 'audio/th.bin', 'ui/ja.json', 'stories/fr.json'):
                 def stale(url):
                     if url == game.SITE + path:
                         return (path.encode() if path.endswith(('.js', '.mjs')) else b'old'), b'text/html'

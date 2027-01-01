@@ -14,7 +14,14 @@ NAME = 'jimaku_challenge'
 PREFIX = NAME + '/'
 SITE = 'https://chameleonjp.com/' + PREFIX
 MAX_FILE = 3 * 1024 * 1024
+DUBS = ('en', 'es', 'pt-BR', 'zh-CN', 'zh-TW', 'fr', 'de', 'it',
+        'ko', 'ru', 'id', 'tr', 'vi', 'th')
 REQUIRED = {
+    'credits.txt', 'broadcast.mjs', 'locale.mjs', 'bulletin.mjs',
+    'assets/bulletin.m4a', 'ui/ja.json',
+    *(f'ui/{code}.json' for code in DUBS),
+    *(f'stories/{code}.json' for code in DUBS),
+    *(f'audio/{code}.bin' for code in DUBS),
     'index.html', 'style.css', 'game.js', 'ad-slot.mjs', 'captions.mjs',
     'cuts.mjs', 'export-panel.mjs', 'export-video.mjs', 'news.mjs',
     'next-video.mjs', 'rounds.mjs', 'score.mjs', 'words.mjs',
@@ -44,7 +51,7 @@ def manifest():
 def download(rev):
     return subprocess.check_output([
         'curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
-        '--max-filesize', '67108864', '--max-time', '90',
+        '--max-filesize', '100663296', '--max-time', '90',
         f'https://codeload.github.com/chameleonjp-lab/{NAME}/zip/{rev}'
     ], timeout=285)
 
@@ -104,6 +111,8 @@ def verify_live(fetch=public_file):
              '.html': (b'text/html',), '.css': (b'text/css',),
              '.mp4': (b'video/mp4',), '.jpg': (b'image/jpeg',),
              '.m4a': (b'audio/mp4', b'audio/x-m4a', b'video/mp4', b'audio/m4a'),
+             '.json': (b'application/json',),
+             '.bin': (b'application/octet-stream',),
              '.txt': (b'text/plain',)}
     pending = ['', *files]
 
