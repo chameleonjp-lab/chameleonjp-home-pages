@@ -1,5 +1,6 @@
 """Only fetch reviewed public files. Fail closed on changes."""
 from render import *
+import input_pages
 from lab_update import PINS, GUIDE, guide_bytes
 from concurrent.futures import ThreadPoolExecutor
 import subprocess, tempfile, sys
@@ -222,6 +223,8 @@ def fetch(key,root,expected):
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/liquid_reversi/'+LIQUID_BOARD_REVISION+'/'+key.split('/',1)[1]]
  elif key in GALAXY_LICENSE_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/galaxy_shark/'+GALAXY_LICENSE_REVISION+'/'+key.split('/',1)[1]]
+ elif key in input_pages.SOURCES:
+  urls=[input_pages.SOURCES[key]]
  elif key in HANABIN_FILES:
   urls=['https://raw.githubusercontent.com/chameleonjp-lab/hanabin/'+HANABIN_REVISION+'/'+key.split('/',1)[1]]
  elif key.startswith('porch_pirate/'):

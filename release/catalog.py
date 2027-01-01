@@ -13,6 +13,7 @@ import kubitori_counts
 import kubitori_scores
 import story_hidden
 import usagi
+import input_pages
 import irregular
 import santa
 import nail_art
@@ -44,7 +45,7 @@ def catalog(files):
     return sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False, bell=False, cycle=False):
+def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horror=False, disc=False, nails=False, quiz=False, ladder=False, race=False, voices=False, bell=False, cycle=False, controls=False):
     def fail(error):
         raise error
 
@@ -70,6 +71,8 @@ def verify(root, expected, head, *, farmer=False, story=False, bunny=False, horr
         raise ValueError('Missing or modified packaging-only .nojekyll')
     if any(outside.get(path) != digest for path, digest in LIQUID.items()):
         raise ValueError('Liquid #52 runtime changed')
+    if controls:
+        input_pages.check_inventory(outside)
     if cycle:
         pdca.check_additions(outside)
     if bell:
@@ -253,7 +256,7 @@ if __name__ == '__main__':
     require_listable(Path('_site'), listed=LIST_HEAD_SPINNER and publishing)
     # Only after verifying the base tree, install the game and verify the entire upload.
     stage_games(Path('_site'))
-    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True, bell=True, cycle=True)
+    verify(Path('_site'), os.environ['EXPECTED'], verified_head(), farmer=True, story=True, bunny=True, horror=True, disc=True, nails=True, quiz=True, ladder=True, race=True, voices=True, bell=True, cycle=True, controls=True)
     import usagi_lab
     usagi_lab.stage(Path('_site'), preview=True)
     # Rehearse the exact final transforms and exporter with synthetic scores

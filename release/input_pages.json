@@ -1,0 +1,24 @@
+{
+  "johba": {
+    "commit": "04a5744f1f81026eb196ae1764e5a2c300bfa7a2",
+    "index.html": {
+      "previous": "83a2846e83143a6993451b39cf875036caa4b4d0d15ef87ad01c8317d83a86d1",
+      "current": "2bce4ca1c7dd58b500cbb8d8c95961a1766a4ee90357c5bafb73a32e7b97855f"
+    },
+    "play.html": {
+      "previous": "ab1ec7d873349d9778687d4e8410539f6825c8cc879e3edfbfb4327eda021a51",
+      "current": "19e93ef657a942705fd4c6a8b3fa5ba199845416f80c3627efea7d67519408f9"
+    }
+  },
+  "kuma_no_fpsagashi": {
+    "commit": "f1a55a07ed1cd08bf2753e75828c85e32e2e6dc8",
+    "index.html": {
+      "previous": "21f45013064a76dc8cb9d3ab9c3ff7e7e2643bdc91ff0cf89cd70d01d892bbd3",
+      "current": "83a22d5102447322f0757dbb267dce158641bd1fe5b0488197433876b9e8b104"
+    },
+    "play.html": {
+      "previous": "9b8fd8c0d2ce79db7eee74167d12fb231aa5bef061aa24853d0b7a2d3a46c79f",
+      "current": "af27e99e8c1befa456c4cecbb99648c225faf445a4c3cd0d53ee061c2baba3f0"
+    }
+  }
+}

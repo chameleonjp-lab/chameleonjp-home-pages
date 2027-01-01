@@ -10,6 +10,28 @@ import catalog
 import head_spinner as spinner
 
 
+class InputPages(TestCase):
+    def test_exact_inventory_and_live_content(self):
+        import input_pages as pages
+        current = {key: v['current'] for key, v in pages.PAGES.items()}
+        self.assertEqual(len(current), 4)
+        inventory = {**current, 'other': 'unchanged'}
+        pages.check_inventory(inventory)
+        self.assertEqual(inventory, {**{k: v['previous'] for k, v in pages.PAGES.items()},
+                                     'other': 'unchanged'})
+        for key in current:
+            self.assertRaises(ValueError, pages.check_inventory, {**current, key: inventory[key]})
+            self.assertRaises(ValueError, pages.check_inventory, {k: v for k, v in current.items() if k != key})
+        def fetch(url):
+            return url.encode(), b'text/html'
+        urls = {'https://chameleonjp.com/' + k.removesuffix('index.html'): k for k in current}
+        pins = {key: {'current': pages.sha256(url.encode()).hexdigest()} for url, key in urls.items()}
+        with patch.object(pages, 'PAGES', pins):
+            pages.verify_live(fetch, lambda _: None)
+            stale = lambda url: (b'old', b'text/html') if url.endswith('/johba/') else fetch(url)
+            self.assertRaises(ValueError, pages.verify_live, stale, lambda _: None)
+
+
 class LadderRelease(TestCase):
     def test_game_inventory_and_digest(self):
         import hashigo
