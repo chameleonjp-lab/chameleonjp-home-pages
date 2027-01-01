@@ -1,7 +1,7 @@
 {
-  "commit": "7b7fe97deb801e5643eedc7e3fd1c7a239c655a6",
+  "commit": "b3134d7b4be5ddf0f644e1034047eeb29856d0e7",
   "files": {
-    "ad-slot.mjs": "af9158752a4725c3da84101c424e1cace7338a0240b66bc6c3e6012fe7eb399d",
+    "ad-slot.mjs": "45e0e43cf26597e50d363c9ee473e506b8c8d4145d061bffb0d1c1b7a2bbd28f",
     "assets/bulletin.m4a": "4ab6858ddb8d775b9a13fadab89cd6bcdbad51ecf7d912eca2ec2a3e7cb03ce5",
     "assets/intro.m4a": "c365a8559711b24298d10848629cae06cd43c255df75fda96982460909165132",
     "assets/news-01.mp4": "c08ba302577ed80177c77cc03f712d41b6b49136b9ee22defaf343fed1cdefc1",
@@ -50,7 +50,7 @@
     "export-panel.mjs": "16945d7bac7d04777144f44ba4edd0649228711c2370e8bf862339e0e52ec3d0",
     "export-video.mjs": "b360f148d9ed8ffa1a31e39c7c9d11bfcc2453af8f5a2c6743fb6cd1a4033389",
     "game.js": "c8418429091240283d4d2ba7e2db74f9375f6385749aa706ae584d48a5090997",
-    "index.html": "2c1647df9c89691f013aa6af464e68480d9ffacbf3c6e0bcc820ae40a3ba8d11",
+    "index.html": "9edd0e221258ecd872df536030ccc23a4ec9a9551f2a360842cc6eea2ffe618a",
     "locale.mjs": "c5c693e2555d8c279d7802c615d228866a7fbe77c90b9c5877ddbeebaaff67a8",
     "news.mjs": "17ba03cede6189cd9faf6a6a35ef301c0bb63cb0677f89cbe1a372c354a1a5f5",
     "next-video.mjs": "c4af293d1a58c3933fe128f73b0ff9c4b5a83b28d5cd108191cba16767c3ea3f",
