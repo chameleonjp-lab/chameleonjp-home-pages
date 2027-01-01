@@ -267,11 +267,11 @@ def sortie_manifest():
     return SORTIE_REV, {**files, **SORTIE_FILES}
 
 
-# Muster and random sortie result palettes. The title artwork, score pages and shared start counter keep their existing pins.
-MUSTER_REV = '9bd49b46ece79e9bac16f80a19c3faa6ede3bc38'
+# Result banners use one optional module. Keep the title artwork, score pages and shared start counter pinned.
+MUSTER_REV = '1605c2e37d1d8049080a7420afc24c2909d2ac42'
 MUSTER_FILES = {
-    'index.html': '9e917a32949fec937d85520071a87b6975f09412a964399838f9ee62a69cacb5',
-    'src/app.mjs': 'f0d69b984e1e2d200ba95fe554a9dc6bd92e8edaab19dd935d1e1d6f1f347760',
+    'index.html': 'a22ffbf75940b9ae04e800d07989b1c921c6308a6fc341e8ec0544fb5aed0702',
+    'src/app.mjs': '24ce08cecd0d2859653f98165387702c02de7ed8ac76bf85a0ada07a6c546ed7',
     'src/audio/sound.mjs': 'a1324de97b5df11ef5c11aea100a8ed4643d3fea813128fcaf6e34f255f72823',
     'src/core/checkpoint.mjs': 'aa7791768c59e7f9a32e639213baefa84eb9e8b8f6214c024d7ffaf80734ff76',
     'src/core/defeat.mjs': 'f2e5b8c919d80fb219c20e1ad982196e2b394f090567766717309fdbe193051d',
@@ -288,9 +288,10 @@ MUSTER_FILES = {
     'src/render/paint.mjs': '1f7d7ad99f8e689a7b4603627513f269141d9ff01c05cbe66dd4c18df5bcd409',
     'src/render/ranges.mjs': '21ea1a2e42e435ce0afdfbe4c78f5ddd337322aa11cbd130547c65e1082ea0e6',
     'src/ui/ending.mjs': 'f657debe1d80a42809c428e3bb734b6a03349f8fde8fb71dff59a28a4173511e',
+    'src/ui/result-footer.mjs': '2ad1020cab21f5e7117ba4ab5382a91ab5e2ae2758d0d54497a21e97ee62626e',
     'src/ui/share.mjs': 'fa5b60206409c74441684512213f3fa22240870ce4ff5844ff0121534a45317d',
     'styles/language.css': 'c3b6f51f38a95cc0662042cef1c2010116bd9b99e299a00d2e2dc368df4ad507',
-    'styles/style.css': '3218faf940ed8006b9fb30206318f6cfdb8b04624374e073423a58ce9f368518',
+    'styles/style.css': 'ef042d774a188ab9c90a6c65b1db584763c7c515814ac614dab6b9d41d5eda03',
 }
 # Every versioned URL referenced by this page, including unchanged imports.
 MUSTER_MODULES = {
@@ -298,15 +299,16 @@ MUSTER_MODULES = {
     'src/core/entry.mjs', 'src/core/frames.mjs', 'src/core/sim.mjs', 'src/i18n/sortie.mjs',
     'src/models/warrior.mjs', 'src/render/barrage.mjs', 'src/render/culling.mjs',
     'src/render/land.mjs', 'src/render/lighting.mjs', 'src/render/opening.mjs',
-    'src/render/paint.mjs', 'src/render/ranges.mjs', 'src/ui/ending.mjs', 'src/ui/share.mjs',
-    'styles/language.css', 'styles/style.css',
+    'src/render/paint.mjs', 'src/render/ranges.mjs', 'src/ui/ending.mjs',
+    'src/ui/result-footer.mjs', 'src/ui/share.mjs', 'styles/language.css', 'styles/style.css',
 }
 MUSTER_VERSIONS = {
     **dict.fromkeys(MUSTER_MODULES, 'field3'),
-    'src/app.mjs': 'keys8',
+    'src/app.mjs': 'record1',
+    'src/ui/result-footer.mjs': 'record1',
     'src/ui/share.mjs': 'field5',
     'styles/language.css': 'field5',
-    'styles/style.css': 'keys9',
+    'styles/style.css': 'record1',
     'src/core/frames.mjs': 'field6',
     'src/i18n/sortie.mjs': 'field4',
     'src/models/warrior.mjs': 'field6',
@@ -325,8 +327,8 @@ def manifest():
     parent, files = sortie_manifest()
     expected = MUSTER_MODULES | {'index.html'}
     if (parent != SORTIE_REV or not re.fullmatch('[a-f0-9]{40}', MUSTER_REV)
-            or MUSTER_FILES.keys() != expected or not expected <= files.keys()
-            or not MUSTER_VERSIONS.keys() <= files.keys()
+            or MUSTER_FILES.keys() != expected or expected - files.keys() != {'src/ui/result-footer.mjs'}
+            or not MUSTER_VERSIONS.keys() <= (files.keys() | expected)
             or any(not re.fullmatch('[a-zA-Z0-9_]+', value) for value in MUSTER_VERSIONS.values())
             or any(not PATH.fullmatch(key) or not re.fullmatch('[a-f0-9]{64}', value)
                    for key, value in MUSTER_FILES.items())):
