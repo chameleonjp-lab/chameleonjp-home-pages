@@ -1,5 +1,5 @@
 {
-  "commit": "9610fcc13e48718c2579ea8b64ddefeb852dd86b",
+  "commit": "56361b1e3a0eea8314e25038e17e5e5fafaecaa2",
   "files": {
     "assets/images/mark.svg": "82bd9ddcbdd6831988796212e7ba8e5cb3b755fc431730bef7eada9e2053cca8",
     "assets/images/olympia.png": "8c96bf778af26cfa2f2204bf7eb6dca7cc97eb6ac32c1f0fee63e042ef760e3e",
@@ -93,10 +93,10 @@
     "js/race/forehead.js": "0f505154ed09787f605f1091179201815e3d63b6730517c09220b1b628b5572e",
     "js/race/meet.js": "f12d0004776589515b14c76272311261f270e3d3fb197c400c10a9a0dc1c9c7f",
     "js/race/pace.js": "8f9a2c8c59f9bf64f03a8fa38fc4ef192a861f4ebed0745503138bc400cf4e33",
-    "js/race/race.js": "e2eb7926de276af32aef2d3022d747140496232ecb16da90a779341fe7ebcd7b",
+    "js/race/race.js": "b8d03342c0e88dc4c432f7e3ae4619629a1ba5713cf8f8ca9b85312efcc06543",
     "js/race/reactions.js": "693ee560c7f16683698baf2e4fbb6f03dad758f79b3b3809243012d7156f6052",
     "js/race/strategy.js": "474133c16387fe6ed0cce2a1a4f9d69cc5c28daf620b7ffe40a3c01e77682f67",
-    "js/race/swipe.js": "da4afc5124a50dc85eb95d7b10d70725ecea3ca6b1e49c15a3564d8e69e6131e",
+    "js/race/swipe.js": "e2a5862dcfc3f5d0c7820e7408dfdb6ae63453f1a5ccbe92428395304c0827d8",
     "js/render/clock.js": "fa9bb7649fff0b4b5ca2dfa702e4f159d0d680a75491657721e879782f927b3c",
     "js/render/ease.js": "5ff4b5cb159fa37dbe55df6199a12af4616533ce3d624771cd251d7fbfa60bb3",
     "js/render/fast.js": "be75287696710d4722d72c4c22df57017af14f27369427deb60e178eeebc1c79",
