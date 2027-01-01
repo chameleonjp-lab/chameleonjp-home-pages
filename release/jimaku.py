@@ -18,7 +18,7 @@ DUBS = ('en', 'es', 'pt-BR', 'zh-CN', 'zh-TW', 'fr', 'de', 'it',
         'ko', 'ru', 'id', 'tr', 'vi', 'th')
 REQUIRED = {
     'credits.txt', 'broadcast.mjs', 'locale.mjs', 'bulletin.mjs',
-    'assets/bulletin.m4a', 'ui/ja.json',
+    'assets/bulletin.m4a', 'ui/ja.json', 'stories/ja.json',
     *(f'ui/{code}.json' for code in DUBS),
     *(f'stories/{code}.json' for code in DUBS),
     *(f'audio/{code}.bin' for code in DUBS),
