@@ -99,6 +99,7 @@ def install(root, fetch=download):
                 continue
             key = item.filename[len(source):]
             if key in {'README.md', 'tests/browser.cjs', 'tests/movie.cjs', 'tests/powers.cjs', 'tests/words.cjs',
+                       'tests/audio.cjs', 'tests/gameplay.cjs', 'tests/layout.cjs', 'tests/recording.cjs',
                        '.github/workflows/legacy-navigation.yml', 'legacy-entry/index.html'}:
                 continue
             if (key not in files or key in data or item.file_size > MAX_FILE or
@@ -146,7 +147,7 @@ def verify_live(fetch=public_file):
              '.html': (b'text/html',), '.css': (b'text/css',), '.txt': (b'text/plain',)}
     # Also verify the exact asset URLs used by the progress screen.
     boot_files = [name for name in files if name.endswith(('.css', '.js')) and not name.startswith('data/words/')]
-    pending = ['', *files, *(name + '?v=12' for name in boot_files)]
+    pending = ['', *files, *(name + '?v=13' for name in boot_files)]
 
     def matches(path):
         key = path.partition('?')[0] or 'index.html'
